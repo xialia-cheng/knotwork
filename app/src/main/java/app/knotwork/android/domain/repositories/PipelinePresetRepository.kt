@@ -1,6 +1,7 @@
 package app.knotwork.android.domain.repositories
 
 import app.knotwork.android.domain.models.PipelinePreset
+import app.knotwork.android.domain.presetl10n.PipelinePresetTranslation
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -45,6 +46,9 @@ interface PipelinePresetRepository {
      * @return A [Flow] that emits the user-facing bundled catalogue.
      */
     fun getBundledPresets(): Flow<List<PipelinePreset>>
+
+    /** Source and translated display text for a bundled preset, following the interface language. */
+    fun observeBundledTranslation(presetId: String): Flow<PipelinePresetTranslation?>
 
     /**
      * Observes the catalogue of user-saved presets persisted in Room.

@@ -137,7 +137,7 @@ class ChatHomeThreadsDelegate(
         val session = sessions.firstOrNull { it.id == currentId }
         val refreshedThread = when {
             session != null -> s.thread.copy(
-                title = session.name,
+                title = if (defaultNames.isNewChat(session.name)) defaultNames.newChat() else session.name,
                 favorite = session.isStarred,
                 archived = session.isArchived,
             )

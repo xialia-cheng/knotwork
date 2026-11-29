@@ -192,6 +192,9 @@ class ChatHomeConsoleStreamingTest {
         ApprovalRequestContextFixtures.none(),
         EnglishDefaultNames,
         EnglishChatSystemRows,
+        pipelinePresetRepository = mockk {
+            every { observeBundledTranslation(any()) } returns flowOf(null)
+        },
     ).also { vm ->
         // Keep the replay projection on the test scheduler so
         // advanceUntilIdle() deterministically covers it.

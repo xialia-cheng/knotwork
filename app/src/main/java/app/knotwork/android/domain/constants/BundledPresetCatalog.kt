@@ -24,6 +24,9 @@ package app.knotwork.android.domain.constants
  */
 object BundledPresetCatalog {
 
+    /** Starter installed as the application default on first launch. */
+    const val STARTER_PRESET_ID = "local_only_qa"
+
     /** Bundled preset ids, in the order the picker should present them. */
     val DISPLAY_ORDER: List<String> = listOf(
         // Onboarding scenarios.
@@ -34,7 +37,7 @@ object BundledPresetCatalog {
         "showcase_full_agent",
         "showcase_research_to_file",
         // Building-block templates.
-        "local_only_qa",
+        STARTER_PRESET_ID,
         "cloud_assist",
         "routed_local_cloud",
         "clarify_then_act",

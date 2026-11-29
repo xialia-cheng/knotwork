@@ -10,6 +10,7 @@ import app.knotwork.android.domain.models.PipelinePreset
 import app.knotwork.android.domain.models.PipelinePresetImportOutcome
 import app.knotwork.android.domain.models.PresetCategory
 import app.knotwork.android.domain.pipelineio.PipelinePresetJsonSerializer
+import app.knotwork.android.domain.presetl10n.PipelinePresetTranslation
 import app.knotwork.android.domain.repositories.AppLanguageRepository
 import app.knotwork.android.domain.repositories.PipelinePresetRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -83,6 +84,9 @@ class LocalPipelinePresetRepositoryImpl @Inject constructor(
             .sortedBy { BundledPresetCatalog.rankOf(it.id) }
             .map(translation::translate)
     }
+
+    override fun observeBundledTranslation(presetId: String): Flow<PipelinePresetTranslation?> =
+        appLanguage.interfaceLanguage.map { translations.forLanguage(it).pipelines[presetId] }
 
     override fun getUserPresets(): Flow<List<PipelinePreset>> =
         dao.getAll().map { rows -> rows.map { it.toDomainModel() } }

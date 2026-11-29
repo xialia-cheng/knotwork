@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.usecases
 
+import app.knotwork.android.domain.constants.BundledPresetCatalog
 import app.knotwork.android.domain.constants.DefaultPrompts
 import app.knotwork.android.domain.engine.DefaultPipelineFactory
 import app.knotwork.android.domain.models.PipelineRunStatus
@@ -67,7 +68,7 @@ class InitializeAppUseCase @Inject constructor(
 
             // Materialise the bundled local question-and-answer pipeline as the seed; fall back
             // to the code-level factory if the preset asset is unavailable.
-            val seededPipelineId = loadPipelineFromPresetUseCase(STARTER_PRESET_ID)
+            val seededPipelineId = loadPipelineFromPresetUseCase(BundledPresetCatalog.STARTER_PRESET_ID)
                 .getOrNull()
                 ?: seedFallbackPipeline()
 
@@ -119,13 +120,6 @@ class InitializeAppUseCase @Inject constructor(
     }
 
     private companion object {
-        /**
-         * Stable id of the bundled local question-and-answer preset
-         * (`assets/presets/pipelines/local_only_qa.json`) materialised as
-         * the first-launch seed pipeline.
-         */
-        const val STARTER_PRESET_ID = "local_only_qa"
-
         /**
          * Reason written into run records finalised by the orphan sweep —
          * their owning process died before the run could finish.
