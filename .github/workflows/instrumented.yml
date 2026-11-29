@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 env:
-  TARGET_HEAD: 25e44746d765acc789d192a15dffcbd69b2d95e8
+  TARGET_HEAD: adf1c23b5d41142905412bd0b120c9d132a4ce14
 
 jobs:
   locale:
