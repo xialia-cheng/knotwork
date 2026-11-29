@@ -25,6 +25,7 @@ import app.knotwork.android.domain.models.PendingInteractionKind
 import app.knotwork.android.domain.models.PipelineGraph
 import app.knotwork.android.domain.models.PipelineRun
 import app.knotwork.android.domain.models.PipelineRunStatus
+import app.knotwork.android.domain.models.PipelineSamplePrompt
 import app.knotwork.android.domain.models.Result
 import app.knotwork.android.domain.models.Role
 import app.knotwork.android.domain.models.RunCeilingAxis
@@ -33,10 +34,13 @@ import app.knotwork.android.domain.models.RunOrigin
 import app.knotwork.android.domain.models.RunSampler
 import app.knotwork.android.domain.models.RunTerminationReason
 import app.knotwork.android.domain.models.ToolRisk
+import app.knotwork.android.domain.presetl10n.PipelinePresetTranslation
+import app.knotwork.android.domain.presetl10n.TranslatedText
 import app.knotwork.android.domain.repositories.ChatRepository
 import app.knotwork.android.domain.repositories.ClarificationRepository
 import app.knotwork.android.domain.repositories.LocalModelRepository
 import app.knotwork.android.domain.repositories.PendingInteractionRepository
+import app.knotwork.android.domain.repositories.PipelinePresetRepository
 import app.knotwork.android.domain.repositories.PipelineRepository
 import app.knotwork.android.domain.repositories.PipelineRunRepository
 import app.knotwork.android.domain.repositories.RunTraceRepository
@@ -45,6 +49,7 @@ import app.knotwork.android.domain.services.AttachmentStore
 import app.knotwork.android.domain.services.AudioCaptureStore
 import app.knotwork.android.domain.services.AudioRecorder
 import app.knotwork.android.domain.services.ChatSystemRows
+import app.knotwork.android.domain.services.DefaultNames
 import app.knotwork.android.domain.services.EnglishDefaultNames
 import app.knotwork.android.domain.services.ImageCaptureStore
 import app.knotwork.android.domain.services.RecordingState
@@ -177,6 +182,7 @@ class ChatHomeViewModelTest {
     private lateinit var sessionsFlow: MutableStateFlow<List<ChatSession>>
     private lateinit var localModelsFlow: MutableStateFlow<List<LocalModel>>
     private lateinit var pipelinesFlow: MutableStateFlow<List<PipelineGraph>>
+    private val starterTranslationFlow = MutableStateFlow<PipelinePresetTranslation?>(null)
     private lateinit var messagesFlow: MutableStateFlow<List<ChatMessage>>
     private lateinit var savedSessionIdFlow: MutableStateFlow<String?>
     private lateinit var defaultPipelineIdFlow: MutableStateFlow<String?>
@@ -302,7 +308,7 @@ class ChatHomeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): ChatHomeViewModel = ChatHomeViewModel(
+    private fun createViewModel(names: DefaultNames = EnglishDefaultNames): ChatHomeViewModel = ChatHomeViewModel(
         agentOrchestratorUseCase,
         chatRepository,
         pipelineRepository,
@@ -337,8 +343,11 @@ class ChatHomeViewModelTest {
         unarchiveChatUseCase,
         runUseCases,
         resolveApprovalRequestContext,
-        EnglishDefaultNames,
+        names,
         systemRows,
+        pipelinePresetRepository = mockk<PipelinePresetRepository> {
+            every { observeBundledTranslation(any()) } returns starterTranslationFlow
+        },
     ).also { vm ->
         // Keep the replay projection on the test scheduler so
         // advanceUntilIdle() deterministically covers it.
@@ -2087,6 +2096,67 @@ class ChatHomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(40 / ChatHomeViewModel.TOKEN_CHARS_PER_TOKEN, viewModel.state.value.tokens.used)
+    }
+
+    @Test
+    fun `legacy starter follows the interface language without rewriting saved text`() = runTest(testDispatcher) {
+        val sessionId = "legacy-chat"
+        val graph = PipelineGraph(
+            id = "saved-starter",
+            name = "Local-only Q&A",
+            samplePrompts = listOf(PipelineSamplePrompt("An original question")),
+        )
+        savedSessionIdFlow.value = sessionId
+        sessionsFlow.value = listOf(ChatSession(id = sessionId, name = EnglishDefaultNames.NEW_CHAT, updatedAt = 0))
+        pipelinesFlow.value = listOf(graph)
+        defaultPipelineIdFlow.value = graph.id
+        starterTranslationFlow.value = PipelinePresetTranslation(
+            name = TranslatedText(graph.name, "本机问答"),
+            samplePrompts = listOf(TranslatedText("An original question", "原始问题")),
+        )
+        val localizedNames = object : DefaultNames by EnglishDefaultNames {
+            override fun newChat() = "新聊天"
+        }
+
+        viewModel = createViewModel(localizedNames)
+        advanceUntilIdle()
+
+        assertEquals("新聊天", viewModel.state.value.thread.title)
+        assertEquals(EnglishDefaultNames.NEW_CHAT, viewModel.state.value.thread.rows.single().title)
+        assertEquals("本机问答", viewModel.state.value.pipelineName)
+        assertEquals(listOf("原始问题"), viewModel.state.value.toViewState().samplePromptCards.map { it.title })
+        assertEquals(graph.name, viewModel.state.value.availablePipelines.single().name)
+        assertEquals(graph.samplePrompts, viewModel.state.value.availablePipelines.single().samplePrompts)
+
+        starterTranslationFlow.value = null
+        advanceUntilIdle()
+        assertEquals(graph.name, viewModel.state.value.pipelineName)
+        assertEquals(graph.samplePrompts, viewModel.state.value.activeSamplePrompts)
+        coVerify(exactly = 0) { chatRepository.renameSession(any(), any()) }
+        coVerify(exactly = 0) { pipelineRepository.savePipeline(any()) }
+    }
+
+    @Test
+    fun `default pipeline display preserves edited starter names and prompts`() = runTest(testDispatcher) {
+        val originalName = "Local-only Q&A"
+        val originalPrompt = PipelineSamplePrompt("An original question")
+        val customPrompt = PipelineSamplePrompt("A custom question")
+        val graph = PipelineGraph(id = "default", name = originalName, samplePrompts = listOf(originalPrompt))
+        defaultPipelineIdFlow.value = graph.id
+        starterTranslationFlow.value = PipelinePresetTranslation(
+            name = TranslatedText(originalName, "本机问答"),
+            samplePrompts = listOf(TranslatedText(originalPrompt.title, "原始问题")),
+        )
+        pipelinesFlow.value = listOf(graph.copy(samplePrompts = listOf(customPrompt)))
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertEquals(originalName, viewModel.state.value.pipelineName)
+        assertEquals(listOf(customPrompt), viewModel.state.value.activeSamplePrompts)
+
+        pipelinesFlow.value = listOf(graph.copy(name = "My workflow"))
+        advanceUntilIdle()
+        assertEquals("My workflow", viewModel.state.value.pipelineName)
+        assertEquals(listOf(originalPrompt), viewModel.state.value.activeSamplePrompts)
     }
 
     @Test

@@ -1,8 +1,12 @@
 package app.knotwork.android.presentation.ui.chat.home
 
+import app.knotwork.android.domain.constants.BundledPresetCatalog.STARTER_PRESET_ID
 import app.knotwork.android.domain.models.ChatSession
+import app.knotwork.android.domain.models.PipelineSamplePrompt
+import app.knotwork.android.domain.presetl10n.PipelinePresetTranslation
 import app.knotwork.android.domain.repositories.ChatRepository
 import app.knotwork.android.domain.repositories.EntryPointSettings
+import app.knotwork.android.domain.repositories.PipelinePresetRepository
 import app.knotwork.android.domain.repositories.PipelineRepository
 import app.knotwork.android.domain.repositories.PipelineRunRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -46,6 +50,7 @@ import kotlinx.coroutines.launch
  * @property pipelineRunRepository Source of the session's runs, used to name the
  *   pipeline that actually produced what is on screen when the session carries
  *   no binding of its own.
+ * @property pipelinePresetRepository Source of the bundled starter text in the interface language.
  * @property sessions Provider of the live session cache (owned by the ViewModel).
  */
 class ChatHomePipelineBindingDelegate(
@@ -55,6 +60,7 @@ class ChatHomePipelineBindingDelegate(
     private val pipelineRepository: PipelineRepository,
     private val chatRepository: ChatRepository,
     private val pipelineRunRepository: PipelineRunRepository,
+    private val pipelinePresetRepository: PipelinePresetRepository,
     private val sessions: () -> List<ChatSession>,
 ) {
 
@@ -71,11 +77,14 @@ class ChatHomePipelineBindingDelegate(
 
     private var availablePipelinesObserved: Boolean = false
     private var defaultPipelineId: String? = null
+    private var starterTranslation: PipelinePresetTranslation? = null
+    private val initialStarterTranslation = CompletableDeferred<Unit>()
     private val initialPipelines = CompletableDeferred<Unit>()
     private val initialDefault = CompletableDeferred<Unit>()
 
     internal suspend fun awaitInitialBinding() {
         initialPipelines.await()
+        initialStarterTranslation.await()
         initialDefault.await()
     }
 
@@ -90,7 +99,18 @@ class ChatHomePipelineBindingDelegate(
     fun startObservers() {
         observeAvailablePipelines()
         observeDefaultPipelineId()
+        observeStarterTranslation()
         observeActiveSessionRuns()
+    }
+
+    private fun observeStarterTranslation() {
+        scope.launch {
+            pipelinePresetRepository.observeBundledTranslation(STARTER_PRESET_ID).collect { translation ->
+                starterTranslation = translation
+                state.update { pipelineNameRefreshed(it) }
+                initialStarterTranslation.complete(Unit)
+            }
+        }
     }
 
     /**
@@ -207,9 +227,27 @@ class ChatHomePipelineBindingDelegate(
             summaries = s.availablePipelines,
             defaultPipelineId = defaultPipelineId,
         )
+        val display = active?.let(::localizedStarter)
         return s.copy(
-            pipelineName = active?.name,
-            activeSamplePrompts = active?.samplePrompts.orEmpty(),
+            pipelineName = display?.name,
+            activeSamplePrompts = display?.samplePrompts.orEmpty(),
+        )
+    }
+
+    /**
+     * Older installs store the starter as a normal graph without its preset id.
+     * Match the entire original title and prompt list before localizing the
+     * default graph's chat display, and leave the stored graph alone.
+     */
+    private fun localizedStarter(active: PipelineSummary): PipelineSummary {
+        val translation = starterTranslation ?: return active
+        val name = translation.name ?: return active
+        if (active.id != defaultPipelineId || active.name != name.source) return active
+        val originalPrompts = translation.samplePrompts.map { PipelineSamplePrompt(it.source) }
+        if (originalPrompts.isEmpty() || active.samplePrompts != originalPrompts) return active
+        return active.copy(
+            name = name.text,
+            samplePrompts = translation.samplePrompts.map { PipelineSamplePrompt(it.text) },
         )
     }
 

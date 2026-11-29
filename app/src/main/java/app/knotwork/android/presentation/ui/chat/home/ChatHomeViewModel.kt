@@ -20,6 +20,7 @@ import app.knotwork.android.domain.repositories.EntryPointSettings
 import app.knotwork.android.domain.repositories.GenerationSettings
 import app.knotwork.android.domain.repositories.LocalModelRepository
 import app.knotwork.android.domain.repositories.PendingInteractionRepository
+import app.knotwork.android.domain.repositories.PipelinePresetRepository
 import app.knotwork.android.domain.repositories.PipelineRepository
 import app.knotwork.android.domain.repositories.PipelineRunRepository
 import app.knotwork.android.domain.repositories.RunSettings
@@ -173,6 +174,7 @@ constructor(
     private val resolveApprovalRequestContext: ResolveApprovalRequestContextUseCase,
     private val defaultNames: DefaultNames,
     private val chatSystemRows: ChatSystemRows,
+    private val pipelinePresetRepository: PipelinePresetRepository,
 ) : ViewModel() {
 
     private val _state: MutableStateFlow<ChatHomeScreenState> = MutableStateFlow(ChatHomeScreenState())
@@ -381,6 +383,7 @@ constructor(
         pipelineRepository = pipelineRepository,
         chatRepository = chatRepository,
         pipelineRunRepository = pipelineRunRepository,
+        pipelinePresetRepository = pipelinePresetRepository,
         sessions = { threads.sessionsSnapshot() },
     )
 
