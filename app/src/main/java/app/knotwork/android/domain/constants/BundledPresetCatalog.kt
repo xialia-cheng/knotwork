@@ -36,8 +36,8 @@ object BundledPresetCatalog {
         // End-to-end showcases.
         "showcase_full_agent",
         "showcase_research_to_file",
-        // Building-block templates.
-        STARTER_PRESET_ID,
+        // Building-block templates. The browser generator reads these ids as string literals.
+        "local_only_qa",
         "cloud_assist",
         "routed_local_cloud",
         "clarify_then_act",
