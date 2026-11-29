@@ -23,9 +23,9 @@ import app.knotwork.android.domain.models.NodeType
 import app.knotwork.android.domain.models.PendingInteraction
 import app.knotwork.android.domain.models.PendingInteractionKind
 import app.knotwork.android.domain.models.PipelineGraph
-import app.knotwork.android.domain.models.PipelineSamplePrompt
 import app.knotwork.android.domain.models.PipelineRun
 import app.knotwork.android.domain.models.PipelineRunStatus
+import app.knotwork.android.domain.models.PipelineSamplePrompt
 import app.knotwork.android.domain.models.Result
 import app.knotwork.android.domain.models.Role
 import app.knotwork.android.domain.models.RunCeilingAxis
