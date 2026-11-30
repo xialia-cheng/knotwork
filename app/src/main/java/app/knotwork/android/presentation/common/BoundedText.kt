@@ -1,8 +1,5 @@
 package app.knotwork.android.presentation.common
 
-import android.content.ContentResolver
-import android.net.Uri
-import kotlinx.coroutines.CancellationException
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
@@ -80,12 +77,3 @@ private const val BUFFER_BYTES = 64 * 1024
 
 /** The memory import may take at most one heap-quarter of file bytes. */
 private const val HEAP_SHARE_DIVISOR = 4L
-
-/** Reads a picked document within [maxBytes] and closes its stream on every result. */
-internal fun ContentResolver.readPickedText(uri: Uri, maxBytes: Long): BoundedText? = try {
-    openInputStream(uri)?.use { it.readTextWithin(maxBytes) }
-} catch (e: CancellationException) {
-    throw e
-} catch (_: Exception) {
-    null
-}

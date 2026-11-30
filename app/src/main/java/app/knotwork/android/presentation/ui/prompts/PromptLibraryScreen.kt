@@ -29,7 +29,7 @@ import app.knotwork.android.domain.constants.PromptPresetConstants
 import app.knotwork.android.domain.models.PromptPreset
 import app.knotwork.android.domain.usecases.promptpack.ExportedPromptPack
 import app.knotwork.android.presentation.common.BoundedText
-import app.knotwork.android.presentation.common.readPickedText
+import app.knotwork.android.presentation.common.readTextWithin
 import app.knotwork.android.presentation.ui.common.asString
 import app.knotwork.android.presentation.ui.components.PromptPreviewBottomSheet
 import app.knotwork.design.components.misc.KnotworkSnackbarHost
@@ -42,6 +42,7 @@ import app.knotwork.design.screens.prompts.PromptLibraryStrings
 import app.knotwork.design.screens.prompts.PromptLibraryViewState
 import app.knotwork.design.screens.prompts.PromptLibraryVisualState
 import app.knotwork.design.screens.prompts.PromptRow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,7 +91,15 @@ fun PromptLibraryScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val resolver = context.contentResolver
-            val document = withContext(Dispatchers.IO) { resolver.readPickedText(uri, MAX_PROMPT_IMPORT_BYTES) }
+            val document = withContext(Dispatchers.IO) {
+                try {
+                    resolver.openInputStream(uri)?.use { it.readTextWithin(MAX_PROMPT_IMPORT_BYTES) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
             when (document) {
                 is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
                     context.getString(

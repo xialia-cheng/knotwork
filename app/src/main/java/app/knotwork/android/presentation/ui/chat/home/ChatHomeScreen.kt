@@ -65,7 +65,7 @@ import app.knotwork.android.domain.report.ContentReport
 import app.knotwork.android.domain.report.ContentReportComposer
 import app.knotwork.android.domain.report.ContentReportReason
 import app.knotwork.android.presentation.common.BoundedText
-import app.knotwork.android.presentation.common.readPickedText
+import app.knotwork.android.presentation.common.readTextWithin
 import app.knotwork.android.presentation.common.rememberByteUnits
 import app.knotwork.android.presentation.ui.chat.CHAT_EXPORT_MIME_JSON
 import app.knotwork.android.presentation.ui.chat.ChatExportEffects
@@ -98,6 +98,7 @@ import app.knotwork.design.screens.chat.ChatHomeRunCallbacks
 import app.knotwork.design.theme.KnotworkTheme
 import app.knotwork.design.tokens.KnotworkTextStyles
 import com.mikepenz.markdown.m3.Markdown
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -354,7 +355,13 @@ fun ChatHomeScreen(
         coroutineScope.launch {
             val limitBytes = Runtime.getRuntime().maxMemory() / CHAT_IMPORT_HEAP_DIVISOR
             val read = withContext(Dispatchers.IO) {
-                context.contentResolver.readPickedText(uri, limitBytes)
+                try {
+                    context.contentResolver.openInputStream(uri)?.use { it.readTextWithin(limitBytes) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
             }
             when {
                 read is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
