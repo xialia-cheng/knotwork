@@ -138,22 +138,18 @@ assert dialog, "Fresh launch did not show the notification prompt"
 skip(tree)
 prepare(fresh=False, grant=True)
 tree, _ = launch("returning", chat, capture=True)
-composer = next(
-    node for node in tree.iter("node")
-    if node.get("class") == "android.widget.EditText" and node.get("clickable") == "true"
-)
-tap(composer)
-for _ in range(5):
-    interaction = dump()
-    if interaction is not None and any(
-        node.get("class") == "android.widget.EditText" and node.get("focused") == "true"
-        for node in interaction.iter("node")
+prompt_text = "讲讲日食是怎么发生的"
+prompt = next(node for node in tree.iter("node") if node.get("text") == prompt_text)
+tap(prompt)
+for _ in range(6):
+    typed = dump()
+    if typed is not None and any(
+        node.get("class") == "android.widget.EditText" and node.get("text") == prompt_text
+        for node in typed.iter("node")
     ):
         break
 else:
-    raise AssertionError("One tap did not focus the chat composer")
-shell("input", "text", "releasecheck")
-typed, _ = await_screen(lambda text: any("releasecheck" in item for item in text))
+    raise AssertionError("One tap on a sample did not populate the chat composer")
 (out / "composer-typed.xml").write_text(ET.tostring(typed, encoding="unicode"))
 assert not adb("logcat", "-d", "-b", "crash").strip()
 (out / "result.txt").write_text("signed-apk-onboarding-and-chat-passed\n")
