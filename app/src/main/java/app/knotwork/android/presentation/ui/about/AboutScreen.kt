@@ -54,7 +54,7 @@ fun AboutScreen(
         buildLine = stringResource(R.string.about_build_format, BuildConfig.VERSION_CODE, BuildConfig.BUILD_TYPE),
         commitSha = BuildConfig.GIT_SHA,
         licenseName = stringResource(R.string.license_name),
-        acknowledgments = AboutAcknowledgments.ENTRIES,
+        acknowledgments = AboutAcknowledgments.withUpstreamCredit(stringResource(R.string.about_upstream_credit)),
         privacyBody = stringResource(R.string.about_privacy_policy_body),
         documentationSummary = pluralStringResource(
             R.plurals.help_subtitle,
@@ -271,7 +271,7 @@ internal object AboutLinks {
 
 /**
  * Hand-maintained acknowledgments for the third-party components bundled in the
- * released APK/AAB, plus the bundled brand fonts.
+ * released APK/AAB, the original Knotwork project, and the bundled fonts.
  *
  * This list is the user-facing companion of the repository `NOTICE` file and is
  * reconciled against the actual `gradle/libs.versions.toml` runtime dependency
@@ -283,6 +283,10 @@ internal object AboutLinks {
 internal object AboutAcknowledgments {
     /** SPDX-style label for components under the Apache License 2.0. */
     private const val APACHE_2_0 = "Apache 2.0"
+
+    /** Puts the original project ahead of the dependency notices. */
+    fun withUpstreamCredit(name: String): List<AcknowledgmentEntry> =
+        listOf(AcknowledgmentEntry(name = name, license = APACHE_2_0)) + ENTRIES
 
     val ENTRIES: List<AcknowledgmentEntry> = listOf(
         AcknowledgmentEntry(name = "Jetpack Compose", license = APACHE_2_0),

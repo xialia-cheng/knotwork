@@ -333,14 +333,10 @@ jobs:
           set -euo pipefail
           rm -rf release-assets
           mkdir -p release-assets
-          asset_name="knotwork-$VERSION-foss-release.apk"
+          asset_name="zhiwen-$VERSION-foss-release.apk"
           cp app/build/outputs/apk/foss/release/app-foss-release.apk "release-assets/$asset_name"
-          # Checksums travel with the artefacts: the direct-APK channel has no
-          # store to vouch for a download, so a published digest is the only way
-          # a user can tell a mirrored copy from a modified one. Globbed by the
-          # artefact prefix rather than `*`, so a re-run cannot checksum a
-          # SHA256SUMS.txt left behind by the previous one.
-          ( cd release-assets && sha256sum knotwork-* > SHA256SUMS.txt )
+          cp LICENSE NOTICE release-assets/
+          ( cd release-assets && sha256sum "$asset_name" > SHA256SUMS.txt )
 
           short_sha="$(git rev-parse --short=7 HEAD)"
           asset_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${asset_name}"

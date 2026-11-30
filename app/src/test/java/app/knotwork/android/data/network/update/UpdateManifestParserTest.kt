@@ -114,6 +114,25 @@ class UpdateManifestParserTest {
     }
 
     @Test
+    fun `infers the version from current and historical nightly filenames`() {
+        for (prefix in listOf("zhiwen", "knotwork")) {
+            val name = "$prefix-0.14.0-nightly-abcdef1-foss-debug.apk"
+            val url = "https://github.com/xialia-cheng/knotwork/releases/download/nightly/$name"
+            val apiJson = """
+                {
+                  "tag_name": "nightly",
+                  "assets": [{"name": "$name", "browser_download_url": "$url"}]
+                }
+            """.trimIndent()
+
+            val fallback = UpdateManifestParser.parseGitHubReleaseFallbackJson(apiJson, AppUpdateChannel.NIGHTLY)
+            assertEquals("0.14.0", fallback?.release?.versionName)
+            assertEquals("abcdef1", fallback?.release?.shortSha)
+            assertEquals("me.lcfuns.zhiwen.debug", fallback?.release?.packageId)
+        }
+    }
+
+    @Test
     fun `parses sha256sum output for target asset filename`() {
         val sums = """
             deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef  other-file.apk

@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 1d2ded76924f062439ef831d379405238e43a5c95e72e0cfc4ef0afb803c158c -->
+<!-- translation of docs/faq.md, sha256 b2c52458c63a052f767a979ad0af6ff70dcd88e49fd4f245f03f8dd99f605c4c -->
 <!-- en: frequently-asked-questions -->
 # Вопросы и ответы
 
@@ -121,7 +121,7 @@ Face](user-guide.md#discovering-models-from-hugging-face).
 <!-- en: what-is-the-foss-build-and-how-does-it-differ -->
 ### Что такое сборка FOSS и чем она отличается?
 
-Это вариант, который распространяет F-Droid: без отчётов о сбоях, без аналитики и
+Это вариант, который Zhiwen распространяет на GitHub. В нём нет отчётов о сбоях, аналитики и
 без переключателя согласия на них. Всё остальное — локальные модели, облачные
 провайдеры, MCP, триггеры — такое же. См. [README § Install](../README.md#install).
 

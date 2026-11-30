@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 1d2ded76924f062439ef831d379405238e43a5c95e72e0cfc4ef0afb803c158c -->
+<!-- translation of docs/faq.md, sha256 b2c52458c63a052f767a979ad0af6ff70dcd88e49fd4f245f03f8dd99f605c4c -->
 <!-- en: frequently-asked-questions -->
 # Preguntas frecuentes
 
@@ -119,7 +119,7 @@ Face](user-guide.md#discovering-models-from-hugging-face).
 <!-- en: what-is-the-foss-build-and-how-does-it-differ -->
 ### ¿Qué es la versión FOSS y en qué se diferencia?
 
-Es la variante que distribuye F-Droid: sin informes de fallos, sin analítica y
+Es la variante que Zhiwen distribuye en GitHub. No incluye informes de fallos, analítica ni
 sin el interruptor de consentimiento para ellos. Todo lo demás (modelos locales,
 proveedores en la nube, MCP, activadores) es idéntico. Consulta [README §
 Install](../README.md#install).
