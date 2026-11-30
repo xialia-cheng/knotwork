@@ -2,6 +2,7 @@ package app.knotwork.android.di
 
 import app.knotwork.android.data.local.SettingsManager
 import app.knotwork.android.data.local.settings.AppStateSettingsStore
+import app.knotwork.android.data.local.settings.AppUpdatePreferencesStore
 import app.knotwork.android.data.local.settings.AppearancePreferencesStore
 import app.knotwork.android.data.local.settings.EntryPointSettingsStore
 import app.knotwork.android.data.local.settings.GenerationSettingsStore
@@ -12,6 +13,7 @@ import app.knotwork.android.data.local.settings.RunSettingsStore
 import app.knotwork.android.data.local.settings.SettingsResetStore
 import app.knotwork.android.data.local.settings.ToolSettingsStore
 import app.knotwork.android.domain.repositories.AppStateSettings
+import app.knotwork.android.domain.repositories.AppUpdatePreferencesRepository
 import app.knotwork.android.domain.repositories.AppearanceSettingsRepository
 import app.knotwork.android.domain.repositories.EntryPointSettings
 import app.knotwork.android.domain.repositories.GenerationSettings
@@ -91,6 +93,10 @@ abstract class SettingsModule {
 
     @Binds
     abstract fun bindAppearanceSettings(store: AppearancePreferencesStore): AppearanceSettingsRepository
+
+    /** Binds persisted in-app update preferences to their store. */
+    @Binds
+    abstract fun bindAppUpdatePreferences(store: AppUpdatePreferencesStore): AppUpdatePreferencesRepository
 
     /** Binds the cross-section resets to the store that writes them. */
     @Binds

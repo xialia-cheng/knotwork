@@ -66,10 +66,14 @@ data class MoreSubtitles(
                 } ?: DASH,
                 metrics = resources.getString(R.string.more_metrics_subtitle),
                 settings = resources.getString(R.string.more_settings_subtitle),
-                about = if (state.versionName.isEmpty()) {
-                    DASH
-                } else {
-                    resources.getString(R.string.more_about_version, state.versionName, state.versionCode)
+                about = when {
+                    state.versionName.isEmpty() -> DASH
+                    state.availableUpdateLabel != null -> resources.getString(
+                        R.string.more_about_update_available,
+                        state.versionName,
+                        state.availableUpdateLabel,
+                    )
+                    else -> resources.getString(R.string.more_about_version, state.versionName, state.versionCode)
                 },
                 library = state.savedPresets?.let {
                     if (it == 0) {

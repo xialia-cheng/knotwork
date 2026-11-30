@@ -62,6 +62,8 @@ internal object PreferenceBackupPolicy {
         "share_admission_times" to "this phone's rate-limit ledger",
         "unfinished_backup_document" to "a document on this phone a backup was being written to",
         "hugging_face_token" to "a legacy plain copy of a secret; secrets travel only through the secrets entry",
+        "app_update_dismissed_version" to "prompt dismissal belongs to the version state installed on this phone",
+        "app_update_last_checked_at" to "last update-check timestamp is local to this install",
     )
 
     /** Keys a restore clears, and why. */
@@ -84,6 +86,8 @@ internal object PreferenceBackupPolicy {
         "appearance_mode" to ValueType.STRING,
         "appearance_pure_black" to ValueType.BOOLEAN,
         "app_function_risk_overrides" to ValueType.STRING,
+        "app_update_auto_check_enabled" to ValueType.BOOLEAN,
+        "app_update_channel" to ValueType.STRING,
         "approved_cleartext_origins" to ValueType.STRING_SET,
         "audio_max_duration_sec" to ValueType.INT,
         "auto_extract_enabled" to ValueType.BOOLEAN,

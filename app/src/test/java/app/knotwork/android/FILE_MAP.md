@@ -156,6 +156,7 @@ Only Kotlin files appear inside the generated blocks.
       - `MigrationStepGuardTest.kt` - Runs every step of `ALL_MIGRATIONS` on real SQLite and validates the schema it leaves against the schema Room exported for the step's target version — one test case per step, in `check`.
     - `PathContainmentTest.kt` - Verifies `PathContainment` on a real filesystem: `..`, a sibling sharing the root's name as a prefix, and a symlink out are all refused — the three ways a prefix test on the string as written lets a path escape.
     - `settings/` - Tests of the settings section stores' shared read helper.
+      - `AppUpdatePreferencesStoreTest.kt` - Unit tests for `AppUpdatePreferencesStore` backed by a real file DataStore.
       - `GenerationSettingsStoreProbeTest.kt` - The last backend probe as `GenerationSettingsStore` keeps it, on a real file-backed DataStore: the typed failure the settings row words survives a write and a read, and a record an earlier release stored — the engine's text only — reads as it did.
       - `PreferencesOrEmptyTest.kt` - `preferencesOrEmpty`: readable preferences pass through, an `IOException` becomes empty preferences, any other failure propagates.
       - `ToolSettingsStoreTest.kt` - `ToolSettingsStore`'s MCP server list as an observer sees it while a server changes, on a real file-backed DataStore.
@@ -187,6 +188,8 @@ Only Kotlin files appear inside the generated blocks.
       - `HuggingFaceModelApiTest.kt` - Unit tests for `HuggingFaceModelApi`'s part in the More tab's privacy indicator.
     - `ResumableFileDownloaderTest.kt` - Covers the streaming downloader, with the weight on the paths that only matter once a transfer can be interrupted: resuming a partial file, refusing to resume when that would corrupt the result, and never letting an unfinished transfer sit at the final file name where it would pass for an installed model.
     - `SharedHttpClientTest.kt` - The shared client's cleartext guard sees **every hop**, redirects included.
+    - `update/` - Unit tests for in-app update manifest and checksum parsing.
+      - `UpdateManifestParserTest.kt` - Unit tests for `UpdateManifestParser`.
   - `prompt/` - Tests for the built-in `PromptVariableProvider` implementations.
     - `DateVariableProviderTest.kt` - Unit tests for `DateVariableProvider`.
     - `DeviceVariableProviderTest.kt` - `DeviceVariableProvider`: the `$DEVICE` descriptor, whose format a run header shares through `DeviceVariableProvider.describe`.
@@ -197,6 +200,7 @@ Only Kotlin files appear inside the generated blocks.
     - `ToolsVariableProviderTest.kt` - Unit tests for `ToolsVariableProvider`.
   - `repositories/` - Tests for the repository implementations.
     - `AppLanguageRepositoryImplTest.kt` - `AppLanguageRepositoryImpl` over Robolectric's `LocaleManager`: what a pick writes, what the repository reports, and that a change made on the system's settings page reaches it through a configuration change.
+    - `AppUpdateRepositoryImplTest.kt` - End-to-end JVM tests for `AppUpdateRepositoryImpl` and `AppUpdateNetworkClient` backed by a local `MockWebServer`.
     - `AssetBundledDocumentationRepositoryTest.kt` - Verifies `AssetBundledDocumentationRepository` against the **real** generated assets rather than a fixture.
     - `BackgroundPromptRepositoryImplTest.kt` - `BackgroundPromptRepositoryImpl` against a real (in-memory) Room database: the encrypted home of the prompts queued background runs execute.
     - `BundledPresetTranslationsTest.kt` - `BundledPresetTranslations`: which file a language reads, that it is read once, and that every way a file can fail to read leaves the presets as written rather than failing the catalogue.
@@ -281,6 +285,8 @@ Only Kotlin files appear inside the generated blocks.
         - `WriteFileExecutorTest.kt` - Unit tests for `WriteFileExecutor`.
       - `LocalAppFunctionManagerTest.kt` - Unit tests for `LocalAppFunctionManager`.
       - `SearchToolTest.kt` - Unit tests for `SearchTool`.
+  - `update/` - Unit tests for application-lifetime update coordination.
+    - `AppUpdateCoordinatorImplTest.kt` - Unit tests for `AppUpdateCoordinatorImpl` covering launch check throttling, prompt dismissal persistence, channel switching, and download transitions.
 - `domain/` - Tests for the domain layer.
   - `backup/` - Backup format contract: key-derivation bounds and the entry-name rule.
     - `BackupEntryNameTest.kt` - `BackupEntryName`: relative file paths in any script pass; every name that could leave the directory it is unpacked into, or hide a character, is refused.
@@ -376,6 +382,7 @@ Only Kotlin files appear inside the generated blocks.
     - `MemorySourceJsonTest.kt` - Unit tests for `MemorySourceJson` — the shared `MemorySource` ↔ JSON codec used by both the Room column converter and the memory export file.
   - `models/` - Tests for the domain entity models.
     - `AppErrorTest.kt` - Tests for AppError.
+    - `AppUpdateVersionComparatorTest.kt` - Unit tests for `AppUpdateVersionComparator` and `AppUpdateRelease` formatting.
     - `CloudProviderTest.kt` - Unit tests for `CloudProvider` — the canonical typed identifier for cloud LLM providers.
     - `CustomModelLinkTest.kt` - Unit tests for `CustomModelLink.parse` — the one check a pasted model link passes before anything downloads, and the one place its file name comes from.
     - `DownloadedModelCheckTest.kt` - The rule that decides whether a downloaded model file may be installed, and the comparison that later tells a checked model from an unchecked one.
@@ -652,6 +659,7 @@ Only Kotlin files appear inside the generated blocks.
     - `about/` - Tests for the About surface.
       - `AboutAcknowledgmentsTest.kt` - Drift guard for the hand-maintained `AboutAcknowledgments` list surfaced on the About screen.
       - `AboutLinksTest.kt` - Drift guard for the outbound links of the About screen (`AboutLinks`).
+      - `AppUpdateViewModelTest.kt` - Unit tests for `AppUpdateViewModel` delegation to `AppUpdateCoordinator`.
     - `automation/` - Tests for the external-automation settings surface.
       - `ExternalAutomationJournalViewModelTest.kt` - Verifies that the external-automation journal screen reports the contract's posture and its request log faithfully.
     - `chat/` - Tests for the chat surface.
