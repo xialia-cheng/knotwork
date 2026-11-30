@@ -1,6 +1,8 @@
 package app.knotwork.design.components.buttons
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -9,7 +11,7 @@ import app.knotwork.design.tokens.KnotworkTextStyles
 /**
  * Per-spec sizing tier for every Knotwork brand button.
  *
- * Label typography is `ButtonLabel` (Inter 600 / 14 sp / +0.1) across all
+ * Label typography is `ButtonLabel` (600 / 14 sp / +0.1) across all
  * tiers — only height and padding vary by size:
  *
  * |       | height | h-padding | text style    |
@@ -92,6 +94,8 @@ object KnotworkButtonDefaults {
     }
 
     /** Returns the label text style — `ButtonLabel` for every tier. */
+    @Composable
+    @ReadOnlyComposable
     fun textStyleFor(size: KnotworkButtonSize): TextStyle = when (size) {
         KnotworkButtonSize.Sm, KnotworkButtonSize.Md, KnotworkButtonSize.Lg ->
             KnotworkTextStyles.ButtonLabel
