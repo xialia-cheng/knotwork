@@ -67,7 +67,9 @@ object CloudStreamEnd {
         CloudProvider.ANTHROPIC, CloudProvider.OLLAMA -> false
         // Same client as OpenAI, but whether each *server* sends the finish reason is what
         // matters, and none has been measured yet; off until the device check says otherwise.
-        CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE -> false
+        CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE,
+        CloudProvider.ZHIPU, CloudProvider.QWEN, CloudProvider.KIMI,
+        -> false
     }
 
     /**

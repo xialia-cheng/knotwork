@@ -29,6 +29,12 @@ enum class ProviderId(
     /** Groq hosted API. */
     Groq(CloudProvider.GROQ),
 
+    Zhipu(CloudProvider.ZHIPU),
+
+    Qwen(CloudProvider.QWEN),
+
+    Kimi(CloudProvider.KIMI),
+
     /** Self-hosted Ollama instance (typically over Wi-Fi). */
     Ollama(CloudProvider.OLLAMA),
 

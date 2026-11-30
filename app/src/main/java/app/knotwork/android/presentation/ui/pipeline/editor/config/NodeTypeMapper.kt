@@ -89,6 +89,9 @@ internal object CloudProviderMapper {
         CatalogCloudProvider.DEEPSEEK -> DomainCloudProvider.DEEPSEEK
         CatalogCloudProvider.OPENROUTER -> DomainCloudProvider.OPENROUTER
         CatalogCloudProvider.GROQ -> DomainCloudProvider.GROQ
+        CatalogCloudProvider.ZHIPU -> DomainCloudProvider.ZHIPU
+        CatalogCloudProvider.QWEN -> DomainCloudProvider.QWEN
+        CatalogCloudProvider.KIMI -> DomainCloudProvider.KIMI
         CatalogCloudProvider.OLLAMA -> DomainCloudProvider.OLLAMA
         CatalogCloudProvider.OPENAI_COMPATIBLE -> DomainCloudProvider.OPENAI_COMPATIBLE
     }
@@ -141,6 +144,9 @@ internal object CloudProviderMapper {
         DomainCloudProvider.DEEPSEEK -> CatalogCloudProvider.DEEPSEEK
         DomainCloudProvider.OPENROUTER -> CatalogCloudProvider.OPENROUTER
         DomainCloudProvider.GROQ -> CatalogCloudProvider.GROQ
+        DomainCloudProvider.ZHIPU -> CatalogCloudProvider.ZHIPU
+        DomainCloudProvider.QWEN -> CatalogCloudProvider.QWEN
+        DomainCloudProvider.KIMI -> CatalogCloudProvider.KIMI
         DomainCloudProvider.OLLAMA -> CatalogCloudProvider.OLLAMA
         DomainCloudProvider.OPENAI_COMPATIBLE -> CatalogCloudProvider.OPENAI_COMPATIBLE
         null -> CatalogCloudProvider.OPEN_AI

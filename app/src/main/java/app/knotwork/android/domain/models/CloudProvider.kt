@@ -60,6 +60,12 @@ enum class CloudProvider(
     /** Groq hosted API, reached through its OpenAI-compatible API. */
     GROQ("groq", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
 
+    ZHIPU("zhipu", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
+
+    QWEN("qwen", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
+
+    KIMI("kimi", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
+
     /** Self-hosted Ollama instance (typically over Wi-Fi); no key. */
     OLLAMA("ollama", usesApiKey = false, usesBaseUrl = true, requiresModel = false),
 
@@ -100,6 +106,9 @@ enum class CloudProvider(
             "deepseek" -> DEEPSEEK
             "openrouter" -> OPENROUTER
             "groq" -> GROQ
+            "zhipu" -> ZHIPU
+            "qwen" -> QWEN
+            "kimi" -> KIMI
             "ollama" -> OLLAMA
             "openai_compatible" -> OPENAI_COMPATIBLE
             else -> null

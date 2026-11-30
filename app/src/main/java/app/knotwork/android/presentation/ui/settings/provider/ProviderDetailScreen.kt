@@ -222,7 +222,8 @@ private fun ProviderDetailUiState.keyUi(providerId: ProviderId, context: Context
         value = apiKey,
         marker = when (providerId) {
             ProviderId.OpenAiCompatible -> context.getString(R.string.settings_marker_optional)
-            ProviderId.OpenRouter, ProviderId.Groq -> context.getString(R.string.settings_marker_required)
+            ProviderId.OpenRouter, ProviderId.Groq, ProviderId.Zhipu, ProviderId.Qwen, ProviderId.Kimi,
+            -> context.getString(R.string.settings_marker_required)
             else -> null
         },
         placeholder = when (providerId) {
@@ -274,6 +275,9 @@ private fun ProviderDetailUiState.modelUi(
             ProviderId.OpenAiCompatible -> context.getString(R.string.settings_model_placeholder_compat)
             ProviderId.OpenRouter -> context.getString(R.string.settings_model_placeholder_openrouter)
             ProviderId.Groq -> context.getString(R.string.settings_model_placeholder_groq)
+            ProviderId.Zhipu -> "glm-4.7-flash"
+            ProviderId.Qwen -> "qwen3.7-flash"
+            ProviderId.Kimi -> "kimi-k3.1-pro"
             // Ollama asks for its default while the field is empty, so the empty field says which.
             else -> modelInUse?.takeIf { it.fallback == CloudModelFallback.NotChosen }?.id
         },
@@ -310,6 +314,9 @@ private fun CloudModelInUse.fallbackNote(context: Context): String? = when (val 
 internal fun fixedAddressOf(providerId: ProviderId): String? = when (providerId) {
     ProviderId.OpenRouter -> "https://openrouter.ai/api"
     ProviderId.Groq -> "https://api.groq.com/openai"
+    ProviderId.Zhipu -> "https://open.bigmodel.cn/api/paas/v4"
+    ProviderId.Qwen -> "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    ProviderId.Kimi -> "https://api.moonshot.cn/v1"
     else -> null
 }
 

@@ -135,7 +135,9 @@ class KoogProviderConnectionChecker @Inject constructor(
                 openRouterKey()
                 openAiApiModels(provider)
             }
-            CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE -> openAiApiModels(provider)
+            CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE,
+            CloudProvider.ZHIPU, CloudProvider.QWEN, CloudProvider.KIMI,
+            -> openAiApiModels(provider)
             else -> koogModels(provider)
         }
 
@@ -202,7 +204,9 @@ class KoogProviderConnectionChecker @Inject constructor(
             CloudProvider.GOOGLE -> GoogleClientSettings().let { join(it.baseUrl, it.defaultPath) }
             CloudProvider.DEEPSEEK -> DeepSeekClientSettings().let { join(it.baseUrl, it.modelsPath) }
             CloudProvider.OLLAMA -> baseUrl?.let { join(it, OLLAMA_TAGS_PATH) }
-            CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE ->
+            CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE,
+            CloudProvider.ZHIPU, CloudProvider.QWEN, CloudProvider.KIMI,
+            ->
                 if (provider.usesBaseUrl && baseUrl == null) {
                     null
                 } else {

@@ -11,9 +11,9 @@ import kotlinx.serialization.json.Json
 
 /**
  * Builds the Koog client of the providers reached through the OpenAI API:
- * OpenRouter, Groq and a server the user runs ([CloudProvider.OPENAI_COMPATIBLE]).
+ * OpenRouter, Groq, GLM, Qwen, Kimi and a server the user runs ([CloudProvider.OPENAI_COMPATIBLE]).
  *
- * All three are Koog's own `OpenAILLMClient` with other settings — no further Koog module, no
+ * They are Koog's own `OpenAILLMClient` with other settings — no further Koog module, no
  * new boundary (measured against Koog 1.3.0 before this was written):
  * - **OpenRouter and Groq** answer at a fixed address under Koog's default paths
  *   (`…/api/v1/chat/completions`, `…/openai/v1/chat/completions`).
@@ -46,8 +46,7 @@ internal object OpenAiCompatibleClients {
     /**
      * Builds the client of an OpenAI-compatible [provider].
      *
-     * @param provider [CloudProvider.OPENROUTER], [CloudProvider.GROQ] or
-     *   [CloudProvider.OPENAI_COMPATIBLE].
+     * @param provider A provider reached through OpenAI Chat Completions.
      * @param apiKey The key to send as a Bearer token, or `null` for a server that runs without
      *   one — then no `Authorization` header is sent at all.
      * @param baseUrl The user-entered address of [CloudProvider.OPENAI_COMPATIBLE]; ignored for
@@ -82,14 +81,23 @@ internal object OpenAiCompatibleClients {
     ): OpenAIClientSettings = when (provider) {
         CloudProvider.OPENROUTER -> OpenAIClientSettings(baseUrl = OPENROUTER_BASE_URL, timeoutConfig = timeouts)
         CloudProvider.GROQ -> OpenAIClientSettings(baseUrl = GROQ_BASE_URL, timeoutConfig = timeouts)
-        CloudProvider.OPENAI_COMPATIBLE -> OpenAIClientSettings(
-            baseUrl = requireNotNull(baseUrl) { "An OpenAI-compatible server needs its address" },
-            timeoutConfig = timeouts,
-            chatCompletionsPath = OWN_SERVER_CHAT_PATH,
-            modelsPath = OWN_SERVER_MODELS_PATH,
+        CloudProvider.ZHIPU -> settingsWithApiPrefix("https://open.bigmodel.cn/api/paas/v4", timeouts)
+        CloudProvider.QWEN -> settingsWithApiPrefix("https://dashscope.aliyuncs.com/compatible-mode/v1", timeouts)
+        CloudProvider.KIMI -> settingsWithApiPrefix("https://api.moonshot.cn/v1", timeouts)
+        CloudProvider.OPENAI_COMPATIBLE -> settingsWithApiPrefix(
+            requireNotNull(baseUrl) { "An OpenAI-compatible server needs its address" },
+            timeouts,
         )
         else -> throw IllegalArgumentException("${provider.id} is not reached through the OpenAI API")
     }
+
+    /** Uses relative endpoints for addresses that already include the API prefix. */
+    private fun settingsWithApiPrefix(baseUrl: String, timeouts: ConnectionTimeoutConfig) = OpenAIClientSettings(
+        baseUrl = baseUrl,
+        timeoutConfig = timeouts,
+        chatCompletionsPath = OWN_SERVER_CHAT_PATH,
+        modelsPath = OWN_SERVER_MODELS_PATH,
+    )
 
     /**
      * The HTTP client Koog's own convenience constructor would build — its JSON configuration

@@ -46,7 +46,9 @@ class KoogCloudLlmModelResolver @Inject constructor(
             )
             // No default: the factory refuses a client while no model is chosen
             // (`MissingModel`), so reaching here without one means it was cleared in between.
-            CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE ->
+            CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE,
+            CloudProvider.ZHIPU, CloudProvider.QWEN, CloudProvider.KIMI,
+            ->
                 openAiCompatibleModel(checkNotNull(inUse) { "No model is selected for '${provider.id}'" }.id)
         }
     }
