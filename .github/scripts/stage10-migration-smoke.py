@@ -42,8 +42,15 @@ def label(node):
     return node.get("text", "") or node.get("content-desc", "")
 
 
-def labeled(text):
-    return lambda node: label(node) == text
+DARK_OPTIONS = ("深色", "Dark", "Oscuro", "Тёмная")
+DARK_SELECTED = ("✓ 深色", "✓ Dark", "✓ Oscuro", "✓ Тёмная")
+VIVID_OPTIONS = ("鲜亮", "Vivid", "Vivo", "Яркая")
+VIVID_SELECTED = ("✓ 鲜亮", "✓ Vivid", "✓ Vivo", "✓ Яркая")
+
+
+def labeled(*texts):
+    expected = set(texts)
+    return lambda node: label(node) in expected
 
 
 def edit_field(node):
@@ -211,11 +218,11 @@ class Smoke:
 
     def appearance(self, name, set_values=False):
         if set_values:
-            self.click(name + "-dark", labeled("深色"), scroll_steps=3)
-        self.wait_ui(name + "-dark-selected", labeled("✓ 深色"), scroll_steps=3)
+            self.click(name + "-dark", labeled(*DARK_OPTIONS), scroll_steps=3)
+        self.wait_ui(name + "-dark-selected", labeled(*DARK_SELECTED), scroll_steps=3)
         if set_values:
-            self.click(name + "-vivid", labeled("鲜亮"))
-        self.wait_ui(name + "-vivid-selected", labeled("✓ 鲜亮"))
+            self.click(name + "-vivid", labeled(*VIVID_OPTIONS), scroll_steps=-2)
+        self.wait_ui(name + "-vivid-selected", labeled(*VIVID_SELECTED), scroll_steps=-2)
         self.screenshot(name + "-appearance")
 
     def file_fixture(self, name):
