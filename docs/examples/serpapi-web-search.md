@@ -4,6 +4,6 @@ Import `serpapi-web-search.json` as a pipeline. The workflow uses the existing I
 
 In Tools, add an MCP server at `https://mcp.serpapi.com/mcp` with Streamable HTTP and Bearer authentication. Enter credentials for your authorized SerpApi account in the authentication field. The existing MCP settings keep the token in encrypted local storage.
 
-The tool returns JSON with `source` and a `results` array. Each citation contains a title, URL and summary. A missing configuration, disabled search, unavailable service or invalid response adds an `error` field. The source is always SerpApi. The Wikipedia search tool retains its existing behavior.
+The tool returns JSON with `source` and a `results` array. Each citation contains a title, URL and summary. A missing configuration, disabled search, unavailable service or invalid response adds an `error` field. The source is always SerpApi. Sub-pipelines keep receiving the structured JSON, while the root chat `OUTPUT` formats valid HTTP(S) citations as standalone clickable links. The Wikipedia search tool retains its existing behavior.
 
 The candidate uses one search source. Any future switch to another company requires explicit approval to share the query and confirmation that the service permits this application. [SerpApi MCP documentation](https://serpapi.com/integrations/mcp)

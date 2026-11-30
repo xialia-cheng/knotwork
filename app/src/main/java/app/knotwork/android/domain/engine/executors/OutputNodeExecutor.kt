@@ -12,6 +12,7 @@ import app.knotwork.android.domain.models.Result
 import app.knotwork.android.domain.models.Role
 import app.knotwork.android.domain.repositories.ChatRepository
 import app.knotwork.android.domain.repositories.LocalModelRepository
+import app.knotwork.android.domain.text.SearchCitationMarkdownFormatter
 import app.knotwork.android.domain.usecases.LoadModelUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -133,12 +134,17 @@ class OutputNodeExecutor @Inject constructor(
             // sub-pipeline OUTPUT (depth > 0) returns its text up to the parent
             // PIPELINE node via the Completed/Result below instead of flooding
             // the chat with every intermediate sub-pipeline result.
+            val deliveredOutput = if (scope.run.depth == 0) {
+                SearchCitationMarkdownFormatter.formatIfSearchResult(finalOutput)
+            } else {
+                finalOutput
+            }
             if (scope.run.depth == 0) {
                 chatRepository.saveMessage(
                     ChatMessage(
                         sessionId = sessionId,
                         role = Role.AGENT,
-                        content = finalOutput,
+                        content = deliveredOutput,
                         timestamp = System.currentTimeMillis(),
                         modelName = generatingModelName,
                         // An empty generation falls back to the input above,
@@ -147,17 +153,22 @@ class OutputNodeExecutor @Inject constructor(
                     ),
                 )
             }
-            emit(NodeOutput.State(AgentOrchestratorState.Completed(finalOutput)))
-            emit(NodeOutput.Result(NodeExecutionResult(outputText = finalOutput)))
+            emit(NodeOutput.State(AgentOrchestratorState.Completed(deliveredOutput)))
+            emit(NodeOutput.Result(NodeExecutionResult(outputText = deliveredOutput)))
         } else {
             // See above: nested OUTPUTs return their text as the PIPELINE node
             // result rather than persisting a chat message.
+            val deliveredOutput = if (scope.run.depth == 0) {
+                SearchCitationMarkdownFormatter.formatIfSearchResult(inputText)
+            } else {
+                inputText
+            }
             if (scope.run.depth == 0) {
                 chatRepository.saveMessage(
                     ChatMessage(
                         sessionId = sessionId,
                         role = Role.AGENT,
-                        content = inputText,
+                        content = deliveredOutput,
                         timestamp = System.currentTimeMillis(),
                         modelName = generatingModelName,
                         // Echo mode saves its input as the reply: a model's text
@@ -166,8 +177,8 @@ class OutputNodeExecutor @Inject constructor(
                     ),
                 )
             }
-            emit(NodeOutput.State(AgentOrchestratorState.Completed(inputText)))
-            emit(NodeOutput.Result(NodeExecutionResult(outputText = inputText)))
+            emit(NodeOutput.State(AgentOrchestratorState.Completed(deliveredOutput)))
+            emit(NodeOutput.Result(NodeExecutionResult(outputText = deliveredOutput)))
         }
     }
 

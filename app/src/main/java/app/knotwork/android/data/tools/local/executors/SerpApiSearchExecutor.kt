@@ -12,12 +12,12 @@ import app.knotwork.android.domain.models.ToolExecutionContext
 import app.knotwork.android.domain.models.ToolRisk
 import app.knotwork.android.domain.repositories.LocalToolExecutor
 import app.knotwork.android.domain.repositories.ToolSettings
+import app.knotwork.android.domain.text.SearchCitationMarkdownFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.net.URI
 import javax.inject.Inject
 
 /**
@@ -76,7 +76,6 @@ class SerpApiSearchExecutor @Inject constructor(
         private const val MAX_RESULTS = 8
         private const val MAX_TITLE_CHARS = 300
         private const val MAX_SUMMARY_CHARS = 1000
-        private const val MAX_URL_CHARS = 2048
 
         /** Tool descriptor used by the application catalogue. */
         fun descriptor(): AgentTool = AgentTool(
@@ -141,11 +140,7 @@ class SerpApiSearchExecutor @Inject constructor(
             return entries
         }
 
-        private fun isWebUrl(value: String): Boolean {
-            if (value.length > MAX_URL_CHARS) return false
-            val url = runCatching { URI(value) }.getOrNull() ?: return false
-            return url.scheme in setOf("https", "http") && url.host != null && url.rawUserInfo == null
-        }
+        private fun isWebUrl(value: String): Boolean = SearchCitationMarkdownFormatter.validatedHttpUrl(value) != null
 
         private fun JSONObject.string(key: String): String? = opt(key) as? String
 

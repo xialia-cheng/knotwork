@@ -268,4 +268,44 @@ class OutputNodeExecutorTest {
         assertEquals("context and a tool's result", saved.captured.content)
         assertTrue(saved.captured.relayed)
     }
+
+    @Test
+    fun `root echo OUTPUT formats SerpApi search citations into Markdown links for chat`() = runTest {
+        val rawCitations =
+            """{"source":"SerpApi","results":[{"title":"Official source","url":"https://example.com/paper","summary":"Abstract"}]}"""
+        val chatRepository = mockk<ChatRepository>(relaxed = true)
+        val saved = slot<ChatMessage>()
+        coEvery { chatRepository.saveMessage(capture(saved)) } returns Unit
+        val executor = OutputNodeExecutor(mockk(), mockk(), chatRepository, mockk(relaxed = true))
+        val node = NodeModel("1", NodeType.OUTPUT, 0f, 0f, systemPrompt = null)
+
+        val rootScope = ExecutionScope()
+        val results = executor.execute(node, rawCitations, "session-1", "prompt", runId = null, scope = rootScope)
+            .toList()
+            .unwrap()
+
+        assertTrue(saved.captured.content.contains("1. [Official source](https://example.com/paper)"))
+        assertFalse(saved.captured.content.contains("\"summary\""))
+        assertTrue(saved.captured.relayed)
+        assertEquals(saved.captured.content, (results[0] as AgentOrchestratorState.Completed).finalResponse)
+        assertEquals(saved.captured.content, (results[1] as NodeExecutionResult).outputText)
+    }
+
+    @Test
+    fun `nested sub-pipeline OUTPUT keeps SerpApi search citations as structured JSON`() = runTest {
+        val rawCitations =
+            """{"source":"SerpApi","results":[{"title":"Official source","url":"https://example.com/paper","summary":"Abstract"}]}"""
+        val chatRepository = mockk<ChatRepository>(relaxed = true)
+        val executor = OutputNodeExecutor(mockk(), mockk(), chatRepository, mockk(relaxed = true))
+        val node = NodeModel("1", NodeType.OUTPUT, 0f, 0f, systemPrompt = null)
+        val nestedScope = ExecutionScope(run = RunTreeContext.standalone().nested("pipe", visitIndex = 0))
+
+        val results = executor.execute(node, rawCitations, "session-1", "prompt", runId = null, scope = nestedScope)
+            .toList()
+            .unwrap()
+
+        coVerify(exactly = 0) { chatRepository.saveMessage(any()) }
+        assertEquals(rawCitations, (results[0] as AgentOrchestratorState.Completed).finalResponse)
+        assertEquals(rawCitations, (results[1] as NodeExecutionResult).outputText)
+    }
 }

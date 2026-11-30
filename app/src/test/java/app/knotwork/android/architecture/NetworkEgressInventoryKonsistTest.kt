@@ -489,8 +489,6 @@ class NetworkEgressInventoryKonsistTest {
                 Egress.Opens("3.4", Indicator.RecordsItself),
             "$MAIN/data/tools/local/executors/HttpRequestExecutor.kt" to
                 Egress.Opens("3.4", Indicator.RecordsItself),
-            "$MAIN/data/tools/local/executors/SerpApiSearchExecutor.kt" to
-                Egress.Opens("3.4", Indicator.RecordedBy(listOf(MCP_CLIENT_PATH), reachedThrough = emptyList())),
 
             // --- Crash reporting, `full` flavour only (PRIVACY 3.5) -----------------
             CRASHLYTICS_PATH to
@@ -527,6 +525,8 @@ class NetworkEgressInventoryKonsistTest {
                 Egress.None("reads a Koog model descriptor's endpoints to judge a finished stream; no client, no call"),
             "$MAIN/data/local/AudioCaptureStoreImpl.kt" to
                 Egress.None("uses android.webkit.MimeTypeMap to name a recording's MIME type; no WebView"),
+            "$MAIN/domain/text/SearchCitationMarkdownFormatter.kt" to
+                Egress.None("validates http and https citation URL syntax with java.net.URI; opens no connection"),
             "$CATALOG/components/chat/ImageThumbnail.kt" to
                 Egress.None(COIL_WITHOUT_NETWORK),
             "$CATALOG/components/chat/ImageViewer.kt" to

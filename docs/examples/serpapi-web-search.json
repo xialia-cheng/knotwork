@@ -2,12 +2,6 @@
   "schemaVersion": 1,
   "id": "serpapi_web_search",
   "name": "联网搜索（SerpApi）",
-  "description": "将确认后的查询发送至已配置的 SerpApi MCP，返回标题、网址和摘要。",
-  "category": "other",
-  "tags": [
-    "research",
-    "tools"
-  ],
   "updatedAt": 1795996800000,
   "nodes": [
     {

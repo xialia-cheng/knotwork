@@ -367,6 +367,7 @@ Only Kotlin files appear inside the generated blocks.
     - `RunHeadersTest.kt` - `RunHeaders`: a fresh header takes the seed source's seed, the settings' sampler widened through its decimal form, and the environment's versions and device.
     - `RunRecordWriterTest.kt` - Unit coverage for `RunRecordWriter`.
     - `RunSeedsTest.kt` - `RunSeeds`: one run seed reproduces every call's seed, and every coordinate of a call — tree path, node, visit, call — changes it.
+    - `SerpApiWorkflowTest.kt` - End-to-end engine verification for the SerpApi search workflow (`docs/examples/serpapi-web-search.json`) covering direct root chat output formatting, nested sub-pipeline structured JSON preservation, approval confirmation without model inference, and legacy `search_tool` flow regression.
     - `structured/` - Tests for the structured-output validate-and-repair layer.
       - `CloudCallNotingClientTest.kt` - `CloudCallNotingClient`: each call a cloud-backed structured node makes is noted with the node's inference, then made unchanged.
       - `CollectingRepairListenerTest.kt` - Unit tests for `CollectingRepairListener`.
@@ -415,6 +416,7 @@ Only Kotlin files appear inside the generated blocks.
     - `PipelinePresetCatalogValidationTest.kt` - Catalogue-level validation for the bundled pipeline-preset JSON files that ship under `app/src/main/assets/presets/pipelines/`.
     - `PipelinePresetJsonSerializerTest.kt` - Tests for `PipelinePresetJsonSerializer`.
     - `PipelineSamplePromptJsonTest.kt` - `PipelineSamplePromptJson` — the wire shape of a pipeline's sample prompts, including the ceilings that keep a file from filling the new-chat screen.
+    - `SerpApiExampleBidirectionalImportTest.kt` - Verifies bidirectional import/export parity for `docs/examples/serpapi-web-search.json` and compatibility with legacy flat TOOL/OUTPUT pipeline documents.
   - `preset/` - Integration tests over the bundled pipeline and prompt presets, the showcase compositions, skill report writing and nested-pipeline resume.
     - `NestedResumeIntegrationTest.kt` - End-to-end integration test for **resume across a sub-pipeline boundary** — the nested human-in-the-loop scenario the composition feature has to get right (the scenario behind the nested-HITL fix).
     - `PipelinePresetIntegrationTest.kt` - End-to-end integration test for the **pipeline-preset** path
@@ -476,6 +478,7 @@ Only Kotlin files appear inside the generated blocks.
     - `ImportedTextTest.kt` - `toDisplaySafe` — the one rule every importer uses to quote a file back into the app's own sentence: every kind of line break, control and bidi character out, whitespace collapsed, length clamped without splitting a character.
     - `ImportMessageSafetyTest.kt` - Every way an importer can refuse a file, fed a value written to take over the error message.
     - `JsonNestingTest.kt` - Unit tests for `JsonNesting` — the bracket count that runs before an import is parsed.
+    - `SearchCitationMarkdownFormatterTest.kt` - Tests for `SearchCitationMarkdownFormatter` covering citation links, escaping, HTTP(S) validation, deduplication, and empty/error states.
     - `TitleTextTest.kt` - Unit tests for the shared single-line-title helpers.
   - `triggerio/` - Tests for the trigger export/import gateway.
     - `TriggerConditionCodecTest.kt` - Unit tests for `TriggerConditionCodec` — the single source of truth for the `TriggerCondition` ↔ JSON wire shape persisted in `triggers.conditionJson`.
@@ -686,6 +689,7 @@ Only Kotlin files appear inside the generated blocks.
         - `LoadFailureTextTest.kt` - The chat banner's words for a failure: the two load failures a person can act on are the app's sentences in the interface language, everything else is the engine's own text, and a failure with no text reads as unknown.
         - `MessageReaderStateTest.kt` - What the message reader shows for a chat row.
         - `RunDisplayTest.kt` - The run strip's projection of a run: numbers written for reading, the line and fields per case, the promise's wording, the actions' reasons, and when a check asks first.
+        - `SearchCitationRenderingTest.kt` - Verifies how Android's Compose Markdown renderer (`com.mikepenz.markdown.m3.Markdown` with `knotworkMarkdownComponents`) resolves links for SearchCitationMarkdownFormatter output inside `ChatMessage`, inspecting actual rendered `LinkAnnotation.Url` targets and `UriHandler` opens.
         - `VerificationProgressTest.kt` - `VerificationProgress`: the check's sheet frame by frame — the first repeated visit checking, calls advancing within a visit, a settled visit handing over to the next, the time left shrinking, and each ending leaving the visits it never reached as "not checked".
     - `common/` - Tests for the shared presentation helpers.
       - `ConnectionTestTest.kt` - Unit tests for `ConnectionTest`, the state of a Test connection row.
