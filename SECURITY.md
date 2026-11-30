@@ -5,22 +5,22 @@ agent for Android: what data the app handles, how it is protected, what is sent
 off-device when the user opts in to crash reporting, and how to report a
 vulnerability you discover.
 
-The project is currently a **pre-release (0.14.0)** and is published primarily
-for review and experimentation. There are no stability guarantees for storage
-formats, APIs, or persisted data across versions.
+The current stable release is **1.0.0**. For an in-place upgrade, keep the
+same application package and signing key. Use encrypted backup and restore
+to move data between the historical preview, Debug and stable packages.
 
 ---
 
 ## Supported Versions
 
-Only the latest release line is supported. As a solo pre-release project there
+Only the latest release line is supported. The project maintains the current stable line and there
 are no maintained back-release branches or long-term-support tags; fixes land on
-the current `0.14.x` line and on the latest commit on `main`.
+the current `1.0.x` line and on the latest commit on `main`.
 
 | Version            | Supported          |
 |--------------------|--------------------|
-| `0.14.x` (latest)  | :white_check_mark: |
-| `< 0.14.0`         | :x:                |
+| `1.0.x` (latest)  | :white_check_mark: |
+| `< 1.0.0`         | :x:                |
 
 ---
 
@@ -1129,7 +1129,7 @@ When reporting, please include:
 Response expectations:
 
 - **Acknowledgement:** best effort within 7 days.
-- **Fix timeline:** no fixed SLA at the current pre-release stage. We will
+- **Fix timeline:** no fixed SLA. We will
   communicate a target timeline with you after triage.
 - Please do not publicly disclose the issue until a fix has been released or
   we have agreed on a coordinated disclosure date.

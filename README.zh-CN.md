@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 开源许可证"></a>
-  <a href="#预发布说明"><img src="https://img.shields.io/badge/version-0.14.0-4d669a.svg?label=%E6%BA%90%E7%A0%81" alt="源码版本 0.14.0"></a>
+  <a href="#版本与兼容性"><img src="https://img.shields.io/badge/version-1.0.0-4d669a.svg?label=%E6%BA%90%E7%A0%81" alt="源码版本 1.0.0"></a>
   <a href="#系统要求"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="支持 Android 14 及以上版本"></a>
 </p>
 
@@ -41,8 +41,9 @@
 
 ## 下载与更新
 
-织问处于预发布阶段。GitHub 上的 [`zh-latest` 预览版](https://github.com/xialia-cheng/knotwork/releases/tag/zh-latest)来自较早的构建。
-想体验当前主线，可以从[源码构建](#源码构建)。安装和迁移步骤见[从 GitHub 安装](#从-github-安装)。问题和建议可以发到 [GitHub Discussions](https://github.com/xialia-cheng/knotwork/discussions)。
+下载 [织问 1.0.0 正式签名 APK](https://github.com/xialia-cheng/knotwork/releases/download/v1.0.0/zhiwen-1.0.0-foss-release.apk)，适用于 Android 14 及以上的 arm64 设备。
+[发布页](https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.0)同时提供 SHA-256 校验文件和许可证。
+预览版或调试版的迁移步骤见[从 GitHub 安装](#从-github-安装)。欢迎在 [GitHub Discussions](https://github.com/xialia-cheng/knotwork/discussions)反馈。
 
 ## 织问是什么
 
@@ -148,7 +149,7 @@ https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
 ### 从 GitHub 安装
 
 织问的安装包通过 [GitHub Releases](https://github.com/xialia-cheng/knotwork/releases) 分发。
-历史预览 `zh-latest` 使用包名 `app.knotwork.android`。体验当前主线请构建下方的 FOSS 调试包。
+历史预览 `zh-latest` 使用包名 `app.knotwork.android`。正式版请下载发布页中的 FOSS APK。
 
 当前织问的正式包名是 `me.lcfuns.zhiwen`，调试包名是 `me.lcfuns.zhiwen.debug`。它们都可以与原版 Knotwork 并存。
 迁移聊天、流程和设置时，先从旧应用导出加密备份，再到织问恢复。核对数据后再决定是否移除旧应用。 [备份与恢复](docs/user-guide.md#backup--restore)
@@ -232,11 +233,11 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 - [安全策略与威胁模型](SECURITY.md)
 - [更新日志](CHANGELOG.md)
 
-## 预发布说明
+## 版本与兼容性
 
-当前源码版本为 **0.14.0**，属于预发布阶段。Kotlin API、流程 JSON、设置布局和存储格式仍在演进。
+当前正式版本为 **1.0.0**，通过 GitHub Releases 分发签名的 FOSS APK。
 
-- **保留流程原件**。导出文件带有 `schemaVersion: 1` 或 `bundleVersion: 1`。在 1.0 前，格式仍可能发生变化。导入时遇到无法读取的字段会给出提示，建议保留原始文件。
+- **保留流程原件**。导出文件带有 `schemaVersion: 1` 或 `bundleVersion: 1`。导入时会提示版本差异及无法读取的字段。今后的破坏性格式变更将使用新版本号并提供导入迁移。
 - **升级与备份**。数据库升级使用显式迁移来保留聊天记录、记忆、流程和运行轨迹。降级到使用旧版数据库格式的构建时，应用会重建空数据库。降级前请先导出加密备份。
 
 本页介绍的是 `main` 分支。尚未进入发布版本的变化可在[更新日志](CHANGELOG.md)的 `Unreleased` 部分查看。

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,6 +64,8 @@ import app.knotwork.android.domain.constants.RepositoryLinks
 import app.knotwork.android.domain.report.ContentReport
 import app.knotwork.android.domain.report.ContentReportComposer
 import app.knotwork.android.domain.report.ContentReportReason
+import app.knotwork.android.presentation.common.BoundedText
+import app.knotwork.android.presentation.common.readPickedText
 import app.knotwork.android.presentation.common.rememberByteUnits
 import app.knotwork.android.presentation.ui.chat.CHAT_EXPORT_MIME_JSON
 import app.knotwork.android.presentation.ui.chat.ChatExportEffects
@@ -349,15 +352,17 @@ fun ChatHomeScreen(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
-            val json = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                }.getOrNull()
+            val limitBytes = Runtime.getRuntime().maxMemory() / CHAT_IMPORT_HEAP_DIVISOR
+            val read = withContext(Dispatchers.IO) {
+                context.contentResolver.readPickedText(uri, limitBytes)
             }
-            if (json.isNullOrBlank()) {
-                snackbarHostState.showSnackbar(message = importUnreadableMessage)
-            } else {
-                viewModel.transfer.importChatFromJson(json)
+            when {
+                read is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
+                    context.getString(R.string.common_import_too_large, Formatter.formatShortFileSize(context, limitBytes)),
+                )
+                read !is BoundedText.Read || read.text.isBlank() ->
+                    snackbarHostState.showSnackbar(message = importUnreadableMessage)
+                else -> viewModel.transfer.importChatFromJson(read.text)
             }
         }
     }
@@ -1107,3 +1112,6 @@ internal fun visibleConsoleLogs(
 
 /** MIME filter for the voice-input audio file picker (OpenDocument). */
 private const val AUDIO_MIME_FILTER: String = "audio/*"
+
+// Parsing builds objects for each message as well as retaining the UTF-8 document.
+private const val CHAT_IMPORT_HEAP_DIVISOR = 8L

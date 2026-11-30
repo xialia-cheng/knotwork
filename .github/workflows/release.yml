@@ -76,7 +76,7 @@ jobs:
       # on what is being built.
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
       IS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && !inputs.create_release }}
-      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH_RELEASE == 'true' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+      AUTO_PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && vars.AUTO_PUBLISH_RELEASE == 'true') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -338,14 +338,15 @@ jobs:
           cp LICENSE NOTICE release-assets/
           ( cd release-assets && sha256sum "$asset_name" > SHA256SUMS.txt )
 
-          short_sha="$(git rev-parse --short=7 HEAD)"
+          source_sha="$(git rev-parse HEAD)"
+          short_sha="${source_sha:0:7}"
           asset_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${asset_name}"
           python3 .github/scripts/write-update-manifest.py \
             --channel stable \
             --tag "$RELEASE_TAG" \
             --version-name "$VERSION" \
             --version-code "$VERSION_CODE" \
-            --git-sha "$GITHUB_SHA" \
+            --git-sha "$source_sha" \
             --short-sha "$short_sha" \
             --package-id "me.lcfuns.zhiwen" \
             --signing release \
@@ -398,6 +399,24 @@ jobs:
             is_draft="false"
           fi
 
+          # Create a tag only after verification, on the exact commit read by this job.
+          # GITHUB_TOKEN avoids enqueueing a second tag-triggered release run.
+          ref="refs/tags/$RELEASE_TAG"
+          refs="$(git ls-remote --tags origin "$ref" "$ref^{}")"
+          source_sha="$(git rev-parse HEAD)"
+          if [[ -z "$refs" ]]; then
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              tag -a "$RELEASE_TAG" "$source_sha" -m "Zhiwen $VERSION"
+            git push origin "$ref"
+          else
+            tag_sha="$(awk -v ref="$ref" '$2 == ref {tag = $1} $2 == ref "^{}" {peeled = $1} END {print peeled ? peeled : tag}' <<< "$refs")"
+            if [[ "$tag_sha" != "$source_sha" ]]; then
+              echo "::error::$RELEASE_TAG already marks a different commit."
+              exit 1
+            fi
+          fi
+
           # Idempotent on purpose. Re-running the workflow for a tag whose
           # release already exists attaches freshly verified assets instead of
           # failing on "release already exists".
@@ -424,7 +443,7 @@ jobs:
           echo "Release $RELEASE_TAG ready (draft=$is_draft): $release_url"
 
       - name: Send release webhook notification
-        if: env.IS_DRY_RUN != 'true'
+        if: env.IS_DRY_RUN != 'true' && steps.github_release.outputs.is_draft == 'false'
         env:
           RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
           RELEASE_URL: ${{ steps.github_release.outputs.release_url }}

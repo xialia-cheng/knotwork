@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 license"></a>
-  <a href="#pre-release-notice"><img src="https://img.shields.io/badge/version-0.14.0-4d669a.svg?label=Source" alt="Source version 0.14.0"></a>
+  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.0.0-4d669a.svg?label=Source" alt="Source version 1.0.0"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="Android 14 or newer"></a>
 </p>
 
@@ -41,11 +41,10 @@
 
 ## Downloads and updates
 
-Zhiwen is in pre-release. The available
-[preview APK (`zh-latest`)](https://github.com/xialia-cheng/knotwork/releases/tag/zh-latest)
-is an earlier build. To try the current code, [build from source](#build-from-source).
-See [installation and migration](#from-a-release-build) for package details,
-or ask a question in [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
+Download the [signed FOSS APK for Android 14+ (arm64)](https://github.com/xialia-cheng/knotwork/releases/download/v1.0.0/zhiwen-1.0.0-foss-release.apk).
+The [v1.0.0 release](https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.0) includes the SHA-256 checksum and license files.
+See [installation and migration](#from-a-release-build) if you use a preview or Debug build.
+Questions and feedback go to [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
 
 ## What it is
 
@@ -227,11 +226,9 @@ Your browser's light or dark preference selects the matching images.
 
 ### From a release build
 
-Zhiwen builds are distributed through
-[GitHub Releases](https://github.com/xialia-cheng/knotwork/releases). The
-current `zh-latest` preview uses the historical package ID
-`app.knotwork.android`. To try the current source on Android 14 or newer, use
-the FOSS Debug build below.
+Install the signed FOSS APK from [GitHub Releases](https://github.com/xialia-cheng/knotwork/releases)
+on an Android 14 or newer arm64 device. The historical `zh-latest` preview
+used the package ID `app.knotwork.android`.
 
 Current Zhiwen builds use `me.lcfuns.zhiwen` for release and
 `me.lcfuns.zhiwen.debug` for debug. Both can coexist with upstream Knotwork.
@@ -366,32 +363,22 @@ open in a browser.
 - Security policy and threat model — [SECURITY.md](SECURITY.md).
 - Release notes and version history — [CHANGELOG.md](CHANGELOG.md).
 
-## Pre-release notice
+## Release and compatibility
 
-This project is currently at **version 0.14.0** and is published for review and
-experimentation. Expect rough edges:
+Zhiwen is currently at **version 1.0.0**. Stable releases are distributed
+as signed FOSS APKs through GitHub Releases.
 
-- There are no stability guarantees for the public surface (Kotlin APIs,
-  pipeline JSON schema, settings layout) between versions.
-- On-device storage formats (encrypted preferences, exported pipeline JSON)
-  may still change between versions.
-- **Shared pipeline files are not yet a compatibility contract.** Exports carry
-  a version stamp (`schemaVersion: 1`, `bundleVersion: 1`), but before 1.0 it is
-  only a marker: the format can change without a new stamp, and nothing migrates
-  an old file on import. A file whose stamp does not match is imported on a
-  best-effort basis behind a warning, and every import names the settings it
-  could not read. Keep the original file. From 1.0, a breaking change will mean
-  a new major `schemaVersion` and a migration on import.
-- **Upgrades preserve local data.** Every Room schema-version bump ships with
-  an explicit migration, so an in-place update keeps your chat history,
-  long-term memory, run traces, custom pipelines, and saved presets / prompt
-  templates. (Note: *downgrading* to an older build recreates the database
-  empty — forward migrations cannot be reversed — so export anything you want
-  to keep before installing an older version.)
+- **Pipeline files.** Keep the original JSON. Exports use `schemaVersion: 1`
+  or `bundleVersion: 1`. Imports warn about version mismatches and identify
+  settings they could not read. Future breaking changes to the stable
+  pipeline format will use a new schema version and an import migration.
+- **Local data.** Room migrations preserve local data on in-place upgrades.
+  Before moving from a preview or Debug package, use encrypted backup and
+  restore. Export a backup before downgrading because older builds may
+  recreate the database.
 
-This README describes the `main` branch, which can be ahead of the latest
-release; see *Unreleased* in [CHANGELOG.md](CHANGELOG.md) for what is not
-released yet.
+This README describes `main`. See the *Unreleased* section of the
+[CHANGELOG.md](CHANGELOG.md) for changes since the latest version.
 
 ## License
 
