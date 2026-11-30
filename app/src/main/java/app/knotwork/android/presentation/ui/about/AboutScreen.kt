@@ -271,7 +271,7 @@ internal object AboutLinks {
 
 /**
  * Hand-maintained acknowledgments for the third-party components bundled in the
- * released APK/AAB, plus the bundled brand fonts.
+ * released APK/AAB, the original Knotwork project, and the bundled fonts.
  *
  * This list is the user-facing companion of the repository `NOTICE` file and is
  * reconciled against the actual `gradle/libs.versions.toml` runtime dependency
@@ -285,6 +285,7 @@ internal object AboutAcknowledgments {
     private const val APACHE_2_0 = "Apache 2.0"
 
     val ENTRIES: List<AcknowledgmentEntry> = listOf(
+        AcknowledgmentEntry(name = "Knotwork · Aleksei Volodin", license = APACHE_2_0),
         AcknowledgmentEntry(name = "Jetpack Compose", license = APACHE_2_0),
         AcknowledgmentEntry(name = "AndroidX Jetpack", license = APACHE_2_0),
         AcknowledgmentEntry(name = "Kotlin Coroutines", license = APACHE_2_0),

@@ -39,7 +39,7 @@ class WriteManifestTest(unittest.TestCase):
     def test_generates_manifest_with_sha256_and_changelog_notes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
-            apk = tmp_path / "knotwork-0.14.0-foss-release.apk"
+            apk = tmp_path / "zhiwen-0.14.0-foss-release.apk"
             apk.write_bytes(b"fake-apk-payload-for-hash-check")
             changelog = tmp_path / "CHANGELOG.md"
             changelog.write_text(
@@ -68,7 +68,7 @@ class WriteManifestTest(unittest.TestCase):
                     "--apk-path",
                     str(apk),
                     "--asset-url",
-                    "https://github.com/xialia-cheng/knotwork/releases/download/v0.14.0/knotwork-0.14.0-foss-release.apk",
+                    "https://github.com/xialia-cheng/knotwork/releases/download/v0.14.0/zhiwen-0.14.0-foss-release.apk",
                     "--changelog-file",
                     str(changelog),
                     "--output",
@@ -88,7 +88,7 @@ class WriteManifestTest(unittest.TestCase):
             self.assertEqual(data["shortSha"], "0123456")
             self.assertEqual(data["packageId"], "me.lcfuns.zhiwen")
             self.assertEqual(data["signing"], "release")
-            self.assertEqual(data["assetName"], "knotwork-0.14.0-foss-release.apk")
+            self.assertEqual(data["assetName"], "zhiwen-0.14.0-foss-release.apk")
             self.assertEqual(data["assetSizeBytes"], len(b"fake-apk-payload-for-hash-check"))
             self.assertEqual(len(data["assetSha256"]), 64)
             self.assertEqual(data["releaseNotes"], "- Auto-update support")

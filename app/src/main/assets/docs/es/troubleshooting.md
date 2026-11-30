@@ -1,4 +1,4 @@
-<!-- translation of docs/troubleshooting.md, sha256 88b53f95d9cbc91fff52e18822221d4d1f4ee5b4b359e77d34aff0db499cc377 -->
+<!-- translation of docs/troubleshooting.md, sha256 b59ce4b60dff38ea2217d431b216e108f83debb3dc1d78ed53b1ee18be924afa -->
 <!-- en: troubleshooting -->
 # Solución de problemas
 
@@ -34,7 +34,7 @@ secciones se citan con el nombre del original.
 - [Un activador no se disparó](#a-trigger-didnt-fire)
 - [La búsqueda en memoria no encuentra un recuerdo evidente](#memory-search-isnt-finding-an-obvious-entry)
 - [Al iniciar aparece «No se pueden desbloquear tus datos»](#your-data-cant-be-unlocked-appears-at-startup)
-- [Falla la instalación sobre una copia de Google Play](#installing-over-a-copy-from-google-play-fails)
+- [Migrar desde Knotwork o una versión preliminar anterior](#moving-from-knotwork-or-an-earlier-preview)
 - [La descarga de un modelo se pausó tras cinco horas](#a-model-download-paused-after-five-hours)
 - [Un modelo descargado no coincidió con su suma de comprobación](#a-downloaded-model-did-not-match-its-checksum)
 
@@ -298,39 +298,27 @@ En este estado, la app nunca elimina tus datos ni cambia su clave por su cuenta:
 sin la clave original, el contenido de la base de datos no se puede recuperar,
 así que la decisión de borrarlo es siempre tuya.
 
-<!-- en: installing-over-a-copy-from-google-play-fails -->
-## Falla la instalación sobre una copia de Google Play
+<!-- en: moving-from-knotwork-or-an-earlier-preview -->
+## Migrar desde Knotwork o una versión preliminar anterior
 
-Instalar un APK de una versión publicada en GitHub, o Zhiwen desde F-Droid, en
-un dispositivo que ya la tiene de Google Play termina con un error que dice que
-la app no se instaló o que el paquete entra en conflicto con uno existente; el
-texto depende de la versión de Android y de la app que hace la instalación.
-También falla al revés: una copia instalada desde un APK publicado o desde
-F-Droid no se puede actualizar desde Google Play.
+Las compilaciones actuales de Zhiwen usan `me.lcfuns.zhiwen` para la
+versión de lanzamiento y `me.lcfuns.zhiwen.debug` para la de depuración.
+Knotwork y la antigua versión preliminar `zh-latest` usan
+`app.knotwork.android`. Instala Zhiwen junto a la aplicación anterior y
+transfiere tus datos mediante una copia cifrada.
 
-Ninguno de los dos archivos está dañado. Google Play firma la app con una clave
-distinta de la de las versiones de GitHub y de F-Droid ([Signing identities by
-channel](release.md#signing-identities-by-channel)), y Android solo actualiza una
-app con una copia del mismo firmante. Para cambiar de canal:
+1. En la aplicación anterior, abre **Configuración → Privacidad → Copia de
+   seguridad y restauración → Crear copia…**. Guarda el archivo en un lugar
+   accesible desde Zhiwen, como Descargas. [Instrucciones](user-guide.md#backup--restore)
+2. En Zhiwen, elige **Restaurar desde un archivo…**, abre la copia, introduce la
+   contraseña y revisa la vista previa antes de confirmar.
+3. Tras el reinicio, comprueba los chats, pipelines y ajustes. Descarga de nuevo
+   los modelos que uses. Conserva la aplicación anterior hasta verificar los datos.
 
-1. Haz una copia de seguridad: Configuración → Privacidad → **Copia de seguridad
-   y restauración** → **Crear copia de seguridad…**
-   ([cómo](user-guide.md#backup--restore)). Marca **Incluir claves de API y
-   credenciales** para llevarte tus claves, y guarda el archivo donde no llegue
-   una desinstalación: Descargas, una tarjeta de memoria o un almacenamiento en
-   la nube.
-2. Desinstala la app. Eso elimina todo lo que guarda en el dispositivo,
-   incluidos los modelos descargados.
-3. Instala desde el otro canal, abre **Copia de seguridad y restauración** →
-   **Restaurar desde archivo…**, elige la copia, escribe su contraseña y
-   confirma. Cuando la app se reinicie, vuelve a descargar los modelos desde la lista que muestra.
-
-La versión que instales tiene que poder leer la copia. Una copia de una versión
-más nueva se restaura salvo que esa versión haya cambiado el formato de la copia
-o la base de datos; entonces la restauración se niega y te pide actualizar
-primero. Google Play puede ir por detrás de la página de versiones mientras una
-actualización está en revisión, y F-Droid hasta que se ejecute su siguiente compilación, así que antes de desinstalar comprueba que el otro canal ofrece la
-misma versión o una posterior.
+Para actualizar una instalación existente se necesita el mismo identificador
+de paquete y una firma y versión compatibles. Si la copia tiene un formato
+más reciente, usa una versión de Zhiwen que lo admita.
+[Identidades de firma](release.md#signing-identities-by-channel)
 
 <!-- en: a-model-download-paused-after-five-hours -->
 ## La descarga de un modelo se pausó tras cinco horas

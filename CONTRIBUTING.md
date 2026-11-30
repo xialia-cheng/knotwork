@@ -102,9 +102,9 @@ Common commands:
 ./gradlew :app:assembleFossRelease      # build the FOSS release APK
 ```
 
-织问 currently publishes **FOSS APKs only**: no AAB is published and the
-release workflow does not use `GOOGLE_SERVICES_JSON_BASE64`. The upstream
-`full` flavour remains in the source tree for future merges.
+Zhiwen's GitHub release workflow packages **FOSS APKs**. The upstream
+`full` flavour remains in the source tree for development and future merges.
+It uses a separate configuration from Zhiwen's FOSS releases.
 
 The `release` variant runs through R8 + resource shrinking + Jansi-native
 stripping; the keep rules live in [`app/proguard-rules.pro`](app/proguard-rules.pro)

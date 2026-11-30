@@ -7,8 +7,13 @@
 ![Android API](https://img.shields.io/badge/Android-API%2034%2B-3DDC84.svg?logo=android)
 
 **Zhiwen (织问)** is an open-source Android app for on-device AI chat and
-visual workflows. Based on [Knotwork](https://github.com/alexeyw/knotwork),
-it lets you build, inspect, and reuse the steps that answer a request.
+visual workflows. Build, inspect, and reuse the steps that answer a request.
+
+> **Upstream credits.** Zhiwen is an independent fork of
+> [Knotwork](https://github.com/alexeyw/knotwork), created by
+> [Aleksei Volodin (@alexeyw)](https://github.com/alexeyw) and developed with the
+> Knotwork contributors. Thank you for making the original project open source.
+> [Apache 2.0 license](LICENSE) · [Copyright and third-party notices](NOTICE)
 
 Zhiwen is in pre-release. [Build from source](#build-from-source) to try the
 current code, see the earlier [`zh-latest` preview](https://github.com/xialia-cheng/knotwork/releases/tag/zh-latest),
@@ -53,9 +58,9 @@ model, and integration constraints.
 
 ## See it work
 
-The **Share Handler** demo shows a workflow turning a shared article into a
-structured note with an on-device model, then asking for approval before saving
-the note to the workspace.
+The **Share Handler** demo from upstream Knotwork turns a shared article into
+a structured note with an on-device model, then asks before saving it to the
+workspace.
 
 https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
 
@@ -133,13 +138,9 @@ The full feature tour lives in the [user guide](docs/user-guide.md).
 
 ## Screenshots
 
-The pipeline editor below is a capture from a phone running the app. The other
-three are rendered at 1080 × 2400 from a Roborazzi baseline
-(`./gradlew :catalog:recordRoborazziDebug --tests "*HeroSnapshotTest*"`), which
-keeps them and the design-system regression suite in sync — the editor canvas is
-an app screen rather than a design-system component, so it has no baseline to
-render from. Hover over (or tap) an image to see the dark variant via your
-browser's `prefers-color-scheme`.
+These images are from upstream Knotwork and illustrate the shared workflow
+concepts. The current Zhiwen screens have their own branding and layout.
+Your browser's light or dark preference selects the matching images.
 
 <table>
   <tr>
@@ -200,47 +201,23 @@ browser's `prefers-color-scheme`.
 
 ## Install
 
-### From Google Play
-
-[**Upstream Knotwork on Google Play**](https://play.google.com/store/apps/details?id=app.knotwork.android)
-— the upstream release channel. Requires Android 14+.
-
-The Play build is the `full` flavour described below. Google Play signs the
-copies it delivers with its own key; the APKs on the Releases page and on
-F-Droid carry a project release key. Android will not update one with the other,
-so moving between Google Play and either of them means making a backup,
-uninstalling, installing from the other channel and restoring the backup.
-Which channel is signed by which key is set out in
-[docs/release.md](docs/release.md#signing-identities-by-channel).
-
-### From F-Droid
-
-[**Upstream Knotwork on F-Droid**](https://f-droid.org/packages/app.knotwork.android/)
-— the `foss` flavour, built by F-Droid from source. Requires Android 14+.
-
-F-Droid publishes a version only when its own build matches the APK on the
-Releases page, and then ships that APK. So the F-Droid copy and the release
-APKs carry the same key and update each other in place. A new version reaches
-F-Droid after the Releases page, once F-Droid's next build has run.
-
 ### From a release build
 
-Grab the latest APK from the
-[**Releases**](https://github.com/xialia-cheng/knotwork/releases) page and install it
-on an Android 14+ device. Two flavours are defined in the repository:
+Zhiwen builds are distributed through
+[GitHub Releases](https://github.com/xialia-cheng/knotwork/releases). The
+current `zh-latest` preview uses the historical package ID
+`app.knotwork.android`. To try the current source on Android 14 or newer, use
+the FOSS Debug build below.
 
-- **`full`** — the standard build, with opt-in Firebase Crashlytics for
-  anonymous crash reporting (off by default, never collects message content).
-- **`foss`** — zero proprietary dependencies and no crash reporting, the build
-  currently published by Zhiwen and used for F-Droid. See
-  [docs/release.md](docs/release.md) § *FOSS / F-Droid build*.
+Current Zhiwen builds use `me.lcfuns.zhiwen` for release and
+`me.lcfuns.zhiwen.debug` for debug. Both can coexist with upstream Knotwork.
+To move chats, pipelines, and settings, export an encrypted backup from the
+old app and restore it in Zhiwen. Verify the restored data before removing the
+old installation. [Backup and restore](docs/user-guide.md#backup--restore)
 
-> **Upgrading from `0.6.0` or earlier requires a clean install.** Those builds
-> were signed with the Android debug keystore; `0.7.0` is the first release
-> signed with a real release key. Android refuses to update an install whose
-> signer changed, so you must uninstall the old build — which clears its local
-> data — before installing `0.7.0`. Export anything you want to keep first.
-> This is a one-time break; later releases update in place.
+Zhiwen's release workflow packages the `foss` APK for GitHub. The `full`
+flavour remains available for development and includes opt-in Firebase
+Crashlytics. [Build and signing details](docs/release.md#signing-identities-by-channel)
 
 ### Build from source
 
@@ -283,7 +260,7 @@ at all? [docs/faq.md](docs/faq.md) answers both, briefly.
 | Local storage    | Room + DataStore                                        |
 | Backup archive   | Argon2id (Bouncy Castle, MIT) + AES-256-GCM; [format](docs/backup-format.md) |
 | Crash reporting  | Firebase Crashlytics (`full` flavour) / none (`foss`)   |
-| Distribution     | `full` (Play / direct APK) + `foss` (F-Droid, no Google)|
+| Distribution     | GitHub Releases for Zhiwen FOSS APKs                    |
 | Testing          | JUnit + MockK; instrumented suite on an emulator matrix in CI |
 | Architecture tests | Konsist (Clean-Architecture layer guard, in `check`)  |
 

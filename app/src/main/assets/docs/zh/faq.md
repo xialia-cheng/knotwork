@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 1d2ded76924f062439ef831d379405238e43a5c95e72e0cfc4ef0afb803c158c -->
+<!-- translation of docs/faq.md, sha256 b2c52458c63a052f767a979ad0af6ff70dcd88e49fd4f245f03f8dd99f605c4c -->
 <!-- en: frequently-asked-questions -->
 # 常见问题
 
@@ -101,7 +101,7 @@ LM Studio 和 llama.cpp 都在该路径提供 API）。密钥可选；不填就�
 <!-- en: what-is-the-foss-build-and-how-does-it-differ -->
 ### FOSS 版本是什么，有何不同？
 
-即 F-Droid 分发的那个版本：没有崩溃报告，没有分析统计，也没有为它们准备的同意开关。
+这是织问在 GitHub 上提供的构建变体。它没有崩溃报告、分析统计或相关同意开关。
 其他一切——本地模型、云端服务商、MCP、触发器——都相同。见
 [README § 安装](../README.md#install)。
 
