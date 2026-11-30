@@ -135,27 +135,26 @@ class AppUpdateCoordinatorImplTest {
     }
 
     @Test
-    fun `an in-flight check cannot offer an update after the channel changes`() =
-        runTest(UnconfinedTestDispatcher()) {
-            val pending = CompletableDeferred<AppUpdateFetchResult>()
-            coEvery { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) } coAnswers { pending.await() }
-            coEvery { preferencesRepository.setChannel(any()) } coAnswers {
-                prefsFlow.value = prefsFlow.value.copy(channel = firstArg())
-            }
-
-            val coordinator = buildCoordinator(backgroundScope)
-            coordinator.checkOnAppLaunchIfDue()
-            coVerify(exactly = 1) { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) }
-
-            coordinator.setChannel(AppUpdateChannel.NIGHTLY)
-            coordinator.setChannel(AppUpdateChannel.STABLE)
-            pending.complete(AppUpdateFetchResult.UpdateAvailable(sampleRelease, clockMs))
-            advanceUntilIdle()
-
-            assertEquals(AppUpdateStatus.Idle, coordinator.state.value.status)
-            assertFalse(coordinator.state.value.showStartupPrompt)
-            coVerify(exactly = 0) { preferencesRepository.setLastCheckedAtEpochMs(any()) }
+    fun `channel switch discards a pending update result`() = runTest(UnconfinedTestDispatcher()) {
+        val pending = CompletableDeferred<AppUpdateFetchResult>()
+        coEvery { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) } coAnswers { pending.await() }
+        coEvery { preferencesRepository.setChannel(any()) } coAnswers {
+            prefsFlow.value = prefsFlow.value.copy(channel = firstArg())
         }
+
+        val coordinator = buildCoordinator(backgroundScope)
+        coordinator.checkOnAppLaunchIfDue()
+        coVerify(exactly = 1) { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) }
+
+        coordinator.setChannel(AppUpdateChannel.NIGHTLY)
+        coordinator.setChannel(AppUpdateChannel.STABLE)
+        pending.complete(AppUpdateFetchResult.UpdateAvailable(sampleRelease, clockMs))
+        advanceUntilIdle()
+
+        assertEquals(AppUpdateStatus.Idle, coordinator.state.value.status)
+        assertFalse(coordinator.state.value.showStartupPrompt)
+        coVerify(exactly = 0) { preferencesRepository.setLastCheckedAtEpochMs(any()) }
+    }
 
     @Test
     fun `setChannel updates preferences and resets status to Idle`() = runTest(UnconfinedTestDispatcher()) {
