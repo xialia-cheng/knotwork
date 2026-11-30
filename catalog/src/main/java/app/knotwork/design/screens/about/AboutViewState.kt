@@ -39,6 +39,8 @@ enum class AboutUpdateChannelOption {
  * @property isActionInProgress Shows loading/progress chrome while true.
  * @property progressFraction Optional `0f..1f` download progress fraction.
  * @property releasePageActionLabel Optional secondary CTA to open GitHub Release notes.
+ * @property mirrorActionLabel Optional CTA to open the stable mirror website.
+ * @property mirrorStatusText Explanation shown when the mirror is unavailable.
  */
 data class AboutUpdateCardState(
     val sectionTitle: String,
@@ -56,6 +58,8 @@ data class AboutUpdateCardState(
     val isActionInProgress: Boolean = false,
     val progressFraction: Float? = null,
     val releasePageActionLabel: String? = null,
+    val mirrorActionLabel: String? = null,
+    val mirrorStatusText: String? = null,
 )
 
 /**
@@ -97,6 +101,7 @@ class AboutCallbacks(
     val onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
     val onTriggerUpdateAction: () -> Unit = {},
     val onOpenUpdateReleasePage: () -> Unit = {},
+    val onOpenUpdateMirror: () -> Unit = {},
 )
 
 /** Convenience factory returning a no-op callback bundle. */

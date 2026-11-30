@@ -331,6 +331,9 @@
     <string name="app_update_status_downloading">Descargando %1$s (%2$d%%)…</string>
     <string name="app_update_status_downloading_indeterminate">Descargando %1$s…</string>
     <string name="app_update_status_ready_to_install">%1$s verificado con SHA-256 y listo para instalar.</string>
+    <string name="app_update_cta_mirror">Sitio espejo en China</string>
+    <string name="app_update_mirror_unconfigured">El sitio espejo aún no está configurado.</string>
+    <string name="app_update_mirror_open_failed">No se pudo abrir el sitio espejo.</string>
     <string name="app_update_cta_check">Buscar actualizaciones</string>
     <string name="app_update_cta_download">Descargar y verificar APK</string>
     <string name="app_update_cta_install">Instalar actualización</string>

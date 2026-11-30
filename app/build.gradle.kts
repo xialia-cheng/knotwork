@@ -41,6 +41,7 @@ import com.android.build.api.artifact.ScopedArtifact
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.ScopedArtifacts
 import dev.detekt.gradle.Detekt
+import java.net.URI
 import java.util.Properties
 import java.util.zip.ZipFile
 
@@ -216,6 +217,18 @@ android {
         // link to the canonical text without hardcoding the values in UI code.
         resValue("string", "license_name", "Apache License 2.0")
         resValue("string", "license_url", "https://www.apache.org/licenses/LICENSE-2.0")
+
+        val mirrorWebsite = providers.gradleProperty("stableUpdateMirrorUrl")
+            .orElse(providers.environmentVariable("ZHIWEN_STABLE_UPDATE_MIRROR_URL"))
+            .getOrElse("")
+            .trim()
+        val mirrorUri = URI(mirrorWebsite)
+        require(
+            mirrorWebsite.isEmpty() ||
+                (mirrorUri.scheme == "https" && mirrorUri.host != null &&
+                    mirrorUri.userInfo == null && mirrorUri.query == null && mirrorUri.fragment == null),
+        ) { "stableUpdateMirrorUrl must be a public HTTPS website URL." }
+        buildConfigField("String", "STABLE_UPDATE_MIRROR_URL", "\"${mirrorUri.toASCIIString()}\"")
 
         // Surface the build's short git SHA inside the
         // About row of the Knotwork settings screen so users can paste a

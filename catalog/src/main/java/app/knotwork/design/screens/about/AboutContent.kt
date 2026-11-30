@@ -249,6 +249,21 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
                 )
             }
         }
+        update.mirrorActionLabel?.let { mirrorLabel ->
+            KnotworkSecondaryButton(
+                text = mirrorLabel,
+                onClick = callbacks.onOpenUpdateMirror,
+                enabled = update.mirrorStatusText == null,
+                size = KnotworkButtonSize.Sm,
+            )
+            update.mirrorStatusText?.let { message ->
+                Text(
+                    text = message,
+                    style = KnotworkTextStyles.BodySm,
+                    color = KnotworkTheme.extended.onSurfaceMuted,
+                )
+            }
+        }
     }
 }
 

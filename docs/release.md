@@ -825,6 +825,40 @@ It still requires the tag to match the declared `versionName`.
 GitHub and does not become the "Latest" download. A plain `0.x` tag does not —
 pre-1.0 is still the version users are meant to install.
 
+### China mirror website
+
+The stable channel's About update card can open a maintainer-hosted HTTPS download
+site. Set the GitHub repository variable `STABLE_UPDATE_MIRROR_URL` to the public
+site directory before building a release. For a local build, pass
+`-PstableUpdateMirrorUrl=https://downloads.example.org/zhiwen/`. Leaving the URL
+empty shows that the mirror is awaiting configuration.
+
+Prepare each mirror update from the published stable release. This requires Python
+3.11 or newer, GitHub CLI, and Android SDK Build Tools on the path. Set
+`MIRROR_BASE_URL` to the public HTTPS directory and `RELEASE_CERT_SHA256` to the
+official public signing certificate fingerprint already used by the release workflow.
+
+```sh
+gh release download v1.0.0 -R xialia-cheng/knotwork --dir github-release \
+  -p '*-foss-release.apk' -p 'update-manifest.json' -p 'SHA256SUMS.txt' -p LICENSE -p NOTICE
+python3 .github/scripts/prepare-stable-mirror.py \
+  --assets github-release --output mirror-site \
+  --base-url "$MIRROR_BASE_URL" --cert-sha256 "$RELEASE_CERT_SHA256"
+```
+
+The script validates the original APK size, SHA-256, package, version, ABI, and
+release signing certificate. It keeps the APK bytes and creates the download page
+and mirror metadata. Upload `releases/v1.0.0/` first. Fetch the public APK and
+compare its SHA-256 with the published checksum before uploading
+`stable/update-manifest.json` and `index.html`. Use a short cache duration for the
+two current-version files. Keep older versioned paths available for existing links.
+
+Verify the site and APK from a signed-out browser and a mainland China connection
+before setting the repository variable. The host needs public HTTPS reads and
+maintainer-only writes. For Tencent Cloud COS, use a public HTTPS domain that
+serves `index.html` as HTML.
+[Domain configuration](https://cloud.tencent.com/document/product/436/18424)
+
 ## 10. Store listing metadata
 
 The listing texts, screenshots and per-version release notes live in the

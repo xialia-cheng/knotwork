@@ -72,6 +72,7 @@ jobs:
     permissions:
       contents: write
     env:
+      ZHIWEN_STABLE_UPDATE_MIRROR_URL: ${{ vars.STABLE_UPDATE_MIRROR_URL }}
       # Resolved once here so every later step (and the failure messages) agree
       # on what is being built.
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}

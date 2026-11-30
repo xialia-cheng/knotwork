@@ -123,6 +123,16 @@ fun AboutScreen(
                         updateViewModel.checkForUpdatesNow()
                 }
             },
+            onOpenUpdateMirror = {
+                val url = BuildConfig.STABLE_UPDATE_MIRROR_URL
+                if (url.isNotEmpty()) {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                    }.onFailure {
+                        Toast.makeText(context, R.string.app_update_mirror_open_failed, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
             onOpenUpdateReleasePage = {
                 val releasePageUrl = when (val current = updateState.status) {
                     is AppUpdateStatus.UpdateAvailable -> current.release.releasePageUrl
@@ -187,6 +197,16 @@ private fun buildAboutUpdateCardState(updateState: AppUpdateCoordinatorState): A
         isActionInProgress = inProgress,
         progressFraction = progressFraction,
         releasePageActionLabel = if (hasReleasePage) stringResource(R.string.app_update_cta_release_page) else null,
+        mirrorActionLabel = if (selectedOption == AboutUpdateChannelOption.STABLE) {
+            stringResource(R.string.app_update_cta_mirror)
+        } else {
+            null
+        },
+        mirrorStatusText = if (BuildConfig.STABLE_UPDATE_MIRROR_URL.isEmpty()) {
+            stringResource(R.string.app_update_mirror_unconfigured)
+        } else {
+            null
+        },
     )
 }
 
