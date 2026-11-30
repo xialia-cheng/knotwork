@@ -97,40 +97,40 @@ https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
 
 ## 截图
 
-以下图片来自上游 Knotwork，用于展示两者共有的工作方式。当前织问采用自己的品牌和界面布局。
-浏览器会根据浅色或深色偏好选用对应图片。
+以下截图实拍自 Android 16 模拟器上的织问简体中文界面。浏览器会按浅色或深色偏好显示对应截图。
+[截图所用源码](https://github.com/xialia-cheng/knotwork/commit/7688b22234bda5a3c954b794dcd3980af3ab60c4)
 
 <table>
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-pipeline-canvas-dark.jpg">
-        <img alt="手机上的流程编辑器，画布上连有路由、子流程、队列及模型和工具节点" src="docs/images/hero-pipeline-canvas.jpg" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/pipeline-editor-dark.png">
+        <img alt="本机问答流程的输入、本地模型和回复节点" src="docs/images/zh-readme/pipeline-editor-light.png" width="270">
       </picture>
-      <br><sub><b>流程编辑器</b> · 22 个节点组成的示例，包含路由、子流程、队列、工具以及本地和云端模型</sub>
+      <br><sub><b>流程编辑器</b> · 本机问答示例展示输入、本地模型和回复节点</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-pipeline-library-dark.png">
-        <img alt="流程库中已保存的流程" src="docs/images/hero-pipeline-library.png" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/pipeline-library-dark.png">
+        <img alt="织问简体中文界面的流程库" src="docs/images/zh-readme/pipeline-library-light.png" width="270">
       </picture>
-      <br><sub><b>流程库</b> · 管理已保存的流程，也可导入浏览器编辑器导出的 JSON</sub>
+      <br><sub><b>流程库</b> · 查看已保存的流程和默认流程</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-tools-dark.png">
-        <img alt="工具页中的应用功能与已展开的 MCP 服务" src="docs/images/hero-tools.png" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/tools-dark.png">
+        <img alt="织问简体中文界面的工具页" src="docs/images/zh-readme/tools-light.png" width="270">
       </picture>
-      <br><sub><b>工具</b> · 管理内置工具和 MCP 服务，查看各工具的风险等级和启用状态</sub>
+      <br><sub><b>工具</b> · 查看内置工具和 MCP 服务入口</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-settings-dark.png">
-        <img alt="设置入口，包含搜索、常用设置和分类页面" src="docs/images/hero-settings.png" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/settings-dark.png">
+        <img alt="织问简体中文界面的设置页" src="docs/images/zh-readme/settings-light.png" width="270">
       </picture>
-      <br><sub><b>设置</b> · 支持搜索，常用选项直接显示，其他选项按类组织</sub>
+      <br><sub><b>设置</b> · 搜索设置、查看常用选项和分类</sub>
     </td>
   </tr>
 </table>
