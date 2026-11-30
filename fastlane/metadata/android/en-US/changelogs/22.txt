@@ -1,0 +1,1 @@
+First signed Zhiwen FOSS release on GitHub. Includes Simplified Chinese, the updated Android workflow editor, and a browser editor that preserves chat examples. Debug users can transfer their data with an encrypted backup.

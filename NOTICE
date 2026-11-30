@@ -1,6 +1,14 @@
 Knotwork
 Copyright 2026 Aleksei Volodin
 
+Zhiwen (织问) is a modified distribution of Knotwork maintained by the Zhiwen
+contributors. The derivative includes changes to the Android application
+identity, interface, bundled translations, workflow editor, and release setup.
+The source history identifies the changed files and preserves the upstream
+authorship. Project and upstream sources:
+  https://github.com/xialia-cheng/knotwork
+  https://github.com/alexeyw/knotwork
+
 This product is licensed under the Apache License, Version 2.0 (the "License").
 You may obtain a copy of the License in the accompanying LICENSE file or at
 http://www.apache.org/licenses/LICENSE-2.0

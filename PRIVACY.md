@@ -2,7 +2,7 @@
 
 **Effective date:** 8 November 2026
 **Applies to:** the Zhiwen Android application (package `me.lcfuns.zhiwen`),
-both published distributions — `full` and `foss` — from version `0.7.1` onward.
+the FOSS release on GitHub and builds made from the project source.
 
 ---
 
@@ -36,9 +36,9 @@ live in [SECURITY.md](SECURITY.md); per-feature behaviour is described in the
 Zhiwen is an independent open-source project. There is no company, no
 data-processing infrastructure, and no analytics back end behind it.
 
-- Source code and issue tracker: <https://github.com/xialia-cheng/knotwork>
-- Privacy questions: open an issue at <https://github.com/xialia-cheng/knotwork/issues>
-  if the question is not sensitive
+- Source code: <https://github.com/xialia-cheng/knotwork>
+- General privacy questions: <https://github.com/xialia-cheng/knotwork/discussions>.
+  Leave personal data out of public posts.
 - Security reports: the private advisory channel described in
   [SECURITY.md](SECURITY.md#reporting-a-vulnerability) — not the public tracker above,
   so that a vulnerability report stays private until a fix ships
@@ -392,13 +392,12 @@ runs while the phone is charging and idle, deletes it once it is an hour old.
   would hand one to a cloud step is stopped before it runs; a voice message is
   transcribed on the device, and only its text joins the conversation, like a
   message you typed.
-- **Nothing is sent to the developer on its own.** The only two paths that can
-  reach the developer at all are the optional crash reports of section 3.5 and
-  a report you compose yourself. When you flag a model response, **Open issue**
-  opens GitHub's new-issue page in your browser with the report — your note
-  and up to 3,000 characters of the flagged reply — already in the link, so
-  opening it hands that text to GitHub; it becomes a public issue only if you
-  submit it. **Copy report** sends nothing. Neither happens in the background.
+- **Response reports.** **Copy report** puts your note, up to 3,000 characters
+  of the flagged reply, and the build details listed in the dialog on your
+  clipboard. **Open Discussions** opens the public GitHub discussion page with
+  a plain link. You decide what to post. Remove personal information, credentials
+  and private reply text before posting. Optional crash reports from separately
+  configured Full builds are described in section 3.5.
 
 ---
 
@@ -485,8 +484,7 @@ repository, so any change can be diffed.
 
 ## 10. Contact
 
-Questions about this policy, or a request about your data: open an issue at
-<https://github.com/xialia-cheng/knotwork/issues> if the question is not
-private.
-Suspected vulnerabilities should go through the private channel described in
-[SECURITY.md](SECURITY.md#reporting-a-vulnerability) instead.
+Use [GitHub Discussions](https://github.com/xialia-cheng/knotwork/discussions)
+for general questions about this policy. Share only information suitable for a
+public post. Follow the private reporting instructions in
+[SECURITY.md](SECURITY.md#reporting-a-vulnerability) for suspected vulnerabilities.

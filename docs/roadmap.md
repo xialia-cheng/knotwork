@@ -52,7 +52,7 @@ end-to-end:
   Releases. F-Droid ships the GitHub APK itself, reproduced from source, so
   the two update each other in place. Installs from before `0.7.0`, the first
   release-signed build, need one reinstall
-  ([README § Install](../README.md#from-a-release-build)).
+  ([README § Install](../README.md#from-github-releases)).
 - File-oriented tools in the built-in catalogue: the agent reads, lists,
   finds, writes, edits, appends to and deletes documents in a private
   workspace, with the mutating ones behind the confirmation gate.

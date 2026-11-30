@@ -24,14 +24,6 @@ object ContentReportComposer {
     const val MAX_QUOTED_CHARS: Int = 3000
 
     /**
-     * Builds the one-line report subject.
-     *
-     * @param report The user's flag.
-     * @return Subject line, e.g. `Content report: misleading output`.
-     */
-    fun subject(report: ContentReport): String = "Content report: ${label(report.reason)}"
-
-    /**
      * Builds the report body in Markdown.
      *
      * @param report The user's flag.
@@ -79,7 +71,7 @@ object ContentReportComposer {
      * the report.
      *
      * @param reason The reported category.
-     * @return Human-readable label for the report body and subject.
+     * @return Human-readable label for the report body.
      */
     private fun label(reason: ContentReportReason): String = when (reason) {
         ContentReportReason.HARMFUL_OR_UNSAFE -> "harmful or unsafe output"

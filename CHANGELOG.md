@@ -13,9 +13,30 @@ details.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-11-30
+
 ### Added
 
 - **Simplified Chinese.** The screens, the bundled pipelines, the presets and the in-app help are translated, and Chinese joins English, Russian and Spanish in the language picker and in the system's per-app language settings. What a model reads stays in English.
+
+- **GitHub FOSS release.** This release includes a signed APK, a checksum,
+  and upstream and third-party notices. Debug users can bring data over with
+  an encrypted backup.
+
+### Changed
+
+- Unified the app and release branding. The Android workflow editor ships a revised
+  canvas, nodes and navigation. An optional cloud-assisted path drafts a workflow
+  for preview and confirmation.
+
+### Fixed
+
+- Chat titles, starter flow names and examples display in Chinese after switching
+  the interface language. The standalone editor preserves chat examples through
+  ordinary JSON, preset and bundle export.
+- The response report can be copied for editing before posting in Discussions.
+  The forum link carries no report content.
+- Refreshed the backup and restore screen tests for the released branding.
 
 ## [0.14.0] - 2026-11-08
 
@@ -7221,7 +7242,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/alexeyw/knotwork/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v0.14.1
 [0.14.0]: https://github.com/alexeyw/knotwork/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/alexeyw/knotwork/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/alexeyw/knotwork/compare/v0.12.1...v0.12.2

@@ -3,10 +3,8 @@
 [![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
 [![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.14.0-orange.svg)
+![Version](https://img.shields.io/badge/version-0.14.1-orange.svg)
 ![Android API](https://img.shields.io/badge/Android-API%2034%2B-3DDC84.svg?logo=android)
-[![Google Play](https://img.shields.io/badge/Google%20Play-available-3DDC84.svg?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=app.knotwork.android)
-[![F-Droid](https://img.shields.io/f-droid/v/app.knotwork.android.svg?logo=fdroid&logoColor=white)](https://f-droid.org/packages/app.knotwork.android/)
 
 > **An AI agent you build, not just prompt.** A local-first Android agent whose
 > behaviour you assemble from explicit, verifiable blocks — and by default every
@@ -223,47 +221,28 @@ browser's `prefers-color-scheme`.
 
 ## Install
 
-### From Google Play
+### From GitHub Releases
 
-[**Upstream Knotwork on Google Play**](https://play.google.com/store/apps/details?id=app.knotwork.android)
-— the upstream release channel. Requires Android 14+.
+Download the signed `zhiwen-<version>-foss-release.apk` from the matching
+[release](https://github.com/xialia-cheng/knotwork/releases). The APK supports
+64-bit ARM devices running Android 14 or newer. The release also provides a
+SHA-256 checksum and the license notices. Download models separately inside
+the app.
 
-The Play build is the `full` flavour described below. Google Play signs the
-copies it delivers with its own key; the APKs on the Releases page and on
-F-Droid carry a project release key. Android will not update one with the other,
-so moving between Google Play and either of them means making a backup,
-uninstalling, installing from the other channel and restoring the backup.
-Which channel is signed by which key is set out in
-[docs/release.md](docs/release.md#signing-identities-by-channel).
+If you have **织问 Debug**, export an encrypted backup in **Settings → Backup**
+before making any changes. Install the signed **织问** APK, open **Settings →
+Backup → Restore**, select the file, and verify the restored chats, workflows
+and settings. The apps have distinct package names and can coexist. Keep the
+backup and Debug installation until you have confirmed the restore. Download
+the models you need again.
 
-### From F-Droid
+For future upgrades, use a newer APK from this release page with the same
+signing certificate. If Android reports an incompatible signature, keep the
+installed app until you have exported and checked a backup.
 
-[**Upstream Knotwork on F-Droid**](https://f-droid.org/packages/app.knotwork.android/)
-— the `foss` flavour, built by F-Droid from source. Requires Android 14+.
-
-F-Droid publishes a version only when its own build matches the APK on the
-Releases page, and then ships that APK. So the F-Droid copy and the release
-APKs carry the same key and update each other in place. A new version reaches
-F-Droid after the Releases page, once F-Droid's next build has run.
-
-### From a release build
-
-Grab the latest APK from the
-[**Releases**](https://github.com/xialia-cheng/knotwork/releases) page and install it
-on an Android 14+ device. Two flavours are defined in the repository:
-
-- **`full`** — the standard build, with opt-in Firebase Crashlytics for
-  anonymous crash reporting (off by default, never collects message content).
-- **`foss`** — zero proprietary dependencies and no crash reporting, the build
-  currently published by Zhiwen and used for F-Droid. See
-  [docs/release.md](docs/release.md) § *FOSS / F-Droid build*.
-
-> **Upgrading from `0.6.0` or earlier requires a clean install.** Those builds
-> were signed with the Android debug keystore; `0.7.0` is the first release
-> signed with a real release key. Android refuses to update an install whose
-> signer changed, so you must uninstall the old build — which clears its local
-> data — before installing `0.7.0`. Export anything you want to keep first.
-> This is a one-time break; later releases update in place.
+For help and feedback, use [GitHub Discussions](https://github.com/xialia-cheng/knotwork/discussions).
+Share only information suitable for a public post. Report vulnerabilities
+privately as described in the [security policy](SECURITY.md#reporting-a-vulnerability).
 
 ### Build from source
 
@@ -306,7 +285,7 @@ at all? [docs/faq.md](docs/faq.md) answers both, briefly.
 | Local storage    | Room + DataStore                                        |
 | Backup archive   | Argon2id (Bouncy Castle, MIT) + AES-256-GCM; [format](docs/backup-format.md) |
 | Crash reporting  | Firebase Crashlytics (`full` flavour) / none (`foss`)   |
-| Distribution     | `full` (Play / direct APK) + `foss` (F-Droid, no Google)|
+| Distribution     | Signed `foss` APK from GitHub Releases |
 | Testing          | JUnit + MockK; instrumented suite on an emulator matrix in CI |
 | Architecture tests | Konsist (Clean-Architecture layer guard, in `check`)  |
 
@@ -387,7 +366,7 @@ open in a browser.
 
 ## Pre-release notice
 
-This project is currently at **version 0.14.0** and is published for review and
+This project is currently at **version 0.14.1** and is published for review and
 experimentation. Expect rough edges:
 
 - There are no stability guarantees for the public surface (Kotlin APIs,
@@ -414,5 +393,6 @@ released yet.
 
 ## License
 
-Released under the Apache License 2.0. See [LICENSE](LICENSE) for the full
-text.
+Zhiwen is an independently maintained derivative of [Knotwork](https://github.com/alexeyw/knotwork)
+by Aleksei Volodin and contributors. See [LICENSE](LICENSE) and [NOTICE](NOTICE)
+for Apache 2.0 and bundled third-party notices.

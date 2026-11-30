@@ -1,0 +1,1 @@
+Primera versión FOSS firmada de Zhiwen en GitHub. Incluye chino simplificado, un editor de flujos Android renovado y conservación de los ejemplos en el editor web. Los datos de Debug se pueden trasladar mediante una copia cifrada.

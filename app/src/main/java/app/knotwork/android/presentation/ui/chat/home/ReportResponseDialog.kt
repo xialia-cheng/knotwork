@@ -20,7 +20,7 @@ import app.knotwork.design.screens.chat.ReportResponseDialog as CatalogReportRes
  * @param note Free-text detail typed by the user.
  * @param onNoteChange Invoked on every edit of the note.
  * @param onCopy Copies the rendered report to the clipboard.
- * @param onOpenIssue Opens the public issue tracker with the report prefilled.
+ * @param onOpenDiscussions Opens the public discussion page without prefilled content.
  * @param onDismiss Closes the dialog without reporting anything.
  */
 @Composable
@@ -30,7 +30,7 @@ internal fun ReportResponseDialog(
     note: String,
     onNoteChange: (String) -> Unit,
     onCopy: () -> Unit,
-    onOpenIssue: () -> Unit,
+    onOpenDiscussions: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     CatalogReportResponseDialog(
@@ -43,7 +43,7 @@ internal fun ReportResponseDialog(
             notePlaceholder = stringResource(R.string.chat_report_dialog_note_placeholder),
             disclosure = stringResource(R.string.chat_report_dialog_disclosure),
             copyLabel = stringResource(R.string.chat_report_dialog_copy),
-            openIssueLabel = stringResource(R.string.chat_report_dialog_open_issue),
+            openDiscussionsLabel = stringResource(R.string.chat_report_dialog_open_discussions),
             cancelLabel = stringResource(R.string.chat_report_dialog_cancel),
         ),
         selectedReasonId = reason.name,
@@ -56,7 +56,7 @@ internal fun ReportResponseDialog(
         note = note,
         onNoteChange = onNoteChange,
         onCopy = onCopy,
-        onOpenIssue = onOpenIssue,
+        onOpenDiscussions = onOpenDiscussions,
         onDismiss = onDismiss,
     )
 }

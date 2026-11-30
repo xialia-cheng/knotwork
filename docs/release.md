@@ -130,7 +130,7 @@ fallback. That was acceptable for the pre-release sideload channel because:
 The first release-signed build will use a different signer than the historical
 debug-signed builds, so an in-place upgrade from a debug-signed install will be
 rejected with a signature mismatch — see *Install* in
-[README.md](../README.md#from-a-release-build). Plan for a clean install at that
+[README.md](../README.md#from-github-releases). Plan for a clean install at that
 transition.
 
 ### Signing identities by channel
@@ -682,11 +682,11 @@ JDK vendor, have all 277 entries CRC-identical. Before these changes, the
 published 0.10.1 APK and a local build of its commit differed in 5 of 278
 entries (`classes.dex`, the baseline profile and three native libraries).
 
-Zhiwen is on F-Droid as a reproducible build: F-Droid builds each tag,
-compares its build with `knotwork-<version>-foss-release.apk` from the GitHub
-release, and publishes that APK, signed with this project's key. For 0.12.0 the
-file F-Droid serves has the same SHA-256 as the GitHub asset. A tag whose APK it
-cannot reproduce is not published on F-Droid at all.
+Upstream Knotwork uses this process for its F-Droid distribution. F-Droid
+compares its rebuild with the upstream release's
+`knotwork-<version>-foss-release.apk`. This is historical context for the
+upstream recipe. The 织问 distribution described in §9 is the signed FOSS APK
+on this repository's GitHub Releases.
 
 F-Droid strips signing configuration from the build script before it builds, so
 its build comes out unsigned. Its rule for the assignment deletes only a
@@ -761,13 +761,13 @@ The tag push starts the workflow. It reuses the FOSS check gate, verifies the
 tag against `versionName`, materialises the signing keystore and builds the
 `fossRelease` APK. It checks the APK's Firebase resource absence, native
 libraries and signer against `RELEASE_CERT_SHA256`, then attaches the APK and
-`SHA256SUMS.txt` to a **draft** GitHub Release. The FOSS R8 mapping is retained
+`SHA256SUMS.txt`, `LICENSE` and `NOTICE` to a **draft** GitHub Release. The FOSS R8 mapping is retained
 as a workflow artefact for 90 days. No AAB is built or published and no
 `GOOGLE_SERVICES_JSON_BASE64` secret is used.
 
-The FOSS asset is named `knotwork-<version>-foss-release.apk`. Upstream F-Droid
-recipes may depend on that name (§8); this does not assert that 织问 is
-currently published on F-Droid. Draft release assets are not public downloads.
+The FOSS asset is named `zhiwen-<version>-foss-release.apk`. The release also
+supplies the Apache 2.0 license and upstream and third-party notices.
+Draft release assets become public when the maintainer publishes the release.
 
 **Publishing**
 

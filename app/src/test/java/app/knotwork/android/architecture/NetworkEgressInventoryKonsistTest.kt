@@ -515,13 +515,6 @@ class NetworkEgressInventoryKonsistTest {
                 Egress.None("resolves a model descriptor per provider; the call is made by the factory"),
             "$MAIN/domain/engine/CloudStreamEnd.kt" to
                 Egress.None("reads a Koog model descriptor's endpoints to judge a finished stream; no client, no call"),
-            "$MAIN/presentation/ui/chat/home/ContentReportIssueUrl.kt" to
-                Egress.None(
-                    "builds the prefilled GitHub issue URL with java.net.URLEncoder. The report — the " +
-                        "user's note and up to 3000 characters of the flagged reply — rides in its query " +
-                        "string, so the browser sends it to github.com when the user taps Open issue " +
-                        "(PRIVACY 4 says so); the app itself opens no connection",
-                ),
             "$MAIN/data/local/AudioCaptureStoreImpl.kt" to
                 Egress.None("uses android.webkit.MimeTypeMap to name a recording's MIME type; no WebView"),
             "$CATALOG/components/chat/ImageThumbnail.kt" to
