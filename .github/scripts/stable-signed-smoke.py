@@ -140,9 +140,18 @@ prepare(fresh=False, grant=True)
 tree, _ = launch("returning", chat, capture=True)
 composer = next(
     node for node in tree.iter("node")
-    if "给智能体发消息" in node.get("text", "") or "给智能体发消息" in node.get("content-desc", "")
+    if node.get("class") == "android.widget.EditText" and node.get("clickable") == "true"
 )
 tap(composer)
+for _ in range(5):
+    interaction = dump()
+    if interaction is not None and any(
+        node.get("class") == "android.widget.EditText" and node.get("focused") == "true"
+        for node in interaction.iter("node")
+    ):
+        break
+else:
+    raise AssertionError("One tap did not focus the chat composer")
 shell("input", "text", "releasecheck")
 typed, _ = await_screen(lambda text: any("releasecheck" in item for item in text))
 (out / "composer-typed.xml").write_text(ET.tostring(typed, encoding="unicode"))
