@@ -69,6 +69,7 @@ class AgentForegroundService : Service() {
     lateinit var memoryReembedScheduler: Provider<MemoryReembedScheduler>
 
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
+
     @VisibleForTesting
     internal var dependencyDispatcher: CoroutineDispatcher = Dispatchers.Default
 
