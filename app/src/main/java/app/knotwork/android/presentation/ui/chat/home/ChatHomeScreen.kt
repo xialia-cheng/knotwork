@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.knotwork.android.BuildConfig
 import app.knotwork.android.R
+import app.knotwork.android.domain.constants.RepositoryLinks
 import app.knotwork.android.domain.report.ContentReport
 import app.knotwork.android.domain.report.ContentReportComposer
 import app.knotwork.android.domain.report.ContentReportReason
@@ -759,22 +760,13 @@ fun ChatHomeScreen(
                 onNoteChange = { reportNote = it },
                 onCopy = {
                     copyReport()
-                    reportTargetRowId = null
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(message = reportCopiedMessage)
                     }
                 },
-                onOpenIssue = {
-                    val report = renderReport()
-                    val url = contentReportIssueUrl(
-                        subject = ContentReportComposer.subject(report),
-                        body = ContentReportComposer.body(report),
-                    )
-                    // No browser is a real state on a stripped device, and a
-                    // silent no-op would look like the report was filed. Fall
-                    // back to the clipboard and say so.
+                onOpenDiscussions = {
                     val opened = runCatching {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                        context.startActivity(Intent(Intent.ACTION_VIEW, RepositoryLinks.DISCUSSIONS_URL.toUri()))
                     }.isSuccess
                     if (!opened) copyReport()
                     reportTargetRowId = null

@@ -4,7 +4,7 @@ package app.knotwork.android.domain.constants
  * The public repository, and the URLs the app builds from it.
  *
  * One object because there were three spellings of the same host before it: the
- * issue-tracker endpoint behind "Report response", the About screen's privacy
+ * discussion link behind "Report response", the About screen's privacy
  * link, and a constant that existed only inside a test. Three copies of a URL
  * survive a repository rename by staying wrong in three different places —
  * GitHub keeps a redirect from the old name, but that redirect dies the moment
@@ -28,8 +28,8 @@ object RepositoryLinks {
     /** The branch legal documents resolve on — always the current edition. */
     const val DEFAULT_BRANCH: String = "main"
 
-    /** `issues/new` endpoint, used to open a prefilled report. */
-    const val ISSUES_NEW_URL: String = "$REPOSITORY_URL/issues/new"
+    /** Public forum for feedback and optional user-submitted reports. */
+    const val DISCUSSIONS_URL: String = "$REPOSITORY_URL/discussions"
 
     /**
      * Builds the URL of a file in the repository at a given revision.

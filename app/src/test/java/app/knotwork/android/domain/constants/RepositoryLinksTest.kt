@@ -61,7 +61,7 @@ class RepositoryLinksTest {
     }
 
     @Test
-    fun `given the issues endpoint when read then it is under the same repository`() {
-        assertEquals("${RepositoryLinks.REPOSITORY_URL}/issues/new", RepositoryLinks.ISSUES_NEW_URL)
+    fun `given the discussions endpoint when read then it is under the same repository`() {
+        assertEquals("${RepositoryLinks.REPOSITORY_URL}/discussions", RepositoryLinks.DISCUSSIONS_URL)
     }
 }
