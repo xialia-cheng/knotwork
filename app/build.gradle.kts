@@ -223,11 +223,11 @@ android {
             .getOrElse("")
             .trim()
         val mirrorUri = URI(mirrorWebsite)
-        require(
-            mirrorWebsite.isEmpty() ||
-                (mirrorUri.scheme == "https" && mirrorUri.host != null &&
-                    mirrorUri.userInfo == null && mirrorUri.query == null && mirrorUri.fragment == null),
-        ) { "stableUpdateMirrorUrl must be a public HTTPS website URL." }
+        val isHttpsWebsite = mirrorUri.scheme == "https" && mirrorUri.host != null
+        val hasUnsupportedParts = mirrorUri.userInfo != null || mirrorUri.query != null || mirrorUri.fragment != null
+        require(mirrorWebsite.isEmpty() || (isHttpsWebsite && !hasUnsupportedParts)) {
+            "stableUpdateMirrorUrl must be a public HTTPS website URL."
+        }
         buildConfigField("String", "STABLE_UPDATE_MIRROR_URL", "\"${mirrorUri.toASCIIString()}\"")
 
         // Surface the build's short git SHA inside the
