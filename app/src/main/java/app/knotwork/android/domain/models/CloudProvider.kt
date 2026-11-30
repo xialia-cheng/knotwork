@@ -60,10 +60,13 @@ enum class CloudProvider(
     /** Groq hosted API, reached through its OpenAI-compatible API. */
     GROQ("groq", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
 
+    /** Zhipu's hosted GLM API. */
     ZHIPU("zhipu", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
 
+    /** Qwen on Alibaba Cloud Model Studio's Beijing endpoint. */
     QWEN("qwen", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
 
+    /** Moonshot AI's hosted Kimi API. */
     KIMI("kimi", usesApiKey = true, usesBaseUrl = false, requiresModel = true),
 
     /** Self-hosted Ollama instance (typically over Wi-Fi); no key. */
