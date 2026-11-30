@@ -1,6 +1,5 @@
 package app.knotwork.android.domain.report
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,13 +13,6 @@ import org.junit.Test
  * nothing else.
  */
 class ContentReportComposerTest {
-
-    @Test
-    fun `given a reason when subject is built then it names the category`() {
-        val subject = ContentReportComposer.subject(report(reason = ContentReportReason.MISLEADING))
-
-        assertEquals("Content report: misleading output", subject)
-    }
 
     @Test
     fun `given a note when body is built then it carries the note and the category`() {

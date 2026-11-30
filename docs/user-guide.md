@@ -443,15 +443,10 @@ the app assembles a report: your note, the category, the reported text, and
 the app version, device and currently selected model. That last one is the model
 selected now, which is the one that answered unless you have switched since.
 
-The app sends nothing on its own — there is no reporting server behind it,
-and adding one would contradict everything else on this page. You hand the
-report over yourself, one of two ways: **Copy report** puts it on the
-clipboard, and **Open issue** opens the public issue tracker in your browser
-with the report prefilled. The prefilled text rides in the link, so GitHub
-receives it as soon as the page opens, even if you never submit; the issue
-becomes public only when you do. The reported response is quoted in full (up
-to a length cap, which the report states when it applies) — if it holds
-something private, copy the report and edit it before you post.
+**Copy report** puts the report on your clipboard. Edit the copy and
+remove anything private before posting it. **Open Discussions** opens the
+public GitHub discussion page with a plain link. You choose which details
+to post. The report states when a long reply has been shortened.
 
 ### Attaching an image
 
