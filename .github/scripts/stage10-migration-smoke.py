@@ -191,8 +191,11 @@ class Smoke:
 
     def type_into(self, field, value, replace=False):
         self.tap(field)
+        time.sleep(0.5)
         if replace:
             shell("input", "keycombination", "113", "29")
+            shell("input", "keyevent", "67")
+            time.sleep(0.2)
         shell("input", "text", shlex.quote(value.replace(" ", "%s")))
 
     def rename_fixture_pipeline(self, name, original=SAMPLE):
@@ -296,7 +299,15 @@ class Smoke:
         field, nodes = self.wait_ui(name + "-confirm-dialog", edit_field)
         buttons = [n for n in nodes if label(n) == "Replace" and n.get("action-enabled") is not None]
         check(buttons and all(not enabled_action(n) for n in buttons), "Replace was enabled without confirmation")
-        self.type_into(field, "REPLACE")
+        for attempt in range(3):
+            self.type_into(field, "REPLACE", replace=attempt > 0)
+            time.sleep(0.5)
+            nodes = ui_nodes()
+            if any(label(n) == "Replace" and enabled_action(n) for n in nodes):
+                break
+            fields = [n for n in nodes if edit_field(n)]
+            if fields:
+                field = fields[0]
         self.click(name + "-confirm-replace", lambda n: label(n) == "Replace" and enabled_action(n))
         _, nodes = self.wait_ui(name + "-restored", lambda n: label(n) == "Restored" or
                                 (n.get("package") == self.pkg and edit_field(n)), deny_again=True, timeout=150)
