@@ -30,9 +30,19 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to build as a dry run (must match the declared versionName, e.g. v0.7.0)'
+        description: 'Tag to build (must match the declared versionName, e.g. v0.14.0)'
         required: true
         type: string
+      create_release:
+        description: 'Attach assets to a GitHub Release instead of dry-run only'
+        required: false
+        default: false
+        type: boolean
+      publish:
+        description: 'Publish immediately instead of saving as draft (when create_release is enabled)'
+        required: false
+        default: false
+        type: boolean
 
 # Deliberately NOT `${{ github.workflow }}-${{ github.ref }}`: the reusable
 # `check.yml` called below evaluates its own concurrency group in THIS
@@ -65,7 +75,8 @@ jobs:
       # Resolved once here so every later step (and the failure messages) agree
       # on what is being built.
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-      IS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+      IS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && !inputs.create_release }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH_RELEASE == 'true' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,7 +128,13 @@ jobs:
             exit 1
           fi
           version="${RELEASE_TAG#v}"
+          version_code="$(sed -n 's/^[[:space:]]*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -n1)"
+          if [[ -z "$version_code" ]]; then
+            echo "::error::Could not extract versionCode from app/build.gradle.kts."
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
           # A tag carrying a pre-release suffix must not be advertised as the
           # latest stable download; a plain 0.x tag is still the thing users are
           # meant to install, so pre-1.0 alone does not make it a prerelease.
@@ -310,18 +327,40 @@ jobs:
         id: assets
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           set -euo pipefail
+          rm -rf release-assets
           mkdir -p release-assets
-          cp app/build/outputs/apk/foss/release/app-foss-release.apk "release-assets/knotwork-$VERSION-foss-release.apk"
+          asset_name="knotwork-$VERSION-foss-release.apk"
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk "release-assets/$asset_name"
           # Checksums travel with the artefacts: the direct-APK channel has no
           # store to vouch for a download, so a published digest is the only way
           # a user can tell a mirrored copy from a modified one. Globbed by the
           # artefact prefix rather than `*`, so a re-run cannot checksum a
           # SHA256SUMS.txt left behind by the previous one.
           ( cd release-assets && sha256sum knotwork-* > SHA256SUMS.txt )
+
+          short_sha="$(git rev-parse --short=7 HEAD)"
+          asset_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${asset_name}"
+          python3 .github/scripts/write-update-manifest.py \
+            --channel stable \
+            --tag "$RELEASE_TAG" \
+            --version-name "$VERSION" \
+            --version-code "$VERSION_CODE" \
+            --git-sha "$GITHUB_SHA" \
+            --short-sha "$short_sha" \
+            --package-id "me.lcfuns.zhiwen" \
+            --signing release \
+            --apk-path "release-assets/$asset_name" \
+            --asset-url "$asset_url" \
+            --changelog-file CHANGELOG.md \
+            --output "release-assets/update-manifest.json"
+
           ls -lh release-assets
           cat release-assets/SHA256SUMS.txt
+          cat release-assets/update-manifest.json
 
       - name: Upload the R8 mapping files
         # A workflow artefact, not a release asset: the mapping deobfuscates
@@ -335,7 +374,7 @@ jobs:
           retention-days: 90
 
       - name: Upload the release assets
-        # Dry runs only. On the real path the draft release already holds these
+        # Dry runs only. On the real path the release already holds these
         # ~160 MB, so a second copy as a workflow artefact buys nothing; on a
         # dry run no release is created and this is the only way to inspect
         # what was built.
@@ -346,35 +385,61 @@ jobs:
           path: release-assets/
           if-no-files-found: error
 
-      - name: Create the draft GitHub Release
+      - name: Create or publish GitHub Release
+        id: github_release
         if: env.IS_DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
-        # A draft, not a published release: publishing is the maintainer's act,
-        # the same way merging a pull request is. The generated notes are a
-        # starting point — the CHANGELOG section for this version replaces them
-        # before the release goes live (docs/release.md §9).
+        # Leaves releases as drafts by default so publishing stays deliberate,
+        # or publishes automatically when repository variable
+        # `AUTO_PUBLISH_RELEASE=true` (or `workflow_dispatch` `publish=true`).
         run: |
           set -euo pipefail
+          is_draft="true"
+          if [[ "${AUTO_PUBLISH:-false}" == "true" ]]; then
+            is_draft="false"
+          fi
+
           # Idempotent on purpose. Re-running the workflow for a tag whose
-          # release already exists (a transient failure after this step, a
-          # re-run to pick up a rebuilt artefact) must not dead-end on
-          # "release already exists" and leave the maintainer deleting it by
-          # hand — attach the freshly verified assets to the existing draft
-          # instead.
+          # release already exists attaches freshly verified assets instead of
+          # failing on "release already exists".
           if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
             echo "Release $RELEASE_TAG already exists — replacing its assets."
             gh release upload "$RELEASE_TAG" release-assets/* --clobber
+            if [[ "$is_draft" == "false" ]]; then
+              gh release edit "$RELEASE_TAG" --draft=false
+            fi
           else
-            args=(--draft --verify-tag --generate-notes --title "v$VERSION")
+            args=(--verify-tag --generate-notes --title "v$VERSION")
+            if [[ "$is_draft" == "true" ]]; then
+              args+=(--draft)
+            fi
             if [[ "$PRERELEASE" == "true" ]]; then
               args+=(--prerelease)
             fi
             gh release create "$RELEASE_TAG" "${args[@]}" release-assets/*
-            echo "Draft release created for $RELEASE_TAG — review and publish it manually."
           fi
+
+          release_url="$(gh release view "$RELEASE_TAG" --json url -q .url)"
+          echo "is_draft=$is_draft" >> "$GITHUB_OUTPUT"
+          echo "release_url=$release_url" >> "$GITHUB_OUTPUT"
+          echo "Release $RELEASE_TAG ready (draft=$is_draft): $release_url"
+
+      - name: Send release webhook notification
+        if: env.IS_DRY_RUN != 'true'
+        env:
+          RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
+          RELEASE_URL: ${{ steps.github_release.outputs.release_url }}
+          IS_DRAFT: ${{ steps.github_release.outputs.is_draft }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/send-release-webhook.py \
+            --manifest release-assets/update-manifest.json \
+            --repository "$GITHUB_REPOSITORY" \
+            --release-url "$RELEASE_URL" \
+            --draft "${IS_DRAFT:-true}"
 
       - name: Report the dry run
         if: env.IS_DRY_RUN == 'true'

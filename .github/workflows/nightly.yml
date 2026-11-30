@@ -1,0 +1,316 @@
+# Automated rolling pre-release ("nightly") FOSS APK build, packaging,
+# and push workflow.
+#
+# Runs after the `Check` gate succeeds on pushes to `main` (and manual
+# dispatches):
+# - When release signing secrets + RELEASE_CERT_SHA256 are configured, builds
+#   and verifies a signed `fossRelease` APK (`me.lcfuns.zhiwen`).
+# - Otherwise falls back to an unsigned/debug-key `fossDebug` APK
+#   (`me.lcfuns.zhiwen.debug`) so forks without keystore secrets still produce
+#   installable nightly APKs and keep `main` green.
+# - Packages the APK with `SHA256SUMS.txt` and `update-manifest.json`, updates
+#   the rolling `nightly` GitHub Pre-release (pruning previous nightly APKs),
+#   and optionally notifies `secrets.RELEASE_WEBHOOK_URL`.
+
+name: Nightly
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Distinct from `check.yml`'s concurrency group so the caller workflow does not
+# deadlock against the reusable `check` job below, while cancelling superseded
+# queued nightly builds on rapid pushes to `main`.
+concurrency:
+  group: nightly-artifacts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  nightly:
+    name: Build and publish nightly APK
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+
+      - name: Resolve build metadata and signing mode
+        id: meta
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          read -r version version_code < <(
+            python3 -c '
+          import pathlib, sys
+          sys.path.insert(0, ".github/scripts")
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("m", ".github/scripts/write-update-manifest.py")
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          v, c = mod.parse_gradle_version(pathlib.Path("app/build.gradle.kts"))
+          print(v, c)
+          '
+          )
+          short_sha="$(git rev-parse --short=7 HEAD)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$short_sha" >> "$GITHUB_OUTPUT"
+
+          if [[ -n "${RELEASE_KEYSTORE_BASE64:-}" ]] \
+            && [[ -n "${RELEASE_KEYSTORE_PASSWORD:-}" ]] \
+            && [[ -n "${RELEASE_KEY_ALIAS:-}" ]] \
+            && [[ -n "${RELEASE_KEY_PASSWORD:-}" ]] \
+            && [[ -n "${EXPECTED_CERT_SHA256:-}" ]]; then
+            echo "release_signed=true" >> "$GITHUB_OUTPUT"
+            echo "signing=release" >> "$GITHUB_OUTPUT"
+            echo "package_id=me.lcfuns.zhiwen" >> "$GITHUB_OUTPUT"
+            echo "apk_src=app/build/outputs/apk/foss/release/app-foss-release.apk" >> "$GITHUB_OUTPUT"
+            echo "asset_name=knotwork-${version}-nightly-${short_sha}-foss-release.apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Release keystore secrets/RELEASE_CERT_SHA256 are not all configured; building debug-signed fossDebug nightly APK."
+            echo "release_signed=false" >> "$GITHUB_OUTPUT"
+            echo "signing=debug" >> "$GITHUB_OUTPUT"
+            echo "package_id=me.lcfuns.zhiwen.debug" >> "$GITHUB_OUTPUT"
+            echo "apk_src=app/build/outputs/apk/foss/debug/app-foss-debug.apk" >> "$GITHUB_OUTPUT"
+            echo "asset_name=knotwork-${version}-nightly-${short_sha}-foss-debug.apk" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install pinned NDK (release-signed builds)
+        if: steps.meta.outputs.release_signed == 'true'
+        run: |
+          set -euo pipefail
+          ndk="$(sed -n 's/^ndk = "\(.*\)"$/\1/p' gradle/libs.versions.toml)"
+          if [[ -z "$ndk" ]]; then
+            echo "::error::gradle/libs.versions.toml declares no \`ndk\` version."
+            exit 1
+          fi
+          sdkmanager --install "ndk;$ndk"
+
+      - name: Materialise and verify release keystore
+        if: steps.meta.outputs.release_signed == 'true'
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          chmod 600 "$RUNNER_TEMP/release.keystore"
+          listing="$(printf '%s\n' "$RELEASE_KEYSTORE_PASSWORD" \
+            | keytool -list -v -keystore "$RUNNER_TEMP/release.keystore" -alias "$RELEASE_KEY_ALIAS")"
+          actual="$(grep -m1 'SHA256:' <<< "$listing" | tr -d ' ' | cut -d: -f2- | tr -d ':' | tr 'A-F' 'a-f')"
+          expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ': ' | tr 'A-Z' 'a-z' | sed 's/^sha256//')"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::The keystore's key '$RELEASE_KEY_ALIAS' has fingerprint $actual, expected $expected."
+            exit 1
+          fi
+
+      - name: Assemble signed fossRelease APK
+        if: steps.meta.outputs.release_signed == 'true'
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleFossRelease :app:verifyFossReleaseKeepRules --no-daemon --stacktrace
+
+      - name: Assemble debug-signed fossDebug APK
+        if: steps.meta.outputs.release_signed != 'true'
+        run: |
+          ./gradlew :app:assembleFossDebug --no-daemon --stacktrace
+
+      - name: Verify the nightly FOSS APK
+        env:
+          APK_PATH: ${{ steps.meta.outputs.apk_src }}
+          RELEASE_SIGNED: ${{ steps.meta.outputs.release_signed }}
+          EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          aapt2="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt2 -type f 2>/dev/null | sort -V | tail -1 || true)"
+          if [[ -z "$aapt2" ]]; then
+            echo "::error::aapt2 not found under \$ANDROID_HOME/build-tools."
+            exit 1
+          fi
+          foss_dump="$("$aapt2" dump resources "$APK_PATH")"
+          if ! grep -q 'string/app_name' <<< "$foss_dump"; then
+            echo "::error::Could not find string/app_name in $APK_PATH resource table."
+            exit 1
+          fi
+          if grep -E 'google_app_id|gcm_defaultSenderId|firebase_database_url' <<< "$foss_dump"; then
+            echo "::error::$APK_PATH contains Firebase configuration."
+            exit 1
+          fi
+          if [[ "$RELEASE_SIGNED" == "true" ]]; then
+            entries="$(unzip -Z1 "$APK_PATH")"
+            for required in lib/arm64-v8a/liblitertlm_jni.so lib/arm64-v8a/libmediapipe_tasks_jni.so; do
+              if ! grep -qxF "$required" <<< "$entries"; then
+                echo "::error::$APK_PATH is missing $required."
+                exit 1
+              fi
+            done
+            if grep -F "libmediapipe_tasks_textgenai_jni.so" <<< "$entries"; then
+              echo "::error::$APK_PATH ships unused MediaPipe text-generation library."
+              exit 1
+            fi
+            apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -1 || true)"
+            expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ': ' | tr 'A-Z' 'a-z' | sed 's/^sha256//')"
+            out="$("$apksigner" verify --print-certs --verbose --min-sdk-version 24 "$APK_PATH")"
+            actual="$(grep -m1 -i 'certificate SHA-256 digest' <<< "$out" | awk '{print $NF}' | tr 'A-F' 'a-f')"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "::error::$APK_PATH signed by $actual, expected $expected."
+              exit 1
+            fi
+          fi
+          echo "Verified $APK_PATH."
+
+      - name: Package nightly assets and update manifest
+        id: package
+        env:
+          APK_SRC: ${{ steps.meta.outputs.apk_src }}
+          ASSET_NAME: ${{ steps.meta.outputs.asset_name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          SIGNING: ${{ steps.meta.outputs.signing }}
+          PACKAGE_ID: ${{ steps.meta.outputs.package_id }}
+        run: |
+          set -euo pipefail
+          rm -rf release-assets
+          mkdir -p release-assets
+          cp "$APK_SRC" "release-assets/$ASSET_NAME"
+          ( cd release-assets && sha256sum knotwork-* > SHA256SUMS.txt )
+
+          recent_commits="$(git log -n 10 --pretty=format:'- `%h` %s' || true)"
+          printf 'Rolling nightly FOSS pre-build from `main` at `%s`.\n\n### Recent commits\n%s\n' \
+            "$SHORT_SHA" "$recent_commits" > "$RUNNER_TEMP/nightly-notes.md"
+
+          asset_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/${ASSET_NAME}"
+          python3 .github/scripts/write-update-manifest.py \
+            --channel nightly \
+            --tag nightly \
+            --version-name "$VERSION" \
+            --version-code "$VERSION_CODE" \
+            --git-sha "$GITHUB_SHA" \
+            --short-sha "$SHORT_SHA" \
+            --package-id "$PACKAGE_ID" \
+            --signing "$SIGNING" \
+            --apk-path "release-assets/$ASSET_NAME" \
+            --asset-url "$asset_url" \
+            --notes-file "$RUNNER_TEMP/nightly-notes.md" \
+            --output "release-assets/update-manifest.json"
+
+          ls -lh release-assets
+          cat release-assets/SHA256SUMS.txt
+          cat release-assets/update-manifest.json
+
+      - name: Upload R8 mapping (release-signed builds)
+        if: steps.meta.outputs.release_signed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: r8-mapping-nightly-${{ steps.meta.outputs.short_sha }}
+          path: app/build/outputs/mapping/fossRelease/mapping.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload nightly workflow artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-assets-${{ steps.meta.outputs.short_sha }}
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish or update rolling nightly GitHub Pre-release
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          SIGNING: ${{ steps.meta.outputs.signing }}
+          PACKAGE_ID: ${{ steps.meta.outputs.package_id }}
+        run: |
+          set -euo pipefail
+          {
+            cat "$RUNNER_TEMP/nightly-notes.md"
+            echo ""
+            echo "### Verification"
+            echo "- Signing: \`$SIGNING\` (\`$PACKAGE_ID\`)"
+            echo '```'
+            cat release-assets/SHA256SUMS.txt
+            echo '```'
+          } > "$RUNNER_TEMP/nightly-release-body.md"
+
+          title="Nightly (${VERSION} · ${SHORT_SHA})"
+          if gh release view nightly > /dev/null 2>&1; then
+            if ! gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/nightly" \
+              -f sha="$GITHUB_SHA" -F force=true > /dev/null 2>&1; then
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+                -f ref="refs/tags/nightly" -f sha="$GITHUB_SHA" > /dev/null
+            fi
+            stale_apks="$(gh release view nightly --json assets -q '.assets[].name' | grep '\.apk$' || true)"
+            while IFS= read -r old_asset; do
+              [[ -n "$old_asset" ]] && gh release delete-asset nightly "$old_asset" -y
+            done <<< "$stale_apks"
+            gh release edit nightly \
+              --prerelease \
+              --draft=false \
+              --title "$title" \
+              --notes-file "$RUNNER_TEMP/nightly-release-body.md"
+            gh release upload nightly release-assets/* --clobber
+          else
+            gh release create nightly \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "$title" \
+              --notes-file "$RUNNER_TEMP/nightly-release-body.md" \
+              release-assets/*
+          fi
+
+          release_url="$(gh release view nightly --json url -q .url)"
+          echo "release_url=$release_url" >> "$GITHUB_OUTPUT"
+          echo "Published nightly pre-release: $release_url"
+
+      - name: Send nightly webhook notification
+        env:
+          RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
+          RELEASE_URL: ${{ steps.publish.outputs.release_url }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/send-release-webhook.py \
+            --manifest release-assets/update-manifest.json \
+            --repository "$GITHUB_REPOSITORY" \
+            --release-url "$RELEASE_URL" \
+            --draft false
+
+      - name: Remove keystore
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/release.keystore"

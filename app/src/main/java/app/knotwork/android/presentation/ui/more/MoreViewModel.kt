@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.knotwork.android.BuildConfig
 import app.knotwork.android.domain.engine.TaskQueueManager
 import app.knotwork.android.domain.models.AgentOrchestratorState
+import app.knotwork.android.domain.models.AppUpdateStatus
 import app.knotwork.android.domain.models.ChatSession
 import app.knotwork.android.domain.models.LocalModel
 import app.knotwork.android.domain.models.MemoryStats
@@ -19,6 +20,8 @@ import app.knotwork.android.domain.repositories.MemoryRepository
 import app.knotwork.android.domain.repositories.NetworkActivityTracker
 import app.knotwork.android.domain.repositories.PipelinePresetRepository
 import app.knotwork.android.domain.repositories.PromptPresetRepository
+import app.knotwork.android.domain.services.AppUpdateCoordinator
+import app.knotwork.android.domain.services.AppUpdateCoordinatorState
 import app.knotwork.android.domain.usecases.workspace.ListWorkspaceUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -50,6 +53,7 @@ class MoreViewModel @Inject constructor(
     pipelinePresetRepository: PipelinePresetRepository,
     private val listWorkspaceUseCase: ListWorkspaceUseCase,
     chatRepository: ChatRepository,
+    appUpdateCoordinator: AppUpdateCoordinator,
 ) : ViewModel() {
 
     val uiState: StateFlow<MoreUiState> = combine(
@@ -74,6 +78,7 @@ class MoreViewModel @Inject constructor(
         pipelinePresetRepository.getUserPresets(),
         workspaceSummary(),
         chatRepository.getArchivedSessionsFlow(),
+        appUpdateCoordinator.state,
     ) { values -> reduceUiState(values = values) }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STATE_STOP_TIMEOUT_MS),
@@ -98,6 +103,7 @@ class MoreViewModel @Inject constructor(
         val userPresets = values[6] as List<PipelinePreset>
         val workspace = values[7] as WorkspaceResult<WorkspaceListing>
         val archivedChats = values[8] as List<ChatSession>
+        val updateState = values[9] as AppUpdateCoordinatorState
         val active = models.firstOrNull { it.isActive }
         // Every in-flight status, as the task monitor lists it — not just the two
         // streaming ones, which made a run spent loading, in a tool or on a stage count as
@@ -109,6 +115,11 @@ class MoreViewModel @Inject constructor(
         // of every chat the queue has seen, which read as "queued" before the queue
         // could say which session was waiting.
         val queuedCount = activeSessions.values.count { it is AgentOrchestratorState.Queued }
+        val pendingUpdateLabel = when (val status = updateState.status) {
+            is AppUpdateStatus.UpdateAvailable -> status.release.displayVersionLabel()
+            is AppUpdateStatus.ReadyToInstall -> status.release.displayVersionLabel()
+            else -> null
+        }
         return MoreUiState(
             memory = MoreMemoryCount(chunks = memStats.chunkCount, bytes = memStats.totalBytes),
             activeModelName = active?.name,
@@ -125,6 +136,7 @@ class MoreViewModel @Inject constructor(
             files = workspaceStat(workspace),
             archivedChats = archivedChats.size,
             network = networkStat(now, lastNetwork),
+            availableUpdateLabel = pendingUpdateLabel,
         )
     }
 

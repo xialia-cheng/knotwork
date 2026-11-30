@@ -31,4 +31,7 @@
     <cache-path
         name="chat"
         path="chat/" />
+    <cache-path
+        name="updates"
+        path="updates/" />
 </paths>

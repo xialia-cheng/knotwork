@@ -53,6 +53,9 @@ enum class TransientCacheDirectory(val dirName: String) {
      * process death mid-export cannot leave it behind for good.
      */
     BACKUP_SNAPSHOT("backup"),
+
+    /** Downloaded and SHA-256-verified update APKs awaiting system package installer handoff. */
+    APP_UPDATE("updates"),
     ;
 
     /** The retention rule shared by every directory in the registry. */

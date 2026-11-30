@@ -806,7 +806,24 @@ same way merging a pull request is. Before pressing publish:
 
    A link that 404s here means the tag was not pushed, not that the registry is
    wrong.
-4. Publish the FOSS release after the manual checks above pass.
+4. Publish the FOSS release after the manual checks above pass (or set
+   repository variable `AUTO_PUBLISH_RELEASE=true` / workflow dispatch inputs
+   to publish automatically when a verified release tag builds).
+
+Each release also packages an `update-manifest.json` metadata descriptor
+(version, commit SHA, package ID, APK asset URL, byte size, SHA-256 digest, and
+release notes) alongside `SHA256SUMS.txt` for the in-app updater. When the
+optional `RELEASE_WEBHOOK_URL` repository secret is configured, CI posts a
+summary webhook notification after creating or updating the release.
+
+**Rolling nightly pre-releases (`.github/workflows/nightly.yml`).** Every push
+to `main` that passes `check.yml` builds a rolling `nightly` FOSS APK:
+- Uses `fossRelease` signed verification when `RELEASE_*` keystore secrets and
+  `RELEASE_CERT_SHA256` are configured (`me.lcfuns.zhiwen`), or falls back to
+  `fossDebug` (`me.lcfuns.zhiwen.debug`) when signing secrets are absent.
+- Attaches the APK, `SHA256SUMS.txt`, and `update-manifest.json` (`channel = "nightly"`)
+  to the rolling `nightly` GitHub Pre-release (pruning older nightly APKs) and
+  notifies `RELEASE_WEBHOOK_URL` if set.
 
 **Dry-running the workflow.** *Actions* → *Release* → *Run workflow* takes a tag
 as input and performs every step except creating the release, so the pipeline

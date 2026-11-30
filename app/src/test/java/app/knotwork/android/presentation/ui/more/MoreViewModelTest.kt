@@ -2,6 +2,10 @@ package app.knotwork.android.presentation.ui.more
 
 import app.knotwork.android.domain.engine.TaskQueueManager
 import app.knotwork.android.domain.models.AgentOrchestratorState
+import app.knotwork.android.domain.models.AppUpdateChannel
+import app.knotwork.android.domain.models.AppUpdateRelease
+import app.knotwork.android.domain.models.AppUpdateStatus
+import app.knotwork.android.domain.models.InstalledAppBuild
 import app.knotwork.android.domain.models.LocalModel
 import app.knotwork.android.domain.models.MemoryStats
 import app.knotwork.android.domain.models.NodeType
@@ -17,6 +21,8 @@ import app.knotwork.android.domain.repositories.MemoryRepository
 import app.knotwork.android.domain.repositories.NetworkActivityTracker
 import app.knotwork.android.domain.repositories.PipelinePresetRepository
 import app.knotwork.android.domain.repositories.PromptPresetRepository
+import app.knotwork.android.domain.services.AppUpdateCoordinator
+import app.knotwork.android.domain.services.AppUpdateCoordinatorState
 import app.knotwork.android.domain.usecases.workspace.ListWorkspaceUseCase
 import io.mockk.coEvery
 import io.mockk.every
@@ -64,6 +70,7 @@ class MoreViewModelTest {
     private lateinit var pipelinePresetRepository: PipelinePresetRepository
     private lateinit var listWorkspaceUseCase: ListWorkspaceUseCase
     private lateinit var chatRepository: ChatRepository
+    private lateinit var appUpdateCoordinator: AppUpdateCoordinator
 
     private lateinit var memoryFlow: MutableStateFlow<MemoryStats>
     private lateinit var modelsFlow: MutableStateFlow<List<LocalModel>>
@@ -72,6 +79,7 @@ class MoreViewModelTest {
     private lateinit var sessionsFlow: MutableStateFlow<Map<String, AgentOrchestratorState>>
     private lateinit var lastOutboundFlow: MutableStateFlow<Long?>
     private lateinit var userPipelinePresetsFlow: MutableStateFlow<List<PipelinePreset>>
+    private lateinit var updateStateFlow: MutableStateFlow<AppUpdateCoordinatorState>
 
     @Before
     fun setup() {
@@ -85,6 +93,7 @@ class MoreViewModelTest {
         pipelinePresetRepository = mockk()
         listWorkspaceUseCase = mockk()
         chatRepository = mockk()
+        appUpdateCoordinator = mockk()
         every { chatRepository.getArchivedSessionsFlow() } returns flowOf(emptyList())
         coEvery { listWorkspaceUseCase() } returns
             WorkspaceResult.Success(WorkspaceListing(emptyList(), WorkspaceUsage(usedBytes = 0L, limitBytes = 0L)))
@@ -96,6 +105,17 @@ class MoreViewModelTest {
         sessionsFlow = MutableStateFlow(emptyMap())
         lastOutboundFlow = MutableStateFlow(null)
         userPipelinePresetsFlow = MutableStateFlow(emptyList())
+        updateStateFlow = MutableStateFlow(
+            AppUpdateCoordinatorState(
+                installedBuild = InstalledAppBuild(
+                    versionName = "0.14.0",
+                    versionCode = 21,
+                    gitSha = "abc1234",
+                    packageId = "me.lcfuns.zhiwen.debug",
+                    isDebugBuild = true,
+                ),
+            ),
+        )
 
         every { memoryRepository.observeStats() } returns memoryFlow
         every { localModelRepository.getAllModels() } returns modelsFlow
@@ -104,6 +124,7 @@ class MoreViewModelTest {
         every { taskQueueManager.activeSessionsState } returns sessionsFlow
         every { networkActivityTracker.lastOutboundAt } returns lastOutboundFlow
         every { pipelinePresetRepository.getUserPresets() } returns userPipelinePresetsFlow
+        every { appUpdateCoordinator.state } returns updateStateFlow
     }
 
     @After
@@ -120,6 +141,7 @@ class MoreViewModelTest {
         pipelinePresetRepository = pipelinePresetRepository,
         listWorkspaceUseCase = listWorkspaceUseCase,
         chatRepository = chatRepository,
+        appUpdateCoordinator = appUpdateCoordinator,
     )
 
     @Test
@@ -294,6 +316,41 @@ class MoreViewModelTest {
 
         val state = viewModel.uiState.value
         assertTrue(state.network is MoreNetworkStat.Quiet)
+
+        job.cancel()
+    }
+
+    @Test
+    fun `given pending app update when subscribed then availableUpdateLabel exposes version`() = runTest {
+        updateStateFlow.value = updateStateFlow.value.copy(
+            status = AppUpdateStatus.UpdateAvailable(
+                AppUpdateRelease(
+                    channel = AppUpdateChannel.STABLE,
+                    tag = "v0.15.0",
+                    versionName = "0.15.0",
+                    versionCode = 22,
+                    gitSha = "def5678",
+                    shortSha = "def5678",
+                    builtAt = "2026-11-30T00:00:00Z",
+                    packageId = "me.lcfuns.zhiwen.debug",
+                    signing = "release",
+                    assetName = "knotwork-0.15.0-foss-release.apk",
+                    assetUrl = "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0/a.apk",
+                    assetSha256 = "a".repeat(64),
+                    assetSizeBytes = 1024L,
+                    releaseNotes = "Changelog",
+                    releasePageUrl = "https://github.com/xialia-cheng/knotwork/releases/tag/v0.15.0",
+                ),
+            ),
+        )
+
+        val viewModel = buildViewModel()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+        testScheduler.runCurrent()
+
+        assertEquals("v0.15.0", viewModel.uiState.value.availableUpdateLabel)
 
         job.cancel()
     }

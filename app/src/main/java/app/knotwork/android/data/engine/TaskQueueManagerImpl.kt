@@ -431,14 +431,18 @@ class TaskQueueManagerImpl @Inject constructor(
         _globalState.value = loadingState
 
         var userMessagePersisted = false
-        var cancelled = false
+        var nonCancelOutcome = false
         val activePipeline = try {
-            prepareFreshRun(task, stateFlow) { userMessagePersisted = true }
+            val resolved = prepareFreshRun(task, stateFlow) { userMessagePersisted = true }
+            nonCancelOutcome = true
+            resolved
         } catch (e: CancellationException) {
-            cancelled = true
+            throw e
+        } catch (e: Exception) {
+            nonCancelOutcome = true
             throw e
         } finally {
-            if (cancelled) {
+            if (!nonCancelOutcome) {
                 settleCancelledBeforeRun(
                     task = task,
                     stateFlow = stateFlow,
@@ -520,14 +524,18 @@ class TaskQueueManagerImpl @Inject constructor(
         stateFlow.emitSessionState(task.sessionId, loadingState)
         _globalState.value = loadingState
 
-        var cancelled = false
+        var nonCancelOutcome = false
         val prepared = try {
-            prepareResumeRun(task, stateFlow)
+            val resolved = prepareResumeRun(task, stateFlow)
+            nonCancelOutcome = true
+            resolved
         } catch (e: CancellationException) {
-            cancelled = true
+            throw e
+        } catch (e: Exception) {
+            nonCancelOutcome = true
             throw e
         } finally {
-            if (cancelled) {
+            if (!nonCancelOutcome) {
                 settleCancelledBeforeRun(
                     task = task,
                     stateFlow = stateFlow,
