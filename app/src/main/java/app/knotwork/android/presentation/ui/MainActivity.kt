@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +26,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.knotwork.android.data.services.AgentForegroundService
@@ -50,6 +52,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import javax.inject.Provider
 
 /**
  * The main activity of the application, serving as the entry point.
@@ -67,7 +70,7 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var transientMessageRelay: TransientMessageRelay
 
-    @Inject lateinit var startupMaintenance: StartupMaintenance
+    @Inject lateinit var startupMaintenance: Provider<StartupMaintenance>
 
     @Inject lateinit var chatEntryRequestRelay: ChatEntryRequestRelay
 
@@ -131,31 +134,14 @@ class MainActivity : ComponentActivity() {
             requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        // Start the background agent service. Application init (incl. the
-        // first-launch defaults that used to live here) is now driven by
-        // the splash screen via `AppInitializationUseCase`.
-        //
-        // Only start it when it is not already running. The service shows its
-        // foreground notification only while the agent is actively working and
-        // drops to the background (demoted) when idle; calling
-        // startForegroundService() again on an already-running, demoted service
-        // would re-arm the 5-second startForeground() obligation that cannot be
-        // met while idle, crashing with ForegroundServiceDidNotStartInTime — so
-        // a plain Activity recreate (e.g. rotation) while idle must not re-issue
-        // the start.
-        if (!AgentForegroundService.isRunning) {
-            val serviceIntent = Intent(this, AgentForegroundService::class.java)
-            startForegroundService(serviceIntent)
-        }
-
-        // Arm the background upkeep off the main thread: memory compaction and its
-        // hard-limit watch, the expiry, retention and orphan sweeps, the re-embed
-        // re-arm, the trigger watches and (fresh start only) the launcher shortcuts.
-        // Each step is isolated inside StartupMaintenance: they read the database
-        // while the splash is still finding out whether it opens, and a throw here
-        // would kill the process before the recovery screen could appear.
-        lifecycleScope.launch(Dispatchers.Default) {
-            startupMaintenance.run(refreshShortcuts = savedInstanceState == null)
+        // ReportDrawnWhen holds this callback until Onboarding or the normal app UI
+        // has drawn. Schedule onto Main so the draw callback itself stays light.
+        fullyDrawnReporter.addOnReportDrawnListener {
+            lifecycleScope.launch(Dispatchers.Main) {
+                lifecycle.withResumed {
+                    startDeferredWork(refreshShortcuts = savedInstanceState == null)
+                }
+            }
         }
 
         // Pin transparent status- and navigation-bar
@@ -243,6 +229,8 @@ class MainActivity : ComponentActivity() {
                     if (restartRequested) ProcessPhoenix.triggerRebirth(applicationContext)
                 }
 
+                ReportDrawnWhen { currentRoute != null && currentRoute != NavRoutes.SPLASH }
+
                 val settledPastGate = hasCompletedOnboarding &&
                     currentRoute != null &&
                     currentRoute != NavRoutes.SPLASH &&
@@ -276,6 +264,19 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    private fun startDeferredWork(refreshShortcuts: Boolean) {
+        // Starting a running, demoted service again would re-arm the Android
+        // foreground deadline even though the service is idle.
+        if (!AgentForegroundService.isRunning) {
+            startForegroundService(Intent(this, AgentForegroundService::class.java))
+        }
+
+        // Resolve and run upkeep after initialization, outside the main thread.
+        lifecycleScope.launch(Dispatchers.Default) {
+            startupMaintenance.get().run(refreshShortcuts)
         }
     }
 }

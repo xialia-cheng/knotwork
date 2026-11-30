@@ -14,15 +14,10 @@ import timber.log.Timber
 import javax.inject.Inject
 
 /**
- * The background upkeep a cold start arms, run by `MainActivity` off the main thread
- * while the splash screen initialises the app.
+ * Background upkeep armed once the first app screen has drawn.
  *
- * **Every step is isolated**: a step that throws is logged and the next one runs.
- * The steps run concurrently with the splash and several of them read the database,
- * so the failure they meet is the splash's own — above all a database whose key is
- * lost. There the splash offers *Erase data*, and it can only do so if this pass does
- * not take the process down first: an uncaught throw from the trigger sync once did,
- * on every launch, so the recovery screen could never appear.
+ * A step that throws is logged and the next one runs. Keeping failures local
+ * allows upkeep that does not depend on a failing dependency to proceed.
  *
  * @property memoryCompactionScheduler Daily memory compaction and its hard-limit watch.
  * @property memoryReembedScheduler Re-arms an interrupted memory re-embed pass.
