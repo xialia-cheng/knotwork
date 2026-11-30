@@ -1,4 +1,4 @@
-<!-- translation of docs/troubleshooting.md, sha256 b0f6df384e9e9b7d4967d3b674103bb633bf0b5264d966b3a14241405002f161 -->
+<!-- translation of docs/troubleshooting.md, sha256 88b53f95d9cbc91fff52e18822221d4d1f4ee5b4b359e77d34aff0db499cc377 -->
 <!-- en: troubleshooting -->
 # 故障排查
 
@@ -220,7 +220,7 @@
 <!-- en: installing-over-a-copy-from-google-play-fails -->
 ## 覆盖安装 Google Play 版本失败
 
-在已经从 Google Play 装过它的设备上，安装 GitHub 的发布版 APK，或 F-Droid 的 Knotwork，
+在已经从 Google Play 装过它的设备上，安装 GitHub 的发布版 APK，或 F-Droid 的织问，
 会以“应用未安装”或“软件包与现有软件包冲突”之类的错误停下；具体措辞取决于 Android 版本
 和执行安装的应用。反过来也一样：从发布版 APK 或 F-Droid 安装的副本，无法从 Google Play
 更新。

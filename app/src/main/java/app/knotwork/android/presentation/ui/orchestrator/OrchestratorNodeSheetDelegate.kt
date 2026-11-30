@@ -16,6 +16,7 @@ import app.knotwork.android.domain.repositories.isConfigured
 import app.knotwork.android.domain.services.PipelineCompositionValidator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -177,6 +178,8 @@ class OrchestratorNodeSheetDelegate(
         ProviderAvailability()
     }
 
+    private var promptPreviewJob: Job? = null
+
     /**
      * Renders [template] through [PromptTemplateEngine] and exposes the resulting
      * segments via [OrchestratorUiState.previewState].
@@ -188,8 +191,9 @@ class OrchestratorNodeSheetDelegate(
      * @param template the raw prompt that may contain `$VARIABLE` placeholders.
      */
     fun requestPromptPreview(template: String) {
+        promptPreviewJob?.cancel()
         uiState.update { it.copy(previewState = PromptPreviewState.Loading) }
-        scope.launch {
+        promptPreviewJob = scope.launch {
             val segments = sources.promptTemplateEngine.renderSegments(
                 template,
                 sources.promptVariableProviders.toList(),
@@ -202,6 +206,8 @@ class OrchestratorNodeSheetDelegate(
      * Closes the prompt-preview bottom sheet, returning the UI to its idle state.
      */
     fun dismissPromptPreview() {
+        promptPreviewJob?.cancel()
+        promptPreviewJob = null
         uiState.update { it.copy(previewState = PromptPreviewState.Hidden) }
     }
 }

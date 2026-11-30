@@ -103,7 +103,7 @@ class AgentForegroundService : Service() {
     }
 
     companion object {
-        private const val WAKE_LOCK_TAG = "Knotwork:InferenceLock"
+        private const val WAKE_LOCK_TAG = "Zhiwen:InferenceLock"
         private const val WAKE_LOCK_TIMEOUT_MS = 10 * 60 * 1000L
 
         /**

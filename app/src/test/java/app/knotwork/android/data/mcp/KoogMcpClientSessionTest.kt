@@ -2,6 +2,7 @@ package app.knotwork.android.data.mcp
 
 import android.util.Log
 import app.knotwork.android.domain.constants.SettingsDefaults
+import app.knotwork.android.domain.models.McpAuth
 import app.knotwork.android.domain.models.McpServerConfig
 import app.knotwork.android.domain.models.McpTransport
 import app.knotwork.android.domain.repositories.SettingsRepository
@@ -420,12 +421,15 @@ class KoogMcpClientSessionTest {
     fun `given a client from the factory when executeTool then the result is cut at the setting's budget`() = runTest {
         callResultText = "z".repeat(SMALL_BUDGET_BYTES.toInt() * 4)
         start()
+        val mcpUrl = server.url("/mcp")
+        val origin = "${mcpUrl.scheme}://${mcpUrl.host}:${mcpUrl.port}"
         val settings = mockk<SettingsRepository>()
         every { settings.httpToolMaxResponseBytes } returns flowOf(SMALL_BUDGET_BYTES)
-        val client = KoogMcpClientFactory(mockk(relaxed = true), settings).create()
+        every { settings.approvedCleartextOrigins } returns flowOf(setOf(origin))
+        val client = KoogMcpClientFactory(mockk(relaxed = true), settings, settings).create()
         client.connect(
             McpServerConfig(
-                url = server.url("/mcp").toString(),
+                url = mcpUrl.toString(),
                 transport = McpTransport.STREAMABLE_HTTP,
             ),
         )
@@ -561,6 +565,49 @@ class KoogMcpClientSessionTest {
         // Then — it is the ordinary end of a session the pool replaces, not a failure.
         assertTrue("DELETE never sent: $received", received.any { it.startsWith("DELETE") })
         assertEquals(emptyList<String>(), warnings.toList())
+    }
+
+    @Test
+    fun `given 302 redirect off-origin when connect then refuses without following or sending auth`() = runTest {
+        val redirectTarget = MockWebServer()
+        redirectTarget.start()
+        try {
+            server.dispatcher = object : mockwebserver3.Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = MockResponse.Builder()
+                    .code(302)
+                    .addHeader("Location", redirectTarget.url("/mcp").toString())
+                    .build()
+            }
+            server.start()
+            val client = KoogMcpClient()
+            val config = McpServerConfig(
+                url = server.url("/mcp").toString(),
+                transport = McpTransport.STREAMABLE_HTTP,
+                auth = McpAuth.Bearer("mcp-secret"),
+            )
+
+            val outcome = runCatching { client.connect(config) }
+
+            assertTrue("Expected redirect to fail connect", outcome.isFailure)
+            assertEquals("Redirect target must not receive any request", 0, redirectTarget.requestCount)
+        } finally {
+            redirectTarget.close()
+        }
+    }
+
+    @Test
+    fun `given unapproved cleartext origin when connect with cleartext policy then refuses before wire`() = runTest {
+        start()
+        val client = KoogMcpClient(approvedCleartextOrigins = { emptySet() })
+        val config = McpServerConfig(
+            url = server.url("/mcp").toString(),
+            transport = McpTransport.STREAMABLE_HTTP,
+        )
+
+        val outcome = runCatching { client.connect(config) }
+
+        assertTrue("Expected unapproved cleartext origin to be refused", outcome.isFailure)
+        assertEquals("Refusal must prevent any wire request", 0, server.requestCount)
     }
 
     private companion object {

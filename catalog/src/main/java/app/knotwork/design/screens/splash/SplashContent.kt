@@ -25,9 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,6 +125,20 @@ fun SplashContent(
     }
     SideEffect { onBackgroundChanged(background) }
     val startupInk = colorResource(R.color.brand_startup_ink)
+    val currentOnMarkReady = rememberUpdatedState(onMarkReady)
+    val currentOnWeaveFinished = rememberUpdatedState(onWeaveFinished)
+    val sharedMark = remember {
+        movableContentOf<Modifier> { markModifier ->
+            SplashThread(
+                markModifier,
+                currentOnMarkReady.value,
+                onWeaveFinished = {
+                    weaveDone = true
+                    currentOnWeaveFinished.value()
+                },
+            )
+        }
+    }
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -135,14 +151,7 @@ fun SplashContent(
                 maxWidth,
                 maxHeight * MARK_MAX_HEIGHT_FRACTION,
             )
-            SplashThread(
-                Modifier.size(markSize).testTag("splash_loading_mark"),
-                onMarkReady,
-                onWeaveFinished = {
-                    weaveDone = true
-                    onWeaveFinished()
-                },
-            )
+            sharedMark(Modifier.size(markSize).testTag("splash_loading_mark"))
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -163,11 +172,7 @@ fun SplashContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp6),
             ) {
-                SplashThread(
-                    Modifier.size(KnotworkLogoSize.Lg.size),
-                    onMarkReady,
-                    onWeaveFinished = onWeaveFinished,
-                )
+                sharedMark(Modifier.size(KnotworkLogoSize.Lg.size))
                 SplashDetails(appName, state, retryLabel, callbacks, MaterialTheme.colorScheme.onSurface)
             }
         }
@@ -221,11 +226,15 @@ private fun SplashThread(
     val view = LocalView.current
     val readyRegistered = remember(view) { AtomicBoolean(false) }
     val finishRegistered = remember(view) { AtomicBoolean(false) }
-    val systemScale = Settings.Global.getFloat(
-        context.contentResolver,
-        Settings.Global.ANIMATOR_DURATION_SCALE,
-        1f,
-    )
+    val systemScale = remember(context) {
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            )
+        }.getOrDefault(1f)
+    }
     val painterResult by produceState<Result<PixelStrokePainter>?>(initialValue = null, resources) {
         value = try {
             Result.success(withContext(Dispatchers.Default) { PixelStrokePainter.load(resources) })

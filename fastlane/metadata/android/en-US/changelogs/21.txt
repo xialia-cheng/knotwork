@@ -1,4 +1,4 @@
-Knotwork speaks Russian and Spanish.
+Zhiwen speaks Russian and Spanish.
 
 Every screen, the bundled pipelines and the in-app help are translated. Pick the language in Settings > About > Language, or follow the phone's.
 

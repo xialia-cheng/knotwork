@@ -1,7 +1,7 @@
-# Knotwork — on-device AI agent for Android
+# Zhiwen (织问) — on-device AI agent for Android
 
-[![Check](https://github.com/alexeyw/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/alexeyw/knotwork/actions/workflows/check.yml)
-[![Instrumented](https://github.com/alexeyw/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/alexeyw/knotwork/actions/workflows/instrumented.yml)
+[![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
+[![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.14.0-orange.svg)
 ![Android API](https://img.shields.io/badge/Android-API%2034%2B-3DDC84.svg?logo=android)
@@ -20,13 +20,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-share-handler-dark.gif">
-    <img alt="Sharing a page into Knotwork: the Share Handler pipeline runs on-device and captures it to the workspace inbox" src="docs/images/hero-share-handler.gif" width="300">
+    <img alt="Sharing a page into Zhiwen: the Share Handler pipeline runs on-device and captures it to the workspace inbox" src="docs/images/hero-share-handler.gif" width="300">
   </picture>
 </p>
 
 ## What it is
 
-Knotwork is an Android app that runs a language model on your phone and lets
+Zhiwen is an Android app that runs a language model on your phone and lets
 you decide what happens to a request on the way to an answer. Inference runs
 **on-device** through [LiteRT-LM](https://ai.google.dev/edge) (Google's
 on-device runtime, formerly TensorFlow Lite); a cloud model is used only once you
@@ -41,16 +41,16 @@ server — shows you the call and waits for your answer.
 
 ## Who it's for
 
-Knotwork is for someone with a recent Android phone who already uses Tasker,
+Zhiwen is for someone with a recent Android phone who already uses Tasker,
 Obsidian, Home Assistant or a local model, and who wants to see and change what
 their agent does with their data.
 
 It is deliberately **not** a mass-market "ask a question, get an answer"
 assistant. Gemini already does that for free and is built into the OS.
 
-## When Knotwork is not the right tool
+## When Zhiwen is not the right tool
 
-- You want a chat window onto a model running on your own server. Knotwork can
+- You want a chat window onto a model running on your own server. Zhiwen can
   use that server, but the server's own client is simpler if the chat is all you
   need.
 - You want quick answers to questions. The assistant built into your phone is
@@ -59,7 +59,7 @@ assistant. Gemini already does that for free and is built into the OS.
   with a cloud provider or your own server, but then the main reason to use it
   is gone.
 - You want an agent that writes and runs its own code, or operates other apps'
-  screens for you. Knotwork does neither, and neither is planned.
+  screens for you. Zhiwen does neither, and neither is planned.
 
 ## Known limitations
 
@@ -69,11 +69,11 @@ What the app does not do, and what would change each item, is kept in one list:
 ## See it work
 
 The **Share Handler** scenario is a good one-glance picture of the whole idea:
-share an article, a message, or a screenshot to Knotwork from any app, and an
+share an article, a message, or a screenshot to Zhiwen from any app, and an
 on-device model turns it into a clean, structured note in your inbox — pausing
 to ask before it writes the file.
 
-On first launch you pick a ready-made scenario. Knotwork makes its pipeline your
+On first launch you pick a ready-made scenario. Zhiwen makes its pipeline your
 default, sets up the entry point it uses and downloads the model it needs,
 showing the size and progress, then opens a working chat. **Start from
 scratch** skips this.
@@ -225,12 +225,12 @@ browser's `prefers-color-scheme`.
 
 ### From Google Play
 
-[**Knotwork on Google Play**](https://play.google.com/store/apps/details?id=app.knotwork.android)
-— the simplest route, and the one that updates itself. Requires Android 14+.
+[**Upstream Knotwork on Google Play**](https://play.google.com/store/apps/details?id=app.knotwork.android)
+— the upstream release channel. Requires Android 14+.
 
 The Play build is the `full` flavour described below. Google Play signs the
 copies it delivers with its own key; the APKs on the Releases page and on
-F-Droid carry this project's key. Android will not update one with the other,
+F-Droid carry a project release key. Android will not update one with the other,
 so moving between Google Play and either of them means making a backup,
 uninstalling, installing from the other channel and restoring the backup.
 Which channel is signed by which key is set out in
@@ -238,7 +238,7 @@ Which channel is signed by which key is set out in
 
 ### From F-Droid
 
-[**Knotwork on F-Droid**](https://f-droid.org/packages/app.knotwork.android/)
+[**Upstream Knotwork on F-Droid**](https://f-droid.org/packages/app.knotwork.android/)
 — the `foss` flavour, built by F-Droid from source. Requires Android 14+.
 
 F-Droid publishes a version only when its own build matches the APK on the
@@ -249,13 +249,14 @@ F-Droid after the Releases page, once F-Droid's next build has run.
 ### From a release build
 
 Grab the latest APK from the
-[**Releases**](https://github.com/alexeyw/knotwork/releases) page and install it
-on an Android 14+ device. Two flavours are published:
+[**Releases**](https://github.com/xialia-cheng/knotwork/releases) page and install it
+on an Android 14+ device. Two flavours are defined in the repository:
 
 - **`full`** — the standard build, with opt-in Firebase Crashlytics for
   anonymous crash reporting (off by default, never collects message content).
 - **`foss`** — zero proprietary dependencies and no crash reporting, the build
-  F-Droid distributes. See [docs/release.md](docs/release.md) § *FOSS / F-Droid build*.
+  currently published by Zhiwen and used for F-Droid. See
+  [docs/release.md](docs/release.md) § *FOSS / F-Droid build*.
 
 > **Upgrading from `0.6.0` or earlier requires a clean install.** Those builds
 > were signed with the Android debug keystore; `0.7.0` is the first release
@@ -267,16 +268,16 @@ on an Android 14+ device. Two flavours are published:
 ### Build from source
 
 ```bash
-git clone https://github.com/alexeyw/knotwork.git
+git clone https://github.com/xialia-cheng/knotwork.git
 cd knotwork
-./gradlew assembleFullDebug
-adb install app/build/outputs/apk/full/debug/app-full-debug.apk
+./gradlew assembleFossDebug
+adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 ```
 
 ### First run
 
 Launch the app and let **scenario onboarding** guide you: pick a scenario and
-Knotwork sets up its pipeline and downloads exactly the model it needs, then
+Zhiwen sets up its pipeline and downloads exactly the model it needs, then
 opens into a working chat once the model has warmed. Prefer to wire things up
 yourself? Choose **Start from scratch**, then open **Models**, download a
 LiteRT model through the built-in manager (or paste a custom URL), and send your
@@ -291,7 +292,7 @@ at all? [docs/faq.md](docs/faq.md) answers both, briefly.
 |------------------|---------------------------------------------------------|
 | Language         | Kotlin                                                  |
 | UI               | Jetpack Compose + Material Design 3                     |
-| Design system    | Knotwork (in-tree `:catalog` library)                   |
+| Design system    | Zhiwen / `KnotworkTheme` (in-tree `:catalog` library)   |
 | Brand fonts      | Inter + JetBrains Mono (bundled TTF, SIL OFL 1.1)       |
 | LLM engine       | LiteRT-LM (Google Edge AI / ex-TensorFlow Lite)         |
 | Tool calling     | AppFunctions Jetpack                                    |
@@ -311,7 +312,7 @@ at all? [docs/faq.md](docs/faq.md) answers both, briefly.
 
 ## Privacy
 
-Knotwork has no account, no sign-in, and no server of its own. There is nothing
+Zhiwen has no account, no sign-in, and no server of its own. There is nothing
 to log into, and nothing is uploaded for the app to work.
 
 - **Conversations stay on the device by default.** Inference runs locally

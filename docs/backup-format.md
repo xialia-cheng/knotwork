@@ -1,6 +1,6 @@
 # Backup archive format
 
-A Knotwork backup is one file, locked with a password the user chooses. This page
+A Zhiwen backup is one file, locked with a password the user chooses. This page
 describes the file byte by byte, so that it can be read without the app.
 
 > **Status: format 1 is defined and tested, and so are the export that writes it and the restore that reads it.**

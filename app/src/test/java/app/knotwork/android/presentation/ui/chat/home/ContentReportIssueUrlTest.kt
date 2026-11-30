@@ -23,7 +23,7 @@ class ContentReportIssueUrlTest {
 
         assertTrue(
             "url must open the repository's new-issue form, was $url",
-            url.startsWith("https://github.com/alexeyw/knotwork/issues/new?title="),
+            url.startsWith("https://github.com/xialia-cheng/knotwork/issues/new?title="),
         )
     }
 

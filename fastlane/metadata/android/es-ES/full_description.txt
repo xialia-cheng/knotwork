@@ -1,4 +1,4 @@
-Knotwork es un agente de IA que ejecuta su modelo en el teléfono. En lugar de un cuadro de texto conectado a la API de otra empresa, cada conversación pasa por un pipeline que puedes abrir y editar: un grafo de nodos (entrada, modelo local, modelo en la nube opcional, llamada a herramienta, enrutamiento, descomposición, evaluación, aclaración, salida). Cuando un paso va a hacer algo peligroso o delicado, se detiene y te pregunta, incluso en segundo plano, con una notificación.
+Zhiwen es un agente de IA que ejecuta su modelo en el teléfono. En lugar de un cuadro de texto conectado a la API de otra empresa, cada conversación pasa por un pipeline que puedes abrir y editar: un grafo de nodos (entrada, modelo local, modelo en la nube opcional, llamada a herramienta, enrutamiento, descomposición, evaluación, aclaración, salida). Cuando un paso va a hacer algo peligroso o delicado, se detiene y te pregunta, incluso en segundo plano, con una notificación.
 
 QUÉ HACE
 

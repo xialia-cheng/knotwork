@@ -78,6 +78,7 @@ Only Kotlin files appear inside the generated blocks.
   - `WorkspaceToolsDocumentedTest.kt` - Pins the three places that enumerate the tools able to read and write the agent's workspace to the tools that actually can.
 - `data/` - Tests for the data layer.
   - `audio/` - Tests for voice-input capture and the WAV header builder.
+    - `AudioRecorderImplTest.kt` - Unit tests for `AudioRecorderImpl` covering normal start/stop capture and the cancel-followed-immediately-by-start serialization contract.
     - `WavHeaderTest.kt` - Unit tests for `WavHeader`, the pure 44-byte canonical PCM WAV header builder.
   - `backup/` - Backup archive format: key derivation, header, chunk streams, container, tamper matrix and the format-1 fixture.
     - `Argon2idBackupKeyDerivationTest.kt` - `Argon2idBackupKeyDerivation` and the raw `argon2id` it runs on: the RFC 9106 test vector, the split into two keys, Unicode normalisation of the password, and the refusal of parameters the heap cannot spare.

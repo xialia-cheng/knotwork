@@ -190,4 +190,8 @@ enum class PipelineRunStatus {
      */
     val isTerminal: Boolean
         get() = this == COMPLETED || this == FAILED || this == CANCELLED || this == INTERRUPTED
+
+    /** Whether this status is a parked human-in-the-loop wait state rather than active work. */
+    val isWaiting: Boolean
+        get() = this == WAITING_APPROVAL || this == WAITING_CLARIFICATION || this == WAITING_CEILING
 }

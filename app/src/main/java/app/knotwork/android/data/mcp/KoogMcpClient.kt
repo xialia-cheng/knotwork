@@ -15,13 +15,19 @@ import app.knotwork.android.domain.models.McpAuth
 import app.knotwork.android.domain.models.McpServerConfig
 import app.knotwork.android.domain.models.McpTransport
 import app.knotwork.android.domain.repositories.NetworkActivityTracker
+import app.knotwork.android.domain.repositories.NetworkSettings
 import app.knotwork.android.domain.repositories.ToolSettings
+import app.knotwork.android.domain.services.CleartextPolicy
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.api.Send
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.sse.SSE
+import io.ktor.http.HeadersBuilder
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import io.modelcontextprotocol.kotlin.sdk.client.Client
 import io.modelcontextprotocol.kotlin.sdk.client.StreamableHttpClientTransport
 import io.modelcontextprotocol.kotlin.sdk.client.StreamableHttpError
@@ -80,11 +86,14 @@ import kotlin.time.Duration.Companion.milliseconds
  * @param networkActivityTracker feeds the privacy indicator; `null` in tests.
  * @param resultByteBudget reads the current result budget, in UTF-8 bytes, on
  *   every call, so a change to the setting applies to the next call.
+ * @param approvedCleartextOrigins returns user-approved private cleartext
+ *   origins when wired via DI, or `null` in standalone unit tests.
  */
 @OptIn(ai.koog.agents.core.tools.annotations.InternalAgentToolsApi::class)
 class KoogMcpClient(
     private val networkActivityTracker: NetworkActivityTracker? = null,
     private val resultByteBudget: suspend () -> Long = { SettingsDefaults.HTTP_TOOL_MAX_RESPONSE_BYTES_DEFAULT },
+    private val approvedCleartextOrigins: (suspend () -> Set<String>)? = null,
 ) : McpClient {
 
     /**
@@ -214,29 +223,7 @@ class KoogMcpClient(
                 // event stream, Streamable HTTP for the inbound notification channel.
                 // Installing it unconditionally lets either branch reuse the same
                 // HttpClient without juggling `client.config { install(SSE) }` calls.
-                val client = HttpClient {
-                    install(SSE)
-                    // Socket floor, deliberately set ABOVE our own call deadline
-                    // ([toolCallTimeoutMs]) so the two never race: the engine Koog
-                    // resolves is OkHttp, whose default read timeout is 10 s, and
-                    // that default — not any decision of ours — was what actually
-                    // ended every MCP call, measured at exactly 10.0 s on the
-                    // reference device. `requestTimeoutMillis` stays unset on
-                    // purpose: setting it alone is what made the call unbounded in
-                    // the reverted first attempt at this fix (F12), because it
-                    // replaces the engine's defaults without applying to the
-                    // SSE-framed response path. The call deadline lives in
-                    // [executeTool]; this only stops the socket undercutting it.
-                    install(HttpTimeout) {
-                        socketTimeoutMillis = toolCallTimeoutMs + SOCKET_TIMEOUT_SLACK_MS
-                        connectTimeoutMillis = connectTimeoutMs
-                    }
-                    if (composedHeaders.isNotEmpty()) {
-                        defaultRequest {
-                            composedHeaders.forEach { (key, value) -> headers.append(key, value) }
-                        }
-                    }
-                }
+                val client = buildHttpClient(config = config, composedHeaders = composedHeaders)
                 // try/finally (no catch) so every failure — including
                 // cancellation — propagates unchanged while the locally created
                 // client is still closed; a catch-and-rethrow here would have to
@@ -606,8 +593,72 @@ class KoogMcpClient(
             .put("anyOf", JSONArray().apply { types.forEach { put(it.toJsonSchema()) } })
     }
 
+    /**
+     * Builds the session's Ktor [HttpClient] with HTTP redirects disabled,
+     * per-hop origin confinement (stripping credentials and failing on any
+     * cross-origin hop or SSE `endpoint` redirect), and per-hop
+     * [CleartextPolicy] enforcement when [approvedCleartextOrigins] is wired.
+     */
+    private fun buildHttpClient(config: McpServerConfig, composedHeaders: Map<String, String>): HttpClient {
+        val configuredOrigin = Url(config.url)
+        val originsSupplier = approvedCleartextOrigins
+        val sensitiveKeys = composedHeaders.keys + HttpHeaders.Authorization
+        val guardPlugin = createClientPlugin("KnotworkMcpTransport") {
+            on(Send) { request ->
+                val target = request.url.build()
+                if (!sameOrigin(configuredOrigin, target)) {
+                    stripSensitiveHeaders(request.headers, sensitiveKeys)
+                    throw IOException("MCP request refused off the configured origin: ${target.host}")
+                }
+                if (originsSupplier != null) {
+                    val approved = originsSupplier()
+                    val verdict = CleartextPolicy.classify(target.toString(), approved)
+                    CleartextPolicy.refusalMessage(verdict)?.let { reason ->
+                        stripSensitiveHeaders(request.headers, sensitiveKeys)
+                        throw IOException(reason)
+                    }
+                }
+                val call = proceed(request)
+                if (call.response.status.value in REDIRECT_STATUS_CODES) {
+                    throw IOException("MCP server redirect refused (HTTP ${call.response.status.value})")
+                }
+                call
+            }
+        }
+        return HttpClient {
+            followRedirects = false
+            install(SSE)
+            install(HttpTimeout) {
+                socketTimeoutMillis = toolCallTimeoutMs + SOCKET_TIMEOUT_SLACK_MS
+                connectTimeoutMillis = connectTimeoutMs
+            }
+            if (composedHeaders.isNotEmpty()) {
+                defaultRequest {
+                    composedHeaders.forEach { (key, value) -> headers.append(key, value) }
+                }
+            }
+            install(guardPlugin)
+        }
+    }
+
     /** Header-composition + auth helpers shared across instances. */
     companion object {
+        /** HTTP redirect statuses refused rather than followed by MCP transport calls. */
+        private val REDIRECT_STATUS_CODES = setOf(301, 302, 303, 307, 308)
+
+        /** True when [target] stays on the same scheme, host, and port as [origin]. */
+        private fun sameOrigin(origin: Url, target: Url): Boolean =
+            origin.protocol.name.equals(target.protocol.name, ignoreCase = true) &&
+                origin.host.equals(target.host, ignoreCase = true) &&
+                origin.port == target.port
+
+        /** Removes auth and configured custom headers from a refused off-origin request builder. */
+        private fun stripSensitiveHeaders(headers: HeadersBuilder, keys: Set<String>) {
+            val lowerKeys = keys.mapTo(HashSet()) { it.lowercase() }
+            val toRemove = headers.names().filter { it.lowercase() in lowerKeys }
+            toRemove.forEach { headers.remove(it) }
+        }
+
         /**
          * Default deadline for one tool round-trip. Matches the 60 s the
          * project already requires of cloud LLM calls (`api-conventions.md`):
@@ -801,12 +852,14 @@ class KoogMcpClient(
 class KoogMcpClientFactory @Inject constructor(
     private val networkActivityTracker: NetworkActivityTracker,
     private val toolSettings: ToolSettings,
+    private val networkSettings: NetworkSettings,
 ) : McpClientFactory {
     /**
      * Creates a new instance of [KoogMcpClient]. Each instance carries the
      * shared [NetworkActivityTracker] so MCP traffic surfaces in the More
-     * tab's privacy indicator, and reads the result budget from the same
-     * *Largest tool response* setting `http_request` uses.
+     * tab's privacy indicator, reads the result budget from the same
+     * *Largest tool response* setting `http_request` uses, and reads approved
+     * cleartext origins so every transport hop enforces [CleartextPolicy].
      *
      * @return A new [McpClient] implementation.
      */
@@ -815,6 +868,9 @@ class KoogMcpClientFactory @Inject constructor(
         resultByteBudget = {
             toolSettings.httpToolMaxResponseBytes.firstOrNull()
                 ?: SettingsDefaults.HTTP_TOOL_MAX_RESPONSE_BYTES_DEFAULT
+        },
+        approvedCleartextOrigins = {
+            networkSettings.approvedCleartextOrigins.firstOrNull().orEmpty()
         },
     )
 }

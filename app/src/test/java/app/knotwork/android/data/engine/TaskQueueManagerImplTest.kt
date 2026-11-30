@@ -1416,5 +1416,51 @@ class TaskQueueManagerImplTest {
         assertTrue("the lists must not keep a session the queue forgot", snapshotOf("s_oldest") == null)
     }
 
+    @Test
+    fun `given queued resume task is cancelled then no duplicate user message is written`() = testScope.runTest {
+        every { graphExecutionEngine.invoke(any(), any(), any(), any()) } returns flow {
+            emit(AgentOrchestratorState.Loading)
+            awaitCancellation()
+        }
+        taskQueueManager.enqueueTask(AgentTask(sessionId = "s_ahead", prompt = "p"))
+        runCurrent()
+        taskQueueManager.enqueueTask(
+            AgentTask(
+                id = "resumed-1",
+                sessionId = "s_resumed",
+                prompt = "original prompt",
+                pipelineId = "p1",
+                isResume = true,
+                persistUserMessage = true,
+            ),
+        )
+        runCurrent()
+
+        taskQueueManager.cancelRun("s_resumed")
+        runCurrent()
+
+        coVerify(exactly = 0) { chatRepository.saveMessage(match { it.sessionId == "s_resumed" }) }
+        coVerify { pipelineRunRepository.finishRun("resumed-1", PipelineRunStatus.CANCELLED) }
+        assertEquals(AgentOrchestratorState.Idle, snapshotOf("s_resumed"))
+        taskQueueManager.cancelRun("s_ahead")
+        runCurrent()
+    }
+
+    @Test
+    fun `given cancelled during pre-run resolution then settles CANCELLED and Idle`() = testScope.runTest {
+        every { pipelineRepository.getAllPipelines() } returns flow { awaitCancellation() }
+        val task = AgentTask(id = "pre-exec-1", sessionId = "s_pre", prompt = "hello")
+
+        taskQueueManager.enqueueTask(task)
+        runCurrent()
+        assertEquals(AgentOrchestratorState.Loading, snapshotOf("s_pre"))
+
+        taskQueueManager.cancelRun("s_pre")
+        runCurrent()
+
+        coVerify { pipelineRunRepository.finishRun("pre-exec-1", PipelineRunStatus.CANCELLED) }
+        assertEquals(AgentOrchestratorState.Idle, snapshotOf("s_pre"))
+    }
+
     // endregion
 }

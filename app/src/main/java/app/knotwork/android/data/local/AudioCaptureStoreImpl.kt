@@ -12,6 +12,8 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -54,7 +56,7 @@ class AudioCaptureStoreImpl @Inject constructor(@ApplicationContext private val 
             val extension = extensionFor(uri)
             val file = File(rootDir(), "${UUID.randomUUID()}.$extension").also { target = it }
             val copied = context.contentResolver.openInputStream(parsed)?.use { input ->
-                file.outputStream().use { output -> input.copyTo(output) }
+                file.outputStream().use { output -> copyBounded(input, output, MAX_INGEST_BYTES) }
                 true
             } ?: false
             if (copied) {
@@ -129,8 +131,29 @@ class AudioCaptureStoreImpl @Inject constructor(@ApplicationContext private val 
         return if (fromUri.isNullOrBlank()) WAV_EXTENSION else fromUri
     }
 
+    /** Copies up to [maxBytes] from [input] into [output], throwing if more bytes remain. */
+    private fun copyBounded(input: InputStream, output: OutputStream, maxBytes: Long) {
+        val buffer = ByteArray(COPY_BUFFER_BYTES)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return
+            total += read
+            if (total > maxBytes) {
+                throw IOException("Audio clip exceeds $maxBytes-byte ingest limit")
+            }
+            output.write(buffer, 0, read)
+        }
+    }
+
     private companion object {
         /** Extension used for recorder output and the import fallback. */
         const val WAV_EXTENSION = "wav"
+
+        /** Buffer size for bounded clip copy from content resolver streams. */
+        const val COPY_BUFFER_BYTES = 8_192
+
+        /** Upper bound on imported audio clips, matching AttachmentStoreImpl's 64 MiB cap. */
+        const val MAX_INGEST_BYTES = 64L * 1024L * 1024L
     }
 }

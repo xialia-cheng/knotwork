@@ -487,6 +487,18 @@ class AgentWorkerTest {
     }
 
     @Test
+    fun `given run parks waiting for approval when doWork runs then settles without foreground park`() = runTest {
+        stubRunLifecycle(run(PipelineRunStatus.WAITING_APPROVAL))
+        val worker = buildWorker(inputData())
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        coVerify(exactly = 0) { scheduledTaskNotifier.notifyCompleted(any(), any()) }
+        coVerify(exactly = 0) { scheduledTaskNotifier.notifyFailed(any(), any()) }
+    }
+
+    @Test
     fun `given input contains the canonical keys when fetched then matches the public contract`() {
         // The public keys are the wire-level contract between the worker and
         // `WorkManagerTaskScheduler` (the sole writer of the input data) — a

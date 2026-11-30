@@ -355,8 +355,9 @@ class TaskQueueManagerImpl @Inject constructor(
             dropped.forEach { task ->
                 // The message first, then the outcome: they land in the thread in
                 // that order, and a line saying the run was stopped needs the
-                // question it answers to be above it.
-                persistUserMessage(task)
+                // question it answers to be above it. Resumed tasks never create a
+                // second user bubble.
+                if (!task.isResume) persistUserMessage(task)
                 pipelineRunRepository.finishRun(task.id, PipelineRunStatus.CANCELLED)
             }
 
@@ -429,35 +430,40 @@ class TaskQueueManagerImpl @Inject constructor(
         stateFlow.emitSessionState(task.sessionId, loadingState)
         _globalState.value = loadingState
 
-        // Ensure the persistent QUEUED record exists before any lifecycle
-        // UPDATE targets it. `enqueueTask` writes the same record off the
-        // enqueue critical path; whichever side lands first wins and the
-        // other insert is a conflict-IGNORE no-op, so every interleaving
-        // (including the worker overtaking the enqueue coroutine) converges
-        // on one consistent row.
+        var userMessagePersisted = false
+        val activePipeline = try {
+            prepareFreshRun(task, stateFlow) { userMessagePersisted = true }
+        } catch (e: CancellationException) {
+            settleCancelledBeforeRun(
+                task = task,
+                stateFlow = stateFlow,
+                persistMessage = !userMessagePersisted,
+            )
+            throw e
+        } ?: return
+
+        executeRun(task, activePipeline, resume = null)
+    }
+
+    /**
+     * Resolves the pipeline and marks the run RUNNING, returning `null` if an
+     * error state was already emitted for missing/unconfigured pipelines.
+     */
+    private suspend fun prepareFreshRun(
+        task: AgentTask,
+        stateFlow: MutableSharedFlow<AgentOrchestratorState>,
+        onUserMessagePersisted: () -> Unit,
+    ): PipelineGraph? {
+        // Ensure the persistent QUEUED record exists before any lifecycle UPDATE targets it.
         pipelineRunRepository.createRun(task.toQueuedRun())
 
         // 1. Save user message, carrying any image attachment from the task so
         // it is persisted on the message and rendered in the chat bubble. By
         // contract only the prompt text flows along the pipeline graph.
-        //
-        // Skipped when the turn is being re-run after a failure: the user row is
-        // written before the pipeline starts, so it survived the failed attempt,
-        // and writing it again would show the same message twice.
         persistUserMessage(task)
+        onUserMessagePersisted()
 
-        // 2. Load pipeline. Resolution is a deterministic chain that never
-        // depends on the order pipelines come back from the repository:
-        //   1. `task.pipelineId` — the session binding captured at enqueue
-        //      time, when it still resolves to an existing pipeline;
-        //   2. `EntryPointSettings.defaultPipelineId` — the user-marked
-        //      default, when set and still existing;
-        //   3. explicit `Error` — no silent "whatever the DAO returned
-        //      first" substitution.
-        // A bound pipeline deleted while the task waited in the queue falls
-        // through to the default; the chat-level UI handles the rebind +
-        // Snackbar notification separately, so the fall-through is never
-        // silent from the user's perspective.
+        // 2. Load pipeline. Resolution is a deterministic chain: binding -> default -> explicit Error.
         val pipelines = pipelineRepository.getAllPipelines().firstOrNull() ?: emptyList()
         if (pipelines.isEmpty()) {
             val message = "No active pipeline found. Please create one in the Visual Orchestrator."
@@ -465,11 +471,9 @@ class TaskQueueManagerImpl @Inject constructor(
             val errState = AgentOrchestratorState.Error(message)
             stateFlow.emitSessionState(task.sessionId, errState)
             _globalState.value = errState
-            return
+            return null
         }
         val boundPipeline = task.pipelineId?.let { id -> pipelines.firstOrNull { it.id == id } }
-        // The default is resolved lazily — reading the settings flow is a
-        // suspend call that a successfully resolved binding never needs.
         val activePipeline = boundPipeline
             ?: entryPointSettings.defaultPipelineId.firstOrNull()
                 ?.let { id -> pipelines.firstOrNull { it.id == id } }
@@ -480,16 +484,11 @@ class TaskQueueManagerImpl @Inject constructor(
             val errState = AgentOrchestratorState.Error(message)
             stateFlow.emitSessionState(task.sessionId, errState)
             _globalState.value = errState
-            return
+            return null
         }
 
-        // The run record turns RUNNING the moment the pipeline is resolved —
-        // this is also where the (previously unknown) pipeline id and the
-        // graph content hash become available and are captured for the
-        // checkpoint-invalidation contract.
         pipelineRunRepository.markRunning(task.id, activePipeline.id, activePipeline.contentHash())
-
-        executeRun(task, activePipeline, resume = null)
+        return activePipeline
     }
 
     /**
@@ -516,6 +515,24 @@ class TaskQueueManagerImpl @Inject constructor(
         stateFlow.emitSessionState(task.sessionId, loadingState)
         _globalState.value = loadingState
 
+        val prepared = try {
+            prepareResumeRun(task, stateFlow)
+        } catch (e: CancellationException) {
+            settleCancelledBeforeRun(
+                task = task,
+                stateFlow = stateFlow,
+                persistMessage = false,
+            )
+            throw e
+        } ?: return
+
+        executeRun(task, prepared.graph, prepared.resume, runHadImage = prepared.hadImage)
+    }
+
+    private suspend fun prepareResumeRun(
+        task: AgentTask,
+        stateFlow: MutableSharedFlow<AgentOrchestratorState>,
+    ): PreparedResume? {
         val run = pipelineRunRepository.getRun(task.id)
         val recordedHash = run?.graphContentHash
         val graph = run?.pipelineId?.let { pipelineRepository.getPipelineById(it) }
@@ -527,20 +544,12 @@ class TaskQueueManagerImpl @Inject constructor(
                 message,
                 RunTerminationReason.GraphChanged,
             )
-            // Same rule as the stall path below: the cause travels to the
-            // surface, not only to the record. Dropping it here left a resume
-            // the app refused wearing the destructive tile and a Retry, when
-            // what the user needs is "run it again" against the current graph.
             val errState = AgentOrchestratorState.Error(message, RunTerminationReason.GraphChanged)
             stateFlow.emitSessionState(task.sessionId, errState)
             _globalState.value = errState
-            return
+            return null
         }
 
-        // Rebuild the checkpoint from the persisted trace: the seq-ordered
-        // NodeIo prefix to replay, the latest memory snapshot (if the
-        // interrupted run ever resolved memory), and the first free seq for
-        // the records the resumed engine will append.
         val trace = runTraceRepository.getTraceForRun(task.id)
         val resume = ResumeContext(
             records = trace.filterIsInstance<RunTraceRecord.NodeIo>().sortedBy { it.seq },
@@ -551,10 +560,26 @@ class TaskQueueManagerImpl @Inject constructor(
         )
 
         pipelineRunRepository.markRunning(task.id, graph.id, recordedHash)
-        // Carry the persisted image-presence forward: a resumed run never re-delivers the
-        // image, but an IF/router node executing live past the resume point must still see it.
-        executeRun(task, graph, resume, runHadImage = run.hadImage)
+        return PreparedResume(graph = graph, resume = resume, hadImage = run.hadImage)
     }
+
+    /** Settles DB row and live state when cancelled before entering [executeRun]. */
+    private suspend fun settleCancelledBeforeRun(
+        task: AgentTask,
+        stateFlow: MutableSharedFlow<AgentOrchestratorState>,
+        persistMessage: Boolean,
+    ) {
+        withContext(NonCancellable) {
+            if (persistMessage && !task.isResume) {
+                persistUserMessage(task)
+            }
+            pipelineRunRepository.finishRun(task.id, PipelineRunStatus.CANCELLED)
+            stateFlow.emitSessionState(task.sessionId, AgentOrchestratorState.Idle)
+            _globalState.value = AgentOrchestratorState.Idle
+        }
+    }
+
+    private class PreparedResume(val graph: PipelineGraph, val resume: ResumeContext, val hadImage: Boolean)
 
     /**
      * Shared engine-delegation tail of both worker branches: drives the

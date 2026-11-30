@@ -41,7 +41,6 @@ import app.knotwork.android.data.services.ExternalAutomationCallbackSender
 import app.knotwork.android.data.services.WorkManagerTaskScheduler
 import app.knotwork.android.data.tools.local.AppFunctionDataCodec
 import app.knotwork.android.data.tools.local.LocalAppFunctionManager
-import app.knotwork.android.data.tools.local.SearchTool
 import app.knotwork.android.domain.services.ApprovalNotifier
 import app.knotwork.android.domain.services.CeilingNotifier
 import app.knotwork.android.domain.services.ChatSystemRows
@@ -354,13 +353,6 @@ object AppModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient = SharedHttpClient.build()
-
-    /**
-     * Provides how `search_tool` opens its connection: the platform's own, in the app.
-     * The seam exists for the unit suite only (see [SearchTool.ConnectionOpener]).
-     */
-    @Provides
-    fun provideSearchConnectionOpener(): SearchTool.ConnectionOpener = SearchTool.ConnectionOpener.SYSTEM
 
     /**
      * Provides the monotonic clock a running connection check is timed by: the Test row counts

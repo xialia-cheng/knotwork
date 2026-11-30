@@ -2,8 +2,10 @@ package app.knotwork.android.data.tools.local.executors
 
 import app.knotwork.android.domain.constants.SettingsDefaults
 import app.knotwork.android.domain.models.CloudProvider
+import app.knotwork.android.domain.models.McpAuth
 import app.knotwork.android.domain.models.ToolExecutionContext
 import app.knotwork.android.domain.repositories.ApiKeyRepository
+import app.knotwork.android.domain.repositories.GenerationSettings
 import app.knotwork.android.domain.repositories.LocalToolExecutor
 import app.knotwork.android.domain.repositories.NetworkActivityTracker
 import app.knotwork.android.domain.repositories.ToolSettings
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Call
+import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -26,8 +29,13 @@ import okhttp3.Response
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
+import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.net.URLDecoder
+import java.net.Inet4Address
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.net.UnknownHostException
+import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.min
@@ -80,24 +88,47 @@ import kotlin.math.min
  * @property apiKeyRepository Source of the stored provider keys scanned for leaks.
  * @property networkActivityTracker Told about every hop sent, so the More tab's privacy
  *   indicator counts this tool's requests.
+ * @property generationSettings Source of the stored Hugging Face token scanned for leaks.
  * @property callDeadlineMs Longest one hop may take, from connecting to reading
  *   the last byte of the body; a test shortens it.
+ * @property systemDns Underlying DNS resolver wrapped to refuse DNS rebinding of
+ *   public hostnames onto private/local IP addresses; swappable in tests.
  */
 class HttpRequestExecutor internal constructor(
     private val okHttpClient: OkHttpClient,
     private val toolSettings: ToolSettings,
     private val apiKeyRepository: ApiKeyRepository,
     private val networkActivityTracker: NetworkActivityTracker,
-    private val callDeadlineMs: Long,
+    private val generationSettings: GenerationSettings? = null,
+    private val callDeadlineMs: Long = CALL_DEADLINE_MS,
+    private val systemDns: Dns = Dns.SYSTEM,
 ) : LocalToolExecutor {
 
+    /** Test compatibility overload preserving the original parameter order. */
+    internal constructor(
+        okHttpClient: OkHttpClient,
+        toolSettings: ToolSettings,
+        apiKeyRepository: ApiKeyRepository,
+        networkActivityTracker: NetworkActivityTracker,
+        callDeadlineMs: Long = CALL_DEADLINE_MS,
+    ) : this(
+        okHttpClient = okHttpClient,
+        toolSettings = toolSettings,
+        apiKeyRepository = apiKeyRepository,
+        networkActivityTracker = networkActivityTracker,
+        generationSettings = null,
+        callDeadlineMs = callDeadlineMs,
+        systemDns = Dns.SYSTEM,
+    )
+
     /**
-     * Creates the executor with the production call deadline.
+     * Creates the executor with the production call deadline and DNS guard.
      *
      * @param okHttpClient Shared client.
-     * @param toolSettings Source of the allowlist and the response-size cap.
+     * @param toolSettings Source of the allowlist, MCP credentials, and response cap.
      * @param apiKeyRepository Source of the stored provider keys scanned for leaks.
      * @param networkActivityTracker Told about every hop sent.
+     * @param generationSettings Source of the stored Hugging Face token scanned for leaks.
      */
     @Inject
     constructor(
@@ -105,7 +136,16 @@ class HttpRequestExecutor internal constructor(
         toolSettings: ToolSettings,
         apiKeyRepository: ApiKeyRepository,
         networkActivityTracker: NetworkActivityTracker,
-    ) : this(okHttpClient, toolSettings, apiKeyRepository, networkActivityTracker, CALL_DEADLINE_MS)
+        generationSettings: GenerationSettings,
+    ) : this(
+        okHttpClient = okHttpClient,
+        toolSettings = toolSettings,
+        apiKeyRepository = apiKeyRepository,
+        networkActivityTracker = networkActivityTracker,
+        generationSettings = generationSettings,
+        callDeadlineMs = CALL_DEADLINE_MS,
+        systemDns = Dns.SYSTEM,
+    )
 
     override val toolName: String = TOOL_NAME
 
@@ -198,6 +238,7 @@ class HttpRequestExecutor internal constructor(
         val client = okHttpClient.newBuilder()
             .followRedirects(false)
             .followSslRedirects(false)
+            .dns(RebindingGuardDns(systemDns))
             .connectTimeout(SettingsDefaults.HTTP_TOOL_TIMEOUT_MS_DEFAULT, TimeUnit.MILLISECONDS)
             .readTimeout(SettingsDefaults.HTTP_TOOL_TIMEOUT_MS_DEFAULT, TimeUnit.MILLISECONDS)
             .callTimeout(callDeadlineMs, TimeUnit.MILLISECONDS)
@@ -286,11 +327,36 @@ class HttpRequestExecutor internal constructor(
         }
     }
 
-    /** [text] percent-decoded, or unchanged when it holds no valid escape. */
-    private fun percentDecoded(text: String): String = try {
-        URLDecoder.decode(text, Charsets.UTF_8)
-    } catch (e: IllegalArgumentException) {
-        text
+    /**
+     * [text] percent-decoded segment-by-segment: valid `%XX` sequences decode as
+     * UTF-8 and malformed escapes (`%ZZ`, trailing `%`) stay literal instead of
+     * aborting decoding for subsequent valid escapes that hide stored secrets.
+     */
+    private fun percentDecoded(text: String): String {
+        val out = StringBuilder(text.length)
+        val pctBytes = ByteArrayOutputStream()
+        var index = 0
+        while (index < text.length) {
+            if (text[index] == '%' && index + 2 < text.length) {
+                val hi = text[index + 1].digitToIntOrNull(HEX_RADIX)
+                val lo = text[index + 2].digitToIntOrNull(HEX_RADIX)
+                if (hi != null && lo != null) {
+                    pctBytes.write((hi shl HEX_NIBBLE_SHIFT) or lo)
+                    index += PERCENT_TOKEN_LENGTH
+                    continue
+                }
+            }
+            if (pctBytes.size() > 0) {
+                out.append(pctBytes.toString(Charsets.UTF_8.name()))
+                pctBytes.reset()
+            }
+            out.append(if (text[index] == '+') ' ' else text[index])
+            index++
+        }
+        if (pctBytes.size() > 0) {
+            out.append(pctBytes.toString(Charsets.UTF_8.name()))
+        }
+        return out.toString()
     }
 
     /** Builds the OkHttp [Request] for one hop. */
@@ -378,10 +444,49 @@ class HttpRequestExecutor internal constructor(
      * control, and a hand-written list of four keys would have let the key of any provider
      * added later travel to an allowlisted host unnoticed.
      */
-    private suspend fun collectStoredSecrets(): List<String> = CloudProvider.entries
-        .filter { it.usesApiKey }
-        .mapNotNull { apiKeyRepository.getApiKey(it).firstOrNull() }
-        .filter { it.isNotBlank() }
+    private suspend fun collectStoredSecrets(): List<String> = buildList {
+        CloudProvider.entries
+            .filter { it.usesApiKey }
+            .mapNotNull { apiKeyRepository.getApiKey(it).firstOrNull() }
+            .forEach { add(it) }
+        generationSettings?.huggingFaceAuthToken?.firstOrNull()?.let { add(it) }
+        toolSettings.mcpServers.firstOrNull().orEmpty().forEach { server ->
+            when (val auth = server.auth) {
+                is McpAuth.None -> Unit
+                is McpAuth.Bearer -> add(auth.token)
+                is McpAuth.Basic -> {
+                    if (auth.password.isNotBlank()) {
+                        add(auth.password)
+                        val credentials = "${auth.username}:${auth.password}"
+                        add(Base64.getEncoder().encodeToString(credentials.toByteArray(Charsets.UTF_8)))
+                    }
+                }
+                is McpAuth.ApiKey -> add(auth.value)
+            }
+            addAll(server.headers.values)
+        }
+    }.filter { it.isNotBlank() }.distinct()
+
+    /**
+     * Wraps [delegate] to block DNS rebinding attacks: when the host is not an
+     * explicitly local/private literal/name permitted by [HttpRequestPolicy],
+     * refuses resolution if any returned address is loopback, private,
+     * link-local, multicast, CGNAT, or IPv6 ULA.
+     */
+    private class RebindingGuardDns(private val delegate: Dns) : Dns {
+        override fun lookup(hostname: String): List<InetAddress> {
+            val addresses = delegate.lookup(hostname)
+            if (!HttpRequestPolicy.isLoopbackOrPrivateHost(hostname)) {
+                val forbidden = addresses.firstOrNull(::isPrivateOrNonRoutable)
+                if (forbidden != null) {
+                    throw UnknownHostException(
+                        "Refused DNS resolution of public host $hostname to non-routable address",
+                    )
+                }
+            }
+            return addresses
+        }
+    }
 
     companion object {
         /** Tool name as exposed to the LLM and used as the DI map key. */
@@ -412,6 +517,69 @@ class HttpRequestExecutor internal constructor(
         private const val HTTP_MOVED_PERMANENTLY = 301
         private const val HTTP_FOUND = 302
         private const val HTTP_SEE_OTHER = 303
+        private const val HEX_RADIX = 16
+        private const val HEX_NIBBLE_SHIFT = 4
+        private const val PERCENT_TOKEN_LENGTH = 3
+        private const val BYTE_MASK = 0xFF
+        private const val ULA_PREFIX_MASK = 0xFE
+        private const val ULA_PREFIX_VALUE = 0xFC
+        private const val CGNAT_FIRST_OCTET = 100
+        private const val CGNAT_SECOND_MASK = 0xC0
+        private const val CGNAT_SECOND_EXPECTED = 64
+        private const val BENCHMARK_FIRST_OCTET = 198
+        private const val BENCHMARK_SECOND_MIN = 18
+        private const val BENCHMARK_SECOND_MAX = 19
+        private const val IETF_FIRST_OCTET = 192
+        private const val IETF_SECOND_OCTET = 0
+        private const val IETF_THIRD_OCTET = 0
+        private const val IPV4_BYTE_COUNT = 4
+        private const val IPV6_BYTE_COUNT = 16
+        private const val IPV4_MAPPED_PREFIX_ONES_START = 10
+        private const val IPV4_MAPPED_PREFIX_BYTES = 12
+        private const val BYTE_TWO_INDEX = 2
+
+        private fun isPrivateOrNonRoutable(address: InetAddress): Boolean {
+            if (address.isAnyLocalAddress ||
+                address.isLoopbackAddress ||
+                address.isLinkLocalAddress ||
+                address.isSiteLocalAddress ||
+                address.isMulticastAddress
+            ) {
+                return true
+            }
+            val bytes = address.address
+            return when (address) {
+                is Inet4Address -> isReservedIpv4(bytes)
+                is Inet6Address -> isReservedIpv6(bytes)
+                else -> false
+            }
+        }
+
+        private fun isReservedIpv4(bytes: ByteArray): Boolean {
+            if (bytes.size != IPV4_BYTE_COUNT) return false
+            val b0 = bytes[0].toInt() and BYTE_MASK
+            val b1 = bytes[1].toInt() and BYTE_MASK
+            val b2 = bytes[BYTE_TWO_INDEX].toInt() and BYTE_MASK
+            val cgnat = b0 == CGNAT_FIRST_OCTET && (b1 and CGNAT_SECOND_MASK) == CGNAT_SECOND_EXPECTED
+            val benchmark = b0 == BENCHMARK_FIRST_OCTET && b1 in BENCHMARK_SECOND_MIN..BENCHMARK_SECOND_MAX
+            val ietf = b0 == IETF_FIRST_OCTET && b1 == IETF_SECOND_OCTET && b2 == IETF_THIRD_OCTET
+            return b0 == 0 || cgnat || benchmark || ietf
+        }
+
+        private fun isReservedIpv6(bytes: ByteArray): Boolean {
+            if (bytes.size != IPV6_BYTE_COUNT) return false
+            val first = bytes[0].toInt() and BYTE_MASK
+            if ((first and ULA_PREFIX_MASK) == ULA_PREFIX_VALUE) return true
+            val isIpv4Mapped = (0 until IPV4_MAPPED_PREFIX_ONES_START).all { bytes[it] == 0.toByte() } &&
+                bytes[IPV4_MAPPED_PREFIX_ONES_START] == BYTE_MASK.toByte() &&
+                bytes[IPV4_MAPPED_PREFIX_BYTES - 1] == BYTE_MASK.toByte()
+            if (isIpv4Mapped) {
+                val mappedV4 = bytes.copyOfRange(IPV4_MAPPED_PREFIX_BYTES, IPV6_BYTE_COUNT)
+                val v4Address = InetAddress.getByAddress(mappedV4)
+                return isPrivateOrNonRoutable(v4Address)
+            }
+            return false
+        }
 
         /** Human-readable description steering the model on when/how to call. */
         const val DESCRIPTION: String =

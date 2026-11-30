@@ -321,8 +321,13 @@ class AgentWorker @AssistedInject constructor(
     }
 
     /**
-     * Suspends until the run identified by [runId] reaches a terminal status,
-     * mirroring node progress into WorkManager's progress data along the way.
+     * Suspends until the run identified by [runId] reaches a terminal or parked
+     * human-wait status ([PipelineRunStatus.isWaiting]), mirroring node progress
+     * into WorkManager's progress data along the way.
+     *
+     * Parking for approval / clarification / ceiling stops active graph execution
+     * and posts a dedicated interactive notification, so the worker exits cleanly
+     * instead of holding WorkManager's `specialUse` foreground notification idle.
      */
     private suspend fun awaitTerminalRun(sessionId: String, runId: String): PipelineRun =
         pipelineRunRepository.observeRunsForSession(sessionId)
@@ -334,7 +339,7 @@ class AgentWorker @AssistedInject constructor(
                         .build(),
                 )
             }
-            .first { it.status.isTerminal }
+            .first { it.status.isTerminal || it.status.isWaiting }
 
     /** Posts the outcome notification for terminal statuses that warrant one. */
     private suspend fun announceOutcome(run: PipelineRun) {

@@ -277,8 +277,8 @@ class ResumePipelineRunUseCaseTest {
         val outcome = useCase("child-1")
 
         assertEquals(ResumeOutcome.Resumed, outcome)
-        // The ROOT is flipped and enqueued, never the child.
+        // The ROOT is flipped and enqueued, never the child, and never duplicates the user bubble.
         coVerify { pipelineRunRepository.markResumed("run-1", PipelineRunStatus.WAITING_APPROVAL) }
-        verify { taskQueueManager.enqueueTask(match { it.isResume && it.id == "run-1" }) }
+        verify { taskQueueManager.enqueueTask(match { it.isResume && !it.persistUserMessage && it.id == "run-1" }) }
     }
 }

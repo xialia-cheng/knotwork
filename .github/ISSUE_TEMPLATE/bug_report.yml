@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a defect or unexpected behaviour in Knotwork.
+description: Report a defect or unexpected behaviour in Zhiwen.
 title: "[Bug] "
 labels: ["bug"]
 body:

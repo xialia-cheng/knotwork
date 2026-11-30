@@ -122,13 +122,32 @@ looks_like_infrastructure() {
   return 1
 }
 
+run_with_timeout() {
+  local seconds="$1"
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$seconds" "$@"
+  else
+    "$@"
+  fi
+}
+
+adb_device_online() {
+  command -v adb >/dev/null 2>&1 || return 1
+  local state
+  state="$(run_with_timeout 5 adb get-state 2>/dev/null || true)"
+  [[ "$state" == "device" ]]
+}
+
 # Captures whatever the device can still tell us about a failed attempt. Never
 # fails the script: a missing logcat must not mask the failure being diagnosed.
 capture_device_state() {
   local suffix="$1"
-  if command -v adb >/dev/null 2>&1; then
-    adb logcat -d > "$LOG_DIR/logcat-${suffix}.txt" 2>/dev/null || true
-    adb devices -l > "$LOG_DIR/devices-${suffix}.txt" 2>/dev/null || true
+  command -v adb >/dev/null 2>&1 || return 0
+  run_with_timeout 5 adb devices -l > "$LOG_DIR/devices-${suffix}.txt" 2>/dev/null || true
+  if adb_device_online; then
+    run_with_timeout 15 adb logcat -d > "$LOG_DIR/logcat-${suffix}.txt" 2>/dev/null || true
+    run_with_timeout 10 adb shell dumpsys activity activities > "$LOG_DIR/dumpsys-${suffix}.txt" 2>/dev/null || true
   fi
 }
 
@@ -149,9 +168,9 @@ capture_device_state() {
 # best-effort — a device that refuses to unlock will fail the run on its own
 # terms, with its own diagnosis, rather than here.
 prepare_device() {
-  command -v adb >/dev/null 2>&1 || return 0
-  adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
-  adb shell input keyevent 82 >/dev/null 2>&1 || true
+  adb_device_online || return 0
+  run_with_timeout 5 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+  run_with_timeout 5 adb shell input keyevent 82 >/dev/null 2>&1 || true
 }
 
 # Nudges adb back to life between infrastructure attempts. A stale server is the
@@ -163,12 +182,12 @@ prepare_device() {
 # no summary and no artifacts.
 reset_adb() {
   command -v adb >/dev/null 2>&1 || return 0
-  adb kill-server >/dev/null 2>&1 || true
-  adb start-server >/dev/null 2>&1 || true
+  run_with_timeout 5 adb kill-server >/dev/null 2>&1 || true
+  run_with_timeout 5 adb start-server >/dev/null 2>&1 || true
 
   local waited=0
   while [[ "$waited" -lt "$ADB_WAIT_SECONDS" ]]; do
-    if [[ "$(adb get-state 2>/dev/null || true)" == "device" ]]; then
+    if adb_device_online; then
       return 0
     fi
     sleep 1

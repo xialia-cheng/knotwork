@@ -130,6 +130,65 @@ expect "a repository failure after an infrastructure retry is not inherited as i
   "device offline" \
   "com.example.FooTest > bar FAILED"
 
+# Verifies that when adb is installed but no device is online (`adb get-state`
+# fails), run-instrumented.sh does not attempt `adb logcat`, `dumpsys`, or
+# `adb shell` unlock commands that would hang or error on a dead emulator.
+expect_no_device_adb_skipped() {
+  local name="no-device state skips adb logcat, dumpsys, and shell unlock"
+  local sandbox
+  sandbox="$(make_sandbox \
+    "com.android.builder.testing.api.DeviceException: No connected devices!" \
+    "com.android.builder.testing.api.DeviceException: No connected devices!")"
+  mkdir -p "$sandbox/bin"
+  cat > "$sandbox/bin/adb" <<'ADB_STUB'
+#!/usr/bin/env bash
+case "${1:-}" in
+  get-state)
+    echo "error: no devices/emulators found" >&2
+    exit 1
+    ;;
+  devices|kill-server|start-server)
+    exit 0
+    ;;
+  logcat|shell)
+    touch "$(dirname "$0")/../offline-adb-called"
+    exit 99
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+ADB_STUB
+  chmod +x "$sandbox/bin/adb"
+
+  (
+    cd "$sandbox" || exit 1
+    PATH="$sandbox/bin:$PATH" \
+    GRADLE_TASK=":app:connectedFullDebugAndroidTest" \
+    EXCLUDE_ANNOTATION="com.example.Excluded" \
+    LOG_DIR="$sandbox/logs" \
+    ADB_WAIT_SECONDS=0 \
+    GITHUB_ACTIONS="" \
+      bash "$UNDER_TEST" >/dev/null 2>&1
+  )
+  local got_exit=$?
+  local got_class
+  got_class="$(cat "$sandbox/logs/failure-class.txt" 2>/dev/null || echo '<missing>')"
+
+  if [[ "$got_exit" == "75" && "$got_class" == "infra" && ! -e "$sandbox/offline-adb-called" ]]; then
+    echo "ok   — $name"
+  else
+    echo "FAIL — $name"
+    echo "       exit:   want 75, got $got_exit"
+    echo "       class:  want infra, got $got_class"
+    echo "       called: $(test -e "$sandbox/offline-adb-called" && echo yes || echo no)"
+    failures=$((failures + 1))
+  fi
+  rm -rf "$sandbox"
+}
+
+expect_no_device_adb_skipped
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures classifier case(s) failed"
   exit 1

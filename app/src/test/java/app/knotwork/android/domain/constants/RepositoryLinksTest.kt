@@ -17,7 +17,7 @@ class RepositoryLinksTest {
     @Test
     fun `given a release ref when a document url is built then it is pinned to the tag`() {
         assertEquals(
-            "https://github.com/alexeyw/knotwork/blob/v0.9.0/docs/faq.md",
+            "https://github.com/xialia-cheng/knotwork/blob/v0.9.0/docs/faq.md",
             RepositoryLinks.blobUrl(ref = "v0.9.0", path = "docs/faq.md"),
         )
     }
@@ -25,7 +25,7 @@ class RepositoryLinksTest {
     @Test
     fun `given the default branch when a document url is built then it is pinned to main`() {
         assertEquals(
-            "https://github.com/alexeyw/knotwork/blob/main/docs/faq.md",
+            "https://github.com/xialia-cheng/knotwork/blob/main/docs/faq.md",
             RepositoryLinks.blobUrl(ref = "main", path = "docs/faq.md"),
         )
     }
@@ -33,7 +33,7 @@ class RepositoryLinksTest {
     @Test
     fun `given an anchor when a document url is built then it is appended as a fragment`() {
         assertEquals(
-            "https://github.com/alexeyw/knotwork/blob/v0.9.0/docs/user-guide.md#adding-an-mcp-server",
+            "https://github.com/xialia-cheng/knotwork/blob/v0.9.0/docs/user-guide.md#adding-an-mcp-server",
             RepositoryLinks.blobUrl(ref = "v0.9.0", path = "docs/user-guide.md", anchor = "adding-an-mcp-server"),
         )
     }
@@ -49,7 +49,7 @@ class RepositoryLinksTest {
         // a user is the current edition, and this URL is additionally the one
         // filed with the app stores, where a per-release link would break.
         assertEquals(
-            "https://github.com/alexeyw/knotwork/blob/main/PRIVACY.md",
+            "https://github.com/xialia-cheng/knotwork/blob/main/PRIVACY.md",
             RepositoryLinks.legalDocumentUrl("PRIVACY.md"),
         )
     }

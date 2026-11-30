@@ -1,4 +1,4 @@
-<!-- translation of docs/troubleshooting.md, sha256 b0f6df384e9e9b7d4967d3b674103bb633bf0b5264d966b3a14241405002f161 -->
+<!-- translation of docs/troubleshooting.md, sha256 88b53f95d9cbc91fff52e18822221d4d1f4ee5b4b359e77d34aff0db499cc377 -->
 <!-- en: troubleshooting -->
 # Solución de problemas
 
@@ -106,7 +106,7 @@ Hay dos causas habituales:
 
 Si la fila del servidor dice `ok` y la herramienta sigue sin aparecer,
 probablemente el servidor no se la publica a esta app. Algunas herramientas solo
-funcionan con clientes que admiten funciones adicionales que Knotwork todavía no
+funcionan con clientes que admiten funciones adicionales que Zhiwen todavía no
 tiene, y un servidor bien hecho las deja fuera de la lista en lugar de ofrecer
 algo que fallaría. Consulta [What the tool count on a server row
 means](user-guide.md#what-the-tool-count-on-a-server-row-means): es una
@@ -301,7 +301,7 @@ así que la decisión de borrarlo es siempre tuya.
 <!-- en: installing-over-a-copy-from-google-play-fails -->
 ## Falla la instalación sobre una copia de Google Play
 
-Instalar un APK de una versión publicada en GitHub, o Knotwork desde F-Droid, en
+Instalar un APK de una versión publicada en GitHub, o Zhiwen desde F-Droid, en
 un dispositivo que ya la tiene de Google Play termina con un error que dice que
 la app no se instaló o que el paquete entra en conflicto con uno existente; el
 texto depende de la versión de Android y de la app que hace la instalación.

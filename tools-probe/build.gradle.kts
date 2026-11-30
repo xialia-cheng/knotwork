@@ -43,8 +43,8 @@ android {
     }
 
     lint {
-        abortOnError = false
-        warningsAsErrors = false
+        abortOnError = true
+        warningsAsErrors = true
     }
 }
 

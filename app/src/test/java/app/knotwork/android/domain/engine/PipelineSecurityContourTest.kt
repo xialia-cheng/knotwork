@@ -163,10 +163,17 @@ class PipelineSecurityContourTest {
         every { apiKeyRepository.getApiKey(CloudProvider.GOOGLE) } returns flowOf(null)
         every { apiKeyRepository.getApiKey(CloudProvider.DEEPSEEK) } returns flowOf(null)
         every { settingsRepository.httpToolMaxResponseBytes } returns flowOf(100_000L)
+        every { settingsRepository.huggingFaceAuthToken } returns flowOf(null)
+        every { settingsRepository.mcpServers } returns flowOf(emptyList())
         // Allowlist contains a different domain so the test target is rejected as off-list.
         every { settingsRepository.allowedHttpDomains } returns flowOf(listOf("example.org"))
-        httpRequestExecutor =
-            HttpRequestExecutor(OkHttpClient(), settingsRepository, apiKeyRepository, networkActivityTracker)
+        httpRequestExecutor = HttpRequestExecutor(
+            OkHttpClient(),
+            settingsRepository,
+            apiKeyRepository,
+            networkActivityTracker,
+            settingsRepository,
+        )
 
         val toolNodeExecutor = ToolNodeExecutor(
             llmEngine,

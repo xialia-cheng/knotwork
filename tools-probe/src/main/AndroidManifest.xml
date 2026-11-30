@@ -22,12 +22,12 @@
     <application
         android:label="@string/probe_app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ToolsProbe">
+        android:theme="@style/Theme.ToolsProbe"
+        tools:ignore="MissingApplicationIcon">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/probe_app_name"
             android:theme="@style/Theme.ToolsProbe">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

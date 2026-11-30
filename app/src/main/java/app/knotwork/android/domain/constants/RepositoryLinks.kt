@@ -23,7 +23,7 @@ package app.knotwork.android.domain.constants
 object RepositoryLinks {
 
     /** Canonical public repository URL, without a trailing slash. */
-    const val REPOSITORY_URL: String = "https://github.com/alexeyw/knotwork"
+    const val REPOSITORY_URL: String = "https://github.com/xialia-cheng/knotwork"
 
     /** The branch legal documents resolve on — always the current edition. */
     const val DEFAULT_BRANCH: String = "main"

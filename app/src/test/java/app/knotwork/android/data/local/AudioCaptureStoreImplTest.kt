@@ -103,6 +103,34 @@ class AudioCaptureStoreImplTest {
     }
 
     @Test
+    fun `importFromUri refuses streams exceeding 64 MiB and deletes the partial clip`() = runTest {
+        val uri = "content://media/audio/huge"
+        val limitPlusOne = 64L * 1024L * 1024L + 1L
+        val endless = object : java.io.InputStream() {
+            private var remaining = limitPlusOne
+            override fun read(): Int {
+                if (remaining <= 0L) return -1
+                remaining--
+                return 0
+            }
+
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (remaining <= 0L) return -1
+                val chunk = minOf(len.toLong(), remaining).toInt()
+                remaining -= chunk
+                return chunk
+            }
+        }
+        shadowOf(context.contentResolver).registerInputStream(uri.toUri(), endless)
+
+        val result = store.importFromUri(uri)
+
+        assertTrue("an over-limit clip must fail", result.isFailure)
+        val leftovers = audioDir().listFiles()?.toList().orEmpty()
+        assertTrue("no partial clip must remain, found: $leftovers", leftovers.isEmpty())
+    }
+
+    @Test
     fun `delete removes an existing clip`() = runTest {
         val path = store.newRecordingFile()
         File(path).writeBytes(byteArrayOf(9, 9, 9))

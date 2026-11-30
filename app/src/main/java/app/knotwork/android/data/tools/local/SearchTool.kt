@@ -11,11 +11,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.json.JSONObject
-import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -36,54 +40,43 @@ import javax.inject.Singleton
  * @property llmEngine On-device engine used to summarise an over-long article extract.
  * @property networkGate Decides whether this tool may reach the network right now — the
  *   "Block network from local model" restriction covers it (see [ModelNetworkGate]).
- * @property connectionOpener Opens the connection for a request both checks above have
- *   already passed. [ConnectionOpener.SYSTEM] in the app; a test substitutes one that
- *   answers from a local server.
+ * @property okHttpClient Shared HTTP client enforcing the app-wide cleartext guard.
+ *   A per-call derivative disables redirects and applies bounded timeouts.
  * @property networkActivityTracker Told about every lookup that gets as far as opening a
  *   connection, so the More tab's privacy indicator does not report "no network calls"
  *   while this tool — on by default — is reaching Wikipedia.
  * @property toolSettings Holds the Tools screen's per-tool switch. Read here for the
  *   same reason as the network check: switching `search_tool` off has to stop the
  *   published AppFunction too, which never passes through the tool catalogue.
+ * @property urlOverride Test seam remapping validated Wikipedia URLs onto a local server;
+ *   `null` in production.
  */
 @Singleton
-class SearchTool @Inject constructor(
+class SearchTool internal constructor(
     private val llmEngine: LlmInferenceEngine,
     private val networkGate: ModelNetworkGate,
-    private val connectionOpener: ConnectionOpener,
+    private val okHttpClient: OkHttpClient,
     private val networkActivityTracker: NetworkActivityTracker,
     private val toolSettings: ToolSettings,
+    private val urlOverride: ((HttpUrl) -> HttpUrl)? = null,
 ) {
 
-    /**
-     * Opens the HTTP connection for one Wikipedia API request.
-     *
-     * The seam exists so the unit suite can answer the request from a local server
-     * instead of the internet. It deliberately sits *after* the checks: [executeSearch]
-     * builds and validates the URL, and asks the network gate, before an opener ever
-     * sees it — so no substitute can widen what the tool is allowed to reach.
-     *
-     * The transport stays `HttpURLConnection`, and [executeSearch] sets [USER_AGENT] on
-     * whatever connection it is handed. Measured against the live API (22.09.2026):
-     * Wikimedia answers `403` to OkHttp's default `User-Agent` (`okhttp/5.5.0`), to the
-     * JVM's (`Java/…`) and to an empty one — so the header is never left to the stack.
-     */
-    fun interface ConnectionOpener {
-
-        /**
-         * Opens a connection to [url] without connecting yet.
-         *
-         * @param url The validated request URL; its host is always `<edition>.wikipedia.org`.
-         * @return The connection, for the caller to configure and read.
-         */
-        fun open(url: URL): HttpURLConnection
-
-        /** Holder for the production opener. */
-        companion object {
-            /** The platform's own URL connection — what the app uses. */
-            val SYSTEM: ConnectionOpener = ConnectionOpener { url -> url.openConnection() as HttpURLConnection }
-        }
-    }
+    /** Creates [SearchTool] with the production shared [OkHttpClient]. */
+    @Inject
+    constructor(
+        llmEngine: LlmInferenceEngine,
+        networkGate: ModelNetworkGate,
+        okHttpClient: OkHttpClient,
+        networkActivityTracker: NetworkActivityTracker,
+        toolSettings: ToolSettings,
+    ) : this(
+        llmEngine = llmEngine,
+        networkGate = networkGate,
+        okHttpClient = okHttpClient,
+        networkActivityTracker = networkActivityTracker,
+        toolSettings = toolSettings,
+        urlOverride = null,
+    )
 
     companion object {
         const val TOOL_NAME = "search_tool"
@@ -119,7 +112,16 @@ class SearchTool @Inject constructor(
         private const val HTTP_CONNECT_TIMEOUT_MS: Int = 5_000
 
         /** TCP read timeout, in milliseconds, for the Wikipedia API request. */
-        private const val HTTP_READ_TIMEOUT_MS: Int = 5_000
+        private const val HTTP_READ_TIMEOUT_MS: Long = 5_000L
+
+        /** Call deadline, in milliseconds, covering connect, request, and bounded read. */
+        private const val HTTP_CALL_TIMEOUT_MS: Long = 10_000L
+
+        /** Maximum Wikipedia JSON payload size read into memory (512 KiB). */
+        internal const val MAX_RESPONSE_BYTES: Long = 524_288L
+
+        /** Expected HTTP success status code from the MediaWiki API. */
+        private const val HTTP_OK = 200
 
         /**
          * What `lang` must be: one DNS label — lower-case letters, digits and hyphens,
@@ -136,13 +138,10 @@ class SearchTool @Inject constructor(
          * its maintainer — the `<client>/<version> (<contact>)` form Wikimedia's
          * user-agent policy asks for.
          *
-         * Set explicitly because the platform's default names the device: on a phone,
-         * `HttpURLConnection` sends `Dalvik/2.1.0 (Linux; U; Android <version>; <model>
-         * Build/<id>)`, so every lookup told Wikimedia the phone model and the exact
-         * Android build. Measured against the live API on 24.09.2026: this value is
-         * answered `200`, the same as `Dalvik/…`, while `okhttp/…` gets `403`.
+         * Set explicitly because the platform's default names the device and OkHttp's
+         * default (`okhttp/…`) receives `403` from Wikimedia (measured 24.09.2026).
          */
-        val USER_AGENT: String = "Knotwork/${BuildConfig.VERSION_NAME} (${RepositoryLinks.REPOSITORY_URL})"
+        val USER_AGENT: String = "Zhiwen/${BuildConfig.VERSION_NAME} (${RepositoryLinks.REPOSITORY_URL})"
 
         /** The tool result for a `lang` that is not a Wikipedia subdomain. */
         const val INVALID_LANG_ERROR =
@@ -276,46 +275,55 @@ class SearchTool @Inject constructor(
         networkGate.networkToolRefusal(TOOL_NAME)?.let { return@withContext it }
         // Refused rather than replaced with `en`: a silent fallback would search the
         // wrong edition and hand the model a confident answer to a different question.
-        val url = searchUrl(query, lang) ?: return@withContext INVALID_LANG_ERROR
+        val targetUrl = searchUrl(query, lang)?.toHttpUrlOrNull() ?: return@withContext INVALID_LANG_ERROR
+        val requestUrl = urlOverride?.invoke(targetUrl) ?: targetUrl
+        val client = okHttpClient.newBuilder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .connectTimeout(HTTP_CONNECT_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
+            .readTimeout(HTTP_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            .callTimeout(HTTP_CALL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            .build()
+        val request = Request.Builder()
+            .url(requestUrl)
+            .get()
+            .header("User-Agent", USER_AGENT)
+            .build()
         try {
-            val connection = connectionOpener.open(url)
-            // Recorded as the connection is set up rather than once it answers: a lookup
-            // that fails half-way has still sent the search term.
+            // Recorded before sending: a lookup that fails half-way still sent the search term.
             networkActivityTracker.recordOutbound()
-            connection.setRequestProperty("User-Agent", USER_AGENT)
-            connection.requestMethod = "GET"
-            connection.connectTimeout = HTTP_CONNECT_TIMEOUT_MS
-            connection.readTimeout = HTTP_READ_TIMEOUT_MS
-
-            if (connection.responseCode == HttpURLConnection.HTTP_OK) {
-                val response = connection.inputStream.bufferedReader().use { it.readText() }
-                val jsonResponse = JSONObject(response)
-
-                val queryObj = jsonResponse.optJSONObject("query")
-                if (queryObj == null) {
-                    return@withContext "No results found for '$query'."
+            client.newCall(request).execute().use { response ->
+                if (response.code != HTTP_OK) {
+                    return@withContext "Failed to fetch data: HTTP ${response.code}"
                 }
-
-                val pagesObj = queryObj.optJSONObject("pages")
-                if (pagesObj == null || pagesObj.keys().hasNext().not()) {
-                    return@withContext "No results found for '$query'."
+                val source = response.body.source()
+                if (source.request(MAX_RESPONSE_BYTES + 1)) {
+                    return@withContext "Error: search response exceeded $MAX_RESPONSE_BYTES bytes."
                 }
-
-                val firstKey = pagesObj.keys().next()
-                if (firstKey == "-1") {
-                    return@withContext "No results found for '$query'."
-                }
-
-                val page = pagesObj.getJSONObject(firstKey)
-                val extract = page.optString("extract", "No summary available.")
-                return@withContext namedArticle(page.optString("title"), query, fitExtract(extract))
-            } else {
-                return@withContext "Failed to fetch data: HTTP ${connection.responseCode}"
+                parseExtractResult(query, source.readUtf8())
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             return@withContext "Error executing search: ${e.message}"
         }
+    }
+
+    /** Parses the MediaWiki search extract payload and formats or summarises it. */
+    private suspend fun parseExtractResult(query: String, responseBody: String): String {
+        val jsonResponse = JSONObject(responseBody)
+        val queryObj = jsonResponse.optJSONObject("query")
+            ?: return "No results found for '$query'."
+        val pagesObj = queryObj.optJSONObject("pages")
+        if (pagesObj == null || pagesObj.keys().hasNext().not()) {
+            return "No results found for '$query'."
+        }
+        val firstKey = pagesObj.keys().next()
+        if (firstKey == "-1") {
+            return "No results found for '$query'."
+        }
+        val page = pagesObj.getJSONObject(firstKey)
+        val extract = page.optString("extract", "No summary available.")
+        return namedArticle(page.optString("title"), query, fitExtract(extract))
     }
 }

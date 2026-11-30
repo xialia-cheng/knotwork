@@ -8615,6 +8615,10 @@
             alert('文件不是有效的 JSON 文档。');
             return;
         }
+        if (typeof doc.id !== 'string' || !doc.id.trim() || doc.id.length > 128 || /[\r\n\u2028\u2029\u0000-\u001F\u007F]/.test(doc.id)) {
+            alert('流程文档无效：id 缺失或格式非法。');
+            return;
+        }
         if (doc.nodes != null && !Array.isArray(doc.nodes)) {
             alert('流程文档无效："nodes" 必须是数组。');
             return;
@@ -8625,32 +8629,56 @@
         }
         const rawNodes = doc.nodes || [];
         const rawConnections = doc.connections || [];
+        const nodeTypes = new Map();
         for (let i = 0; i < rawNodes.length; i++) {
             const jn = rawNodes[i];
             if (!jn || typeof jn !== 'object' || Array.isArray(jn)) {
                 alert(`流程文档无效：nodes[${i}] 不是对象。`);
                 return;
             }
-            if (typeof jn.id !== 'string' || !jn.id) {
+            if (typeof jn.id !== 'string' || !jn.id.trim()) {
                 alert(`流程文档无效：nodes[${i}].id 缺失。`);
+                return;
+            }
+            if (nodeTypes.has(jn.id)) {
+                alert(`流程文档无效：节点 id「${jn.id}」重复。`);
                 return;
             }
             if (typeof jn.type !== 'string' || !NODE_TYPE_BY_ID[jn.type]) {
                 alert(`流程文档无效：nodes[${i}] 的类型「${jn.type}」认不出来。`);
                 return;
             }
+            nodeTypes.set(jn.id, jn.type);
         }
         // A fixed-branch node's edge labels, spelled as their sockets are: the app
         // matches them without regard to case and refuses a label naming no branch,
         // so an edge labelled `false` must hang from the False socket here too.
         const branchLabels = new Map();
+        const seenConnectionIds = new Set();
         for (let i = 0; i < rawConnections.length; i++) {
             const jc = rawConnections[i];
             if (!jc || typeof jc !== 'object' || Array.isArray(jc)) {
                 alert(`流程文档无效：connections[${i}] 不是对象。`);
                 return;
             }
-            const srcType = rawNodes.find(n => n.id === jc.fromNodeId)?.type;
+            if (typeof jc.id !== 'string' || !jc.id.trim()) {
+                alert(`流程文档无效：connections[${i}].id 缺失。`);
+                return;
+            }
+            if (seenConnectionIds.has(jc.id)) {
+                alert(`流程文档无效：连线 id「${jc.id}」重复。`);
+                return;
+            }
+            seenConnectionIds.add(jc.id);
+            if (typeof jc.fromNodeId !== 'string' || !nodeTypes.has(jc.fromNodeId)) {
+                alert(`流程文档无效：connections[${i}].fromNodeId「${jc.fromNodeId}」不存在。`);
+                return;
+            }
+            if (typeof jc.toNodeId !== 'string' || !nodeTypes.has(jc.toNodeId)) {
+                alert(`流程文档无效：connections[${i}].toNodeId「${jc.toNodeId}」不存在。`);
+                return;
+            }
+            const srcType = nodeTypes.get(jc.fromNodeId);
             if (typeof jc.label === 'string' && jc.label.trim() && PORT_AUTO_LABELS[srcType]) {
                 const branch = canonicalBranchLabel(srcType, jc.label);
                 if (!branch) {

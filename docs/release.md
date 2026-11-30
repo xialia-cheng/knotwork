@@ -161,7 +161,7 @@ keytool \
     -validity 36500 \
     -alias agent-release
 # Distinguished Name prompt:
-#   CN: Knotwork
+#   CN: Zhiwen
 #   OU: Releases
 #   O: <your org or personal name>
 #   L / ST / C: as appropriate
@@ -682,7 +682,7 @@ JDK vendor, have all 277 entries CRC-identical. Before these changes, the
 published 0.10.1 APK and a local build of its commit differed in 5 of 278
 entries (`classes.dex`, the baseline profile and three native libraries).
 
-Knotwork is on F-Droid as a reproducible build: F-Droid builds each tag,
+Zhiwen is on F-Droid as a reproducible build: F-Droid builds each tag,
 compares its build with `knotwork-<version>-foss-release.apk` from the GitHub
 release, and publishes that APK, signed with this project's key. For 0.12.0 the
 file F-Droid serves has the same SHA-256 as the GitHub asset. A tag whose APK it
@@ -753,7 +753,7 @@ and the gate is invisible; skip one and it names the file and both values. See
 
 ```bash
 git checkout main && git pull
-git tag -a v0.7.0 -m "Knotwork 0.7.0"
+git tag -a v0.7.0 -m "Zhiwen 0.7.0"
 git push origin v0.7.0
 ```
 

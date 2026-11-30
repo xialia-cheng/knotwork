@@ -105,7 +105,7 @@ class AboutLinksTest {
 
     private companion object {
         /** Canonical public repository URL, without a trailing slash or fragment. */
-        const val REPOSITORY_URL = "https://github.com/alexeyw/knotwork"
+        const val REPOSITORY_URL = "https://github.com/xialia-cheng/knotwork"
 
         /** Repository-root file the About screen's privacy link resolves to. */
         const val PRIVACY_POLICY_FILE = "PRIVACY.md"

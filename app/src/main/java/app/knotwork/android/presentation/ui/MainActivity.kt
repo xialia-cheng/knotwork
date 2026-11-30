@@ -16,6 +16,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -186,12 +189,28 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Route deep links that arrive on the already-running single-task
-                // instance (onNewIntent) into the live NavController. The launch
-                // intent itself is auto-handled by the NavHost, so this only
-                // fires for warm shortcut / share / notification taps.
+                // instance (onNewIntent) into the live NavController. If received
+                // while Splash or Onboarding is still in front, queue and dispatch as
+                // soon as the host settles onto a non-gating destination.
+                var queuedWarmDeepLink by remember { mutableStateOf<Intent?>(null) }
                 LaunchedEffect(navController) {
                     deepLinkIntents.collect { newIntent ->
-                        navController.navigateToDeepLink(newIntent, chatEntryRequestRelay)
+                        val route = navController.currentDestination?.route
+                        if (route == null || route == NavRoutes.SPLASH || route == NavRoutes.ONBOARDING) {
+                            queuedWarmDeepLink = newIntent
+                        } else {
+                            navController.navigateToDeepLink(newIntent, chatEntryRequestRelay)
+                        }
+                    }
+                }
+                LaunchedEffect(currentRoute, queuedWarmDeepLink) {
+                    val queued = queuedWarmDeepLink ?: return@LaunchedEffect
+                    if (currentRoute != null &&
+                        currentRoute != NavRoutes.SPLASH &&
+                        currentRoute != NavRoutes.ONBOARDING
+                    ) {
+                        queuedWarmDeepLink = null
+                        navController.navigateToDeepLink(queued, chatEntryRequestRelay)
                     }
                 }
                 // Onboarding gate: invert `hasCompletedOnboarding` instead

@@ -20,11 +20,22 @@ class DefaultPipelineFactoryTest {
     }
 
     @Test
-    fun `fallback display names are Chinese while router keys stay unchanged`() {
+    fun `fallback display names are English while router keys stay unchanged`() {
         val pipeline = DefaultPipelineFactory.create()
-        assertEquals("默认系统流程", pipeline.name)
+        assertEquals("Default System Pipeline", pipeline.name)
         assertEquals(
-            listOf("输入", "分类", "本地模型", "搜索工具", "云端模型", "任务拆解", "队列", "执行子任务", "汇总", "输出"),
+            listOf(
+                "Input",
+                "Classifier",
+                "Local LLM",
+                "Search tool",
+                "Cloud LLM",
+                "Decomposition",
+                "Queue",
+                "Subtask",
+                "Summary",
+                "Output",
+            ),
             pipeline.nodes.map { it.label },
         )
         assertEquals(setOf("Simple", "Data", "Complex", "Task"), pipeline.connections.mapNotNull { it.label }.toSet())
@@ -51,7 +62,11 @@ class DefaultPipelineFactoryTest {
             pipeline.samplePrompts.size,
         )
         assertEquals(
-            listOf("查找最新的端侧大模型基准测试", "解释端侧推理如何保护我的数据隐私", "将学习 Kotlin 协程拆解成逐步计划"),
+            listOf(
+                "Find the latest on-device LLM benchmarks",
+                "Explain how on-device inference protects my data privacy",
+                "Break down learning Kotlin coroutines into a step-by-step plan",
+            ),
             pipeline.samplePrompts.map { it.title },
         )
         // Only search_tool is actually wired (the Data branch), so it is the

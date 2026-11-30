@@ -1,14 +1,14 @@
-# Privacy Policy — Knotwork
+# Privacy Policy — Zhiwen
 
 **Effective date:** 8 November 2026
-**Applies to:** the Knotwork Android application (package `app.knotwork.android`),
+**Applies to:** the Zhiwen Android application (package `me.lcfuns.zhiwen`),
 both published distributions — `full` and `foss` — from version `0.7.1` onward.
 
 ---
 
 ## Summary
 
-Knotwork is an on-device AI agent. There is **no account, no sign-in, and no
+Zhiwen is an on-device AI agent. There is **no account, no sign-in, and no
 server operated by the developer**. Nothing is uploaded for the app to work,
 and there is no back end that could hold your data.
 
@@ -33,14 +33,14 @@ live in [SECURITY.md](SECURITY.md); per-feature behaviour is described in the
 
 ## 1. Who is responsible
 
-Knotwork is an independent open-source project maintained by a single
-developer. There is no company, no data-processing infrastructure, and no
-analytics back end behind it.
+Zhiwen is an independent open-source project. There is no company, no
+data-processing infrastructure, and no analytics back end behind it.
 
-- Source code and issue tracker: <https://github.com/alexeyw/knotwork>
-- Privacy point of contact: <alexeyw+knotwork@gmail.com>
+- Source code and issue tracker: <https://github.com/xialia-cheng/knotwork>
+- Privacy questions: open an issue at <https://github.com/xialia-cheng/knotwork/issues>
+  if the question is not sensitive
 - Security reports: the private advisory channel described in
-  [SECURITY.md](SECURITY.md#reporting-a-vulnerability) — not the address above,
+  [SECURITY.md](SECURITY.md#reporting-a-vulnerability) — not the public tracker above,
   so that a vulnerability report stays private until a fix ships
 
 Because the developer operates no server, the developer receives **none** of
@@ -253,17 +253,17 @@ setting.
 ### 3.6 External automation (another app on this device)
 
 Another app on the same device — a Tasker or MacroDroid profile, a shell script
-over `adb` — can ask Knotwork to run one of your pipelines. This is **off by
+over `adb` — can ask Zhiwen to run one of your pipelines. This is **off by
 default**; it does nothing until you switch it on in
 *Settings → Background & triggers → External automation* and bind exactly one
 pipeline that outside callers may reach.
 
 While it is on, data moves in two directions and neither leaves the device:
 
-- **Inbound.** The caller's broadcast carries the prompt text into Knotwork.
+- **Inbound.** The caller's broadcast carries the prompt text into Zhiwen.
   That text is another app's to send, so what it contains is governed by that
   app, not by this one; here it is treated like any other input.
-- **Outbound (optional).** If the request asked to be answered, Knotwork sends
+- **Outbound (optional).** If the request asked to be answered, Zhiwen sends
   one broadcast addressed to **the package that request named** — delivered to
   that package only, never a general broadcast — carrying the request id, the
   admission status and, when refused, the reason. It never carries the prompt, the model's reply, or
@@ -430,7 +430,7 @@ tool call from a notification asks you to unlock the phone first.
 
 ## 6. Children
 
-Knotwork is not directed to children. The intended audience is adults
+Zhiwen is not directed to children. The intended audience is adults
 (18 and over). The app does not knowingly process data from children, and it
 collects no age information because it collects no personal profile at all.
 
@@ -485,8 +485,8 @@ repository, so any change can be diffed.
 
 ## 10. Contact
 
-Questions about this policy, or a request about your data: write to
-<alexeyw+knotwork@gmail.com>, or open an issue at
-<https://github.com/alexeyw/knotwork/issues> if the question is not private.
+Questions about this policy, or a request about your data: open an issue at
+<https://github.com/xialia-cheng/knotwork/issues> if the question is not
+private.
 Suspected vulnerabilities should go through the private channel described in
 [SECURITY.md](SECURITY.md#reporting-a-vulnerability) instead.

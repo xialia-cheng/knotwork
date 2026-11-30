@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -19,19 +20,16 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.net.HttpURLConnection
 import java.net.URL
 
 /**
  * Unit tests for [SearchTool].
  *
- * **Nothing here reaches the internet.** The tool opens its connection through
- * [SearchTool.ConnectionOpener], and the only opener in this class answers from a
- * local [MockWebServer] while recording the URL the tool asked for. That URL is the
- * real one — `https://<edition>.wikipedia.org/w/api.php?…`, built and validated by
- * the tool itself — so the checks the tool makes before opening are exercised
- * unchanged. (These tests used to call the live API; from the JVM it answers `403`
- * to the default `Java/…` user agent, so they asserted nothing about a real reply.)
+ * **Nothing here reaches the internet.** The tool injects an [OkHttpClient]
+ * with a test-only URL rewrite seam that answers from a local [MockWebServer]
+ * while recording the URL the tool asked for. That URL is the real one —
+ * `https://<edition>.wikipedia.org/w/api.php?…`, built and validated by the tool
+ * itself — so the checks the tool makes before opening are exercised unchanged.
  *
  * The response bodies copy the shape of the live API's answers, measured on
  * 22.09.2026, with synthetic article text.
@@ -45,19 +43,25 @@ class SearchToolTest {
     /** Every URL the tool asked to open, in order. */
     private val opened = mutableListOf<URL>()
 
-    /** Serves the tool's request from [server]; see the class KDoc. */
-    private val localWikipedia = SearchTool.ConnectionOpener { url ->
-        opened += url
-        server.url(url.file).toUrl().openConnection() as HttpURLConnection
-    }
-
     private val networkActivity = NetworkActivityTrackerImpl()
 
     private val settingsRepository = mockk<SettingsRepository> {
         every { disabledAppFunctions } returns flowOf(emptySet())
     }
 
-    private val searchTool = SearchTool(llmEngine, networkGate, localWikipedia, networkActivity, settingsRepository)
+    private val searchTool = SearchTool(
+        llmEngine = llmEngine,
+        networkGate = networkGate,
+        okHttpClient = OkHttpClient(),
+        networkActivityTracker = networkActivity,
+        toolSettings = settingsRepository,
+        urlOverride = { url ->
+            opened += url.toUrl()
+            val query = url.encodedQuery
+            val base = server.url(url.encodedPath)
+            if (query != null) base.newBuilder().encodedQuery(query).build() else base
+        },
+    )
 
     @Before
     fun setUp() {
@@ -310,7 +314,7 @@ class SearchToolTest {
 
         val userAgent = server.takeRequest().headers["User-Agent"].orEmpty()
         assertEquals(SearchTool.USER_AGENT, userAgent)
-        assertTrue("not the app's own agent: $userAgent", userAgent.startsWith("Knotwork/"))
+        assertTrue("not the app's own agent: $userAgent", userAgent.startsWith("Zhiwen/"))
         for (deviceDetail in listOf("Dalvik", "Android", "Linux", "Java/")) {
             assertTrue("'$deviceDetail' in $userAgent", deviceDetail !in userAgent)
         }
@@ -345,6 +349,38 @@ class SearchToolTest {
     @Test
     fun `given the invalid lang refusal when compared with the test prefix then they agree`() {
         assertTrue(SearchTool.INVALID_LANG_ERROR.startsWith(INVALID_LANG_PREFIX))
+    }
+
+    @Test
+    fun `given server returns redirect when executeSearch then does not follow redirect`() = runTest {
+        coEvery { networkGate.networkToolRefusal(any()) } returns null
+        server.enqueue(
+            MockResponse.Builder()
+                .code(302)
+                .addHeader("Location", "http://evil.example.org/redirect")
+                .build(),
+        )
+
+        val result = searchTool.executeSearch("Ada Lovelace", "en")
+
+        assertEquals("Failed to fetch data: HTTP 302", result)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `given oversized response when executeSearch then rejects before buffering full body`() = runTest {
+        coEvery { networkGate.networkToolRefusal(any()) } returns null
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .addHeader("Content-Type", "application/json")
+                .body("x".repeat(SearchTool.MAX_RESPONSE_BYTES.toInt() + 1024))
+                .build(),
+        )
+
+        val result = searchTool.executeSearch("Ada Lovelace", "en")
+
+        assertTrue(result, result.contains("exceeded"))
     }
 
     private fun serve(json: String) {

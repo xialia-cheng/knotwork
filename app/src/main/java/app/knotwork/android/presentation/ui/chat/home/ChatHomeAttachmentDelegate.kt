@@ -8,6 +8,7 @@ import app.knotwork.android.domain.usecases.CheckImageAttachmentUseCase
 import app.knotwork.android.presentation.ui.common.ImageAttachmentBlockCopy
 import app.knotwork.android.presentation.ui.common.UiText
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -232,6 +233,8 @@ class ChatHomeAttachmentDelegate(
         }
     }
 
+    private var imageViewerJob: Job? = null
+
     /**
      * Opens the full-screen viewer for [attachment]. The existence check and
      * size read run off the main thread (via [AttachmentStore]) so tapping a
@@ -241,8 +244,9 @@ class ChatHomeAttachmentDelegate(
      * @param attachment the attachment of the tapped message bubble.
      */
     fun openImageViewer(attachment: MessageAttachment) {
+        imageViewerJob?.cancel()
         val absolutePath = attachmentStore.absolutePathFor(attachment.path)
-        scope.launch {
+        imageViewerJob = scope.launch {
             val exists = attachmentStore.exists(attachment.path)
             val detail =
                 attachmentDetailLabel(attachment.width, attachment.height, attachmentStore.sizeBytes(attachment.path))
@@ -261,6 +265,8 @@ class ChatHomeAttachmentDelegate(
 
     /** Closes the full-screen image viewer. */
     fun dismissImageViewer() {
+        imageViewerJob?.cancel()
+        imageViewerJob = null
         state.update { it.copy(imageViewer = null) }
     }
 

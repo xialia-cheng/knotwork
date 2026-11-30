@@ -21,9 +21,9 @@
         "memory-search-isnt-finding-an-obvious-entry": 5262,
         "your-data-cant-be-unlocked-appears-at-startup": 6561,
         "installing-over-a-copy-from-google-play-fails": 7117,
-        "a-model-download-paused-after-five-hours": 7940,
-        "a-downloaded-model-did-not-match-its-checksum": 8214,
-        "see-also": 8526
+        "a-model-download-paused-after-five-hours": 7933,
+        "a-downloaded-model-did-not-match-its-checksum": 8207,
+        "see-also": 8519
       },
       "links": {
         "faq.md": {"kind": "bundled", "id": "faq", "anchor": null},

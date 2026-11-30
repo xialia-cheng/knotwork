@@ -135,6 +135,7 @@ class ResumePipelineRunUseCase @Inject constructor(
                     pipelineId = root.pipelineId,
                     origin = root.origin,
                     isResume = true,
+                    persistUserMessage = false,
                 ),
             )
             ResumeOutcome.Resumed
