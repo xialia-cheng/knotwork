@@ -7,14 +7,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
@@ -23,16 +26,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import app.knotwork.design.components.brand.KnotworkAppIconTile
 import app.knotwork.design.components.brand.KnotworkLogoSize
+import app.knotwork.design.components.buttons.KnotworkButtonSize
+import app.knotwork.design.components.buttons.KnotworkPrimaryButton
 import app.knotwork.design.components.buttons.KnotworkSecondaryButton
+import app.knotwork.design.components.controls.KnotworkSegmentedControl
+import app.knotwork.design.components.controls.LabeledSwitchRow
 import app.knotwork.design.components.text.Text
 import app.knotwork.design.icons.AppIcons
 import app.knotwork.design.theme.KnotworkTheme
 import app.knotwork.design.tokens.KnotworkTextStyles
 
 /**
- * Stateless Knotwork About surface — hero brand mark + version / license /
+ * Stateless Knotwork About surface — hero brand mark + version / updates / license /
  * acknowledgments / privacy cards.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,6 +74,11 @@ fun AboutContent(
         ) {
             item(key = "hero") { Hero(state = state) }
             item(key = "version") { VersionCard(state = state, strings = strings) }
+            state.updateCard?.let { updateCard ->
+                item(key = "updates") {
+                    UpdateCard(update = updateCard, callbacks = callbacks)
+                }
+            }
             // Above the licence and the credits on purpose. For a user who
             // arrived from a store listing with no room for a URL, this card is
             // the only place the documentation is named at all — putting it
@@ -167,6 +180,79 @@ private fun VersionCard(state: AboutViewState, strings: AboutStrings) {
         )
     }
 }
+
+@Composable
+private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) {
+    AboutCard {
+        SectionLabel(text = update.sectionTitle)
+        Text(
+            text = update.statusText,
+            style = KnotworkTextStyles.BodyBase,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        update.detailText?.let { detail ->
+            Text(
+                text = detail,
+                style = KnotworkTextStyles.Caption,
+                color = KnotworkTheme.extended.onSurfaceMuted,
+            )
+        }
+        if (update.isActionInProgress) {
+            val reducedMotion = KnotworkTheme.a11y.reducedMotion()
+            val progress = update.progressFraction
+            val barModifier = Modifier.fillMaxWidth().height(UPDATE_PROGRESS_HEIGHT)
+            if (progress != null) {
+                LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = barModifier)
+            } else if (!reducedMotion) {
+                LinearProgressIndicator(modifier = barModifier)
+            }
+        }
+        Spacer(modifier = Modifier.height(KnotworkTheme.spacing.sp1))
+        Text(
+            text = update.channelLabel,
+            style = KnotworkTextStyles.LabelSm,
+            color = KnotworkTheme.extended.onSurfaceMuted,
+        )
+        val selectedIndex = if (update.selectedChannel == AboutUpdateChannelOption.NIGHTLY) 1 else 0
+        KnotworkSegmentedControl(
+            options = listOf(update.stableChannelLabel, update.nightlyChannelLabel),
+            selectedIndex = selectedIndex,
+            onSelect = { index ->
+                val chosen = if (index == 1) AboutUpdateChannelOption.NIGHTLY else AboutUpdateChannelOption.STABLE
+                callbacks.onSelectUpdateChannel(chosen)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        LabeledSwitchRow(
+            label = update.autoCheckLabel,
+            description = update.autoCheckDescription,
+            checked = update.autoCheckEnabled,
+            onToggle = { callbacks.onToggleAutoCheckUpdates(!update.autoCheckEnabled) },
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KnotworkPrimaryButton(
+                text = update.primaryActionLabel,
+                onClick = callbacks.onTriggerUpdateAction,
+                enabled = update.primaryActionEnabled,
+                loading = update.isActionInProgress,
+                size = KnotworkButtonSize.Sm,
+            )
+            update.releasePageActionLabel?.let { pageLabel ->
+                KnotworkSecondaryButton(
+                    text = pageLabel,
+                    onClick = callbacks.onOpenUpdateReleasePage,
+                    size = KnotworkButtonSize.Sm,
+                )
+            }
+        }
+    }
+}
+
+private val UPDATE_PROGRESS_HEIGHT = 4.dp
 
 @Composable
 private fun LicenseCard(state: AboutViewState, strings: AboutStrings, onOpen: () -> Unit) {

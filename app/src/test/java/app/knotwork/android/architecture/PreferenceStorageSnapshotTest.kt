@@ -149,6 +149,10 @@ class PreferenceStorageSnapshotTest {
             "appearance_vivid" to "boolean",
             // Holds MCP overrides too; the name is history, kept so stored overrides survive.
             "app_function_risk_overrides" to "string",
+            "app_update_auto_check_enabled" to "boolean",
+            "app_update_channel" to "string",
+            "app_update_dismissed_version" to "string",
+            "app_update_last_checked_at" to "long",
             "approved_cleartext_origins" to "stringSet",
             "audio_max_duration_sec" to "int",
             "auto_extract_enabled" to "boolean",

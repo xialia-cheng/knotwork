@@ -61,6 +61,7 @@ class SettingsResetStore @Inject constructor(
             privacy.writeRecommendedDefaults(preferences)
             entryPoints.writeRecommendedDefaults(preferences)
             AppearancePreferencesStore.reset(preferences)
+            AppUpdatePreferencesStore.reset(preferences)
         }
     }
 }
