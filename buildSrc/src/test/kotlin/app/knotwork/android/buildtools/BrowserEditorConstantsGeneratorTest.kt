@@ -491,6 +491,7 @@ class BrowserEditorConstantsGeneratorTest {
     private val subtaskA = "{\n  \"id\": \"subtask_a\",\n  \"internal\": true\n}\n"
 
     private val presetSources = BrowserEditorConstantsGenerator.BundledPresetSources(
+        presetDisplayCopy = "{}",
         pipelinePresets = mapOf(
             "subtask_b.json" to subtaskB,
             "local_only_qa.json" to qaPreset,

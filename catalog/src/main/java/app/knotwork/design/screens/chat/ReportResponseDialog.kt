@@ -40,7 +40,7 @@ data class ReportReasonOptionUi(val id: String, val label: String)
  *   Load-bearing copy, not decoration: an app whose privacy claim is "no server
  *   of mine" has to say so on the one surface that looks like it might have one.
  * @property copyLabel Label of the copy-to-clipboard button.
- * @property openIssueLabel Confirm CTA, opening the tracker prefilled.
+ * @property openDiscussionsLabel Confirm button for the public discussion page.
  * @property cancelLabel Dismiss CTA.
  */
 data class ReportResponseDialogUi(
@@ -50,7 +50,7 @@ data class ReportResponseDialogUi(
     val notePlaceholder: String,
     val disclosure: String,
     val copyLabel: String,
-    val openIssueLabel: String,
+    val openDiscussionsLabel: String,
     val cancelLabel: String,
 )
 
@@ -71,7 +71,7 @@ data class ReportResponseDialogUi(
  * @param note Free-text detail typed by the user.
  * @param onNoteChange The note was edited.
  * @param onCopy Copy the rendered report to the clipboard.
- * @param onOpenIssue Open the public tracker with the report prefilled.
+ * @param onOpenDiscussions Open the public discussion page.
  * @param onDismiss Close without reporting.
  * @param modifier Optional layout modifier applied to the dialog.
  */
@@ -84,7 +84,7 @@ fun ReportResponseDialog(
     note: String,
     onNoteChange: (String) -> Unit,
     onCopy: () -> Unit,
-    onOpenIssue: () -> Unit,
+    onOpenDiscussions: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,7 +102,7 @@ fun ReportResponseDialog(
                 onCopy = onCopy,
             )
         },
-        confirmButton = { KnotworkTextButton(text = ui.openIssueLabel, onClick = onOpenIssue) },
+        confirmButton = { KnotworkTextButton(text = ui.openDiscussionsLabel, onClick = onOpenDiscussions) },
         dismissButton = { KnotworkTextButton(text = ui.cancelLabel, onClick = onDismiss) },
     )
 }

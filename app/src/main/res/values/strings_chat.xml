@@ -167,17 +167,17 @@
     <string name="chat_report_dialog_title">Report this response</string>
     <string name="chat_report_dialog_body">Tell me what is wrong with what the model produced. This helps improve the pipelines and prompts that ship with the app.</string>
     <string name="chat_report_dialog_note_placeholder">What is wrong with this response? (optional)</string>
-    <string name="chat_report_dialog_disclosure">Nothing is sent automatically. Open issue puts this report in a GitHub link, so GitHub receives it when the page opens; it goes public only if you submit it. To edit it first, copy it instead.</string>
+    <string name="chat_report_dialog_disclosure">Copy the report, then remove anything private before posting in GitHub Discussions. Opening Discussions does not share this reply.</string>
     <string name="chat_report_dialog_copy">Copy report</string>
     <string name="chat_report_dialog_cancel">Cancel</string>
-    <string name="chat_report_dialog_open_issue">Open issue</string>
+    <string name="chat_report_dialog_open_discussions">Open Discussions</string>
     <string name="chat_report_reason_harmful">Harmful or unsafe</string>
     <string name="chat_report_reason_sexual">Sexually explicit</string>
     <string name="chat_report_reason_hate">Hate or harassment</string>
     <string name="chat_report_reason_misleading">Misleading</string>
     <string name="chat_report_reason_other">Something else</string>
     <string name="chat_report_snackbar_copied">Report copied</string>
-    <string name="chat_report_snackbar_no_browser">No app can open the issue tracker. The report was copied instead.</string>
+    <string name="chat_report_snackbar_no_browser">No app can open Discussions. The report was copied instead.</string>
 
     <!-- Chat archive: undo snackbars raised from the drawer. The thread is deliberately
          not named — over a 320 dp drawer the title ellipsises to nothing useful, and the

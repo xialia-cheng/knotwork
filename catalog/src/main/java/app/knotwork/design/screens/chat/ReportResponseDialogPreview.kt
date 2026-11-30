@@ -22,10 +22,10 @@ object ReportResponseDialogPreview {
             ReportReasonOptionUi(id = "OTHER", label = "Something else"),
         ),
         notePlaceholder = "What happened? (optional)",
-        disclosure = "Nothing is sent automatically. Open issue puts this report in a GitHub link, so GitHub " +
-            "receives it when the page opens; it goes public only if you submit it. To edit it first, copy it instead.",
+        disclosure = "Copy the report, then remove anything private before posting in GitHub Discussions. " +
+            "Opening Discussions does not share this reply.",
         copyLabel = "Copy report",
-        openIssueLabel = "Open an issue",
+        openDiscussionsLabel = "Open Discussions",
         cancelLabel = "Cancel",
     )
 }

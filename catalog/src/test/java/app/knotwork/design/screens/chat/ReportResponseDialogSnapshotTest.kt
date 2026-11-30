@@ -26,14 +26,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Roborazzi baselines for the content-report dialog.
  *
- * This is the app's only in-product reporting surface — the one an app that
- * generates content with a model is obliged to have — and it had no baseline at
- * all while it lived in `:app`.
- *
- * Two selections are captured rather than one. The disclosure line is captured
- * with them deliberately: it is where the dialog says what **Open issue** hands to
- * GitHub — the report rides in the link, so it arrives when the page opens — and a
- * claim that can silently disappear from a layout is worth photographing.
+ * Two selections are captured rather than one. The disclosure tells the user
+ * to edit the copied report before posting it to the public discussion.
  *
  * The body rather than the dialog, for the reason `SaveAsPresetDialogBody`
  * records: a text area inside an `AlertDialog` never lets the harness idle.

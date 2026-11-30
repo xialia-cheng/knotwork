@@ -1261,6 +1261,7 @@ val browserEditorTemplateFiles: Set<File> =
     fileTree("$projectDir/src/main/assets/presets/prompts") { include("*.json") }.files
 val browserEditorPresetCatalogFile =
     file("$projectDir/src/main/java/app/knotwork/android/domain/constants/BundledPresetCatalog.kt")
+val browserEditorPresetTranslationFile = file("$projectDir/src/main/assets/presets/l10n/zh.json")
 // The app's own reading rules the editor's import is checked against (not generated from).
 val browserEditorSerializerFile =
     file("$projectDir/src/main/java/app/knotwork/android/domain/pipelineio/PipelineJsonSerializer.kt")
@@ -1277,12 +1278,24 @@ val browserEditorInputFiles: Set<File> = browserEditorClassSourceFiles + browser
         browserEditorPromptModuleFile,
         browserEditorToolsModuleFile,
         browserEditorPresetCatalogFile,
+        browserEditorPresetTranslationFile,
     )
+
+fun browserEditorPresetDisplayCopy(): String {
+    val data = groovy.json.JsonSlurper().parse(browserEditorPresetTranslationFile) as Map<*, *>
+    val pipelines = data["pipelines"] as Map<*, *>
+    val displayCopy = pipelines.mapValues { (_, entry) ->
+        val fields = entry as Map<*, *>
+        mapOf("name" to requireNotNull(fields["name"]), "description" to requireNotNull(fields["description"]))
+    }
+    return groovy.json.JsonOutput.toJson(displayCopy)
+}
 
 fun browserEditorPresetSources() = BrowserEditorConstantsGenerator.BundledPresetSources(
     pipelinePresets = browserEditorPresetFiles.associate { it.name to it.readText() },
     presetCatalog = browserEditorPresetCatalogFile.readText(),
     promptTemplates = browserEditorTemplateFiles.associate { it.name to it.readText() },
+    presetDisplayCopy = browserEditorPresetDisplayCopy(),
 )
 
 val generateBrowserEditorConstants by tasks.registering {
