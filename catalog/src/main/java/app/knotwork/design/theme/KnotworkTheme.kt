@@ -18,6 +18,7 @@ import app.knotwork.design.tokens.KnotworkExtendedColors
 import app.knotwork.design.tokens.KnotworkMotion
 import app.knotwork.design.tokens.KnotworkShapes
 import app.knotwork.design.tokens.KnotworkSpacing
+import app.knotwork.design.tokens.LocalKnotworkClassicFonts
 import app.knotwork.design.tokens.LocalKnotworkElevation
 import app.knotwork.design.tokens.LocalKnotworkExtendedColors
 import app.knotwork.design.tokens.LocalKnotworkMotion
@@ -51,6 +52,7 @@ val LocalThemeVivid = staticCompositionLocalOf { false }
  * @param darkTheme `true` to use the dark Knotwork palette; defaults to
  * [isSystemInDarkTheme]. Pinned to `false` / `true` in catalog previews to
  * snapshot both palettes deterministically.
+ * @param useClassicFonts Select the bundled Inter and JetBrains Mono families.
  * @param content composable tree wrapped by the theme.
  */
 @Composable
@@ -59,6 +61,7 @@ fun KnotworkTheme(
     seed: ThemeSeed = ThemeSeed(),
     vivid: Boolean = false,
     pureBlack: Boolean = false,
+    useClassicFonts: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = remember(seed, vivid, darkTheme, pureBlack) {
@@ -69,6 +72,7 @@ fun KnotworkTheme(
     }
     CompositionLocalProvider(
         LocalThemeVivid provides vivid,
+        LocalKnotworkClassicFonts provides useClassicFonts,
         LocalKnotworkExtendedColors provides extended,
         LocalKnotworkSpacing provides DefaultKnotworkSpacing,
         LocalKnotworkShapes provides DefaultKnotworkShapes,

@@ -10,6 +10,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -27,6 +28,7 @@ class AppearancePreferencesStoreTest {
             })
             val store = AppearancePreferencesStore(data)
             assertEquals(AppearanceSettings(), store.settings.first())
+            assertFalse(store.settings.first().useClassicFonts)
             val updated =
                 AppearanceSettings(
                     source = "custom",
@@ -35,9 +37,12 @@ class AppearancePreferencesStoreTest {
                     vivid = true,
                     mode = "dark",
                     pureBlack = true,
+                    useClassicFonts = true,
                 )
             store.update { updated }
             assertEquals(updated, AppearancePreferencesStore(data).settings.first())
+            store.update { it.copy(useClassicFonts = false) }
+            assertEquals(updated.copy(useClassicFonts = false), AppearancePreferencesStore(data).settings.first())
         } finally {
             scope.cancel()
         }

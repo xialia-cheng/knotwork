@@ -9,9 +9,7 @@ import app.knotwork.design.tokens.KnotworkFonts
 /**
  * Builds the bundled Inter and JetBrains Mono [FontFamily] instances from the
  * `R.font.*` resources packaged inside `:app/src/main/res/font/` and pushes
- * them into [KnotworkFonts] so the design-system typography
- * ([app.knotwork.design.tokens.KnotworkTextStyles]) renders against the brand
- * fonts instead of the platform sans/mono fallbacks.
+ * them into [KnotworkFonts] for the original-font appearance option.
  *
  * Called once from [app.knotwork.android.App.onCreate]. Idempotent — subsequent
  * invocations are harmless because [KnotworkFonts.install] is last-write-wins.
@@ -40,8 +38,7 @@ internal object KnotworkFontsBootstrap {
 
     /**
      * Constructs the bundled font families and installs them into
-     * [KnotworkFonts]. Must run before the first Compose composition so the
-     * typography sheet picks up the brand fonts on the very first frame.
+     * [KnotworkFonts] before the first composition can request them.
      */
     fun install() {
         val inter = FontFamily(
