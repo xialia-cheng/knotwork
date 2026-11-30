@@ -410,7 +410,11 @@ class KoogProviderConnectionCheckerTest {
             Triple(CloudProvider.KIMI, "/v1", "kimi-k3.1-pro"),
         )
         val transport = Rerouting(
-            KoogTransportFactory(KtorKoogHttpClient.Factory(), RetryAfterSlot(), ModelNetworkGate(networkSettings).hopRule()),
+            KoogTransportFactory(
+                KtorKoogHttpClient.Factory(),
+                RetryAfterSlot(),
+                ModelNetworkGate(networkSettings).hopRule(),
+            ),
             origin,
         )
         val checker = checker(routeHosted = true)

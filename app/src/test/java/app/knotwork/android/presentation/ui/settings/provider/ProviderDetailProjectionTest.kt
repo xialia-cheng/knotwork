@@ -115,7 +115,13 @@ class ProviderDetailProjectionTest {
 
     @Test
     fun `fixed compatible providers show where they send, a required key and a typed model id`() {
-        val providers = listOf(ProviderId.OpenRouter, ProviderId.Groq, ProviderId.Zhipu, ProviderId.Qwen, ProviderId.Kimi)
+        val providers = listOf(
+            ProviderId.OpenRouter,
+            ProviderId.Groq,
+            ProviderId.Zhipu,
+            ProviderId.Qwen,
+            ProviderId.Kimi,
+        )
         providers.forEach { id ->
             val address = OpenAiCompatibleClients.settings(id.cloudProvider, null, CloudClientTimeouts.CONFIG).baseUrl
             val state = ProviderDetailUiState().toViewState(id, context)
