@@ -13,6 +13,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -132,6 +133,29 @@ class AppUpdateCoordinatorImplTest {
         assertTrue(status is AppUpdateStatus.ReadyToInstall)
         assertEquals("/cache/updates/app.apk", (status as AppUpdateStatus.ReadyToInstall).filePath)
     }
+
+    @Test
+    fun `an in-flight check cannot offer an update after the channel changes`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val pending = CompletableDeferred<AppUpdateFetchResult>()
+            coEvery { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) } coAnswers { pending.await() }
+            coEvery { preferencesRepository.setChannel(any()) } coAnswers {
+                prefsFlow.value = prefsFlow.value.copy(channel = firstArg())
+            }
+
+            val coordinator = buildCoordinator(backgroundScope)
+            coordinator.checkOnAppLaunchIfDue()
+            coVerify(exactly = 1) { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) }
+
+            coordinator.setChannel(AppUpdateChannel.NIGHTLY)
+            coordinator.setChannel(AppUpdateChannel.STABLE)
+            pending.complete(AppUpdateFetchResult.UpdateAvailable(sampleRelease, clockMs))
+            advanceUntilIdle()
+
+            assertEquals(AppUpdateStatus.Idle, coordinator.state.value.status)
+            assertFalse(coordinator.state.value.showStartupPrompt)
+            coVerify(exactly = 0) { preferencesRepository.setLastCheckedAtEpochMs(any()) }
+        }
 
     @Test
     fun `setChannel updates preferences and resets status to Idle`() = runTest(UnconfinedTestDispatcher()) {
