@@ -96,13 +96,14 @@ class NetworkEgressInventoryKonsistTest {
         data object RecordsItself : Indicator
 
         /**
-         * The file builds or decorates a client, and the files that send with it record.
+         * An inventoried transport records the call, or the callers of a client factory record it.
          *
          * @property callers Inventory keys of those files; each must record itself.
          * @property reachedThrough Type names a caller uses to get at the client — the class
          *   itself and any interface it is bound to. Every production file naming one of
          *   them in code must be in [callers], be DI wiring, or itself be an entry of this
          *   kind (a factory wrapping a factory), so the list cannot silently be incomplete.
+         *   A tool that uses an inventoried transport has no factory types to list here.
          */
         data class RecordedBy(val callers: List<String>, val reachedThrough: List<String>) : Indicator
 
@@ -375,6 +376,9 @@ class NetworkEgressInventoryKonsistTest {
         /** Inventory key of the file the gate was written for. */
         const val SEARCH_TOOL_PATH = "$MAIN/data/tools/local/SearchTool.kt"
 
+        /** Inventory key of the MCP transport shared by server tools and SerpApi. */
+        const val MCP_CLIENT_PATH = "$MAIN/data/mcp/KoogMcpClient.kt"
+
         /** Inventory key of the crash-report upload — the egress outside `app/src/main`. */
         const val CRASHLYTICS_PATH = "$FULL/data/repositories/FirebaseCrashReportingRepositoryImpl.kt"
 
@@ -471,7 +475,7 @@ class NetworkEgressInventoryKonsistTest {
                 Egress.Opens("3.1", Indicator.RecordedBy(EMBEDDING_CALLERS, EMBEDDING_FACTORY)),
 
             // --- MCP servers (PRIVACY 3.2) ----------------------------------------
-            "$MAIN/data/mcp/KoogMcpClient.kt" to
+            MCP_CLIENT_PATH to
                 Egress.Opens("3.2", Indicator.RecordsItself),
 
             // --- Model downloads (PRIVACY 3.3) ------------------------------------
@@ -485,6 +489,8 @@ class NetworkEgressInventoryKonsistTest {
                 Egress.Opens("3.4", Indicator.RecordsItself),
             "$MAIN/data/tools/local/executors/HttpRequestExecutor.kt" to
                 Egress.Opens("3.4", Indicator.RecordsItself),
+            "$MAIN/data/tools/local/executors/SerpApiSearchExecutor.kt" to
+                Egress.Opens("3.4", Indicator.RecordedBy(listOf(MCP_CLIENT_PATH), reachedThrough = emptyList())),
 
             // --- Crash reporting, `full` flavour only (PRIVACY 3.5) -----------------
             CRASHLYTICS_PATH to

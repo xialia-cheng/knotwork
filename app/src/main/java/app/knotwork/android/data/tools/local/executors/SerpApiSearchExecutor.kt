@@ -40,13 +40,14 @@ class SerpApiSearchExecutor @Inject constructor(
         val config = configuredServer(settings.mcpServers.first())
             ?: return failure("Configure SerpApi MCP at $ENDPOINT with Streamable HTTP and Bearer authentication.")
         val toolKey = McpServerRepositoryImpl.mcpToolId(config.url, REMOTE_TOOL)
-        if (toolKey in settings.disabledMcpTools.first()) {
-            return failure("Enable SerpApi's search tool in the MCP server settings.")
+        val toolRefusal = when {
+            toolKey in settings.disabledMcpTools.first() ->
+                "Enable SerpApi's search tool in the MCP server settings."
+            settings.toolRiskOverrides.first()[toolKey] == ToolRisk.DESTRUCTIVE &&
+                settings.blockDestructiveTools.first() -> "SerpApi search is blocked by the destructive-tools setting."
+            else -> null
         }
-        val remoteRisk = settings.toolRiskOverrides.first()[toolKey]
-        if (remoteRisk == ToolRisk.DESTRUCTIVE && settings.blockDestructiveTools.first()) {
-            return failure("SerpApi search is blocked by the destructive-tools setting.")
-        }
+        toolRefusal?.let { return failure(it) }
 
         return try {
             val client = pool.withServer(config.url) { client(config) }

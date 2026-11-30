@@ -224,7 +224,7 @@ AppFunction (`search`), which only a privileged system agent can call. Such a
 call goes out exactly like the agent's own, and the same two switches stop it.
 
 **`serpapi_web_search` — optional SerpApi lookup.** The app uses the configured
-SerpApi MCP connection with Bearer authentication. It displays the query for
+`https://mcp.serpapi.com/mcp` connection with Bearer authentication. It displays the query for
 approval before sending it. The dedicated workflow sends its upstream search
 phrase directly, without adding chat history or memory. The provider receives
 the query, authentication header and the connection's IP address. The app uses
