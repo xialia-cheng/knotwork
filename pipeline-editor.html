@@ -8232,10 +8232,9 @@
 
             currentPipelineId = generateUuid();
             nameInput.value = '示例流程';
-            // The example is a brand-new pipeline: clear any memory key left
-            // over from a previously imported document instead of silently
-            // carrying it onto an unrelated graph.
+            // The example starts a new pipeline without the previous file's metadata.
             memoryQueryInput.value = '';
+            currentSamplePrompts = undefined;
         } finally {
             suppressAutoLabel = false;
         }
@@ -8447,6 +8446,10 @@
     /** Pipeline-level identity. Stable across exports until import replaces it. */
     let currentPipelineId = generateUuid();
 
+    // The canvas has no controls for these prompts. Keep the imported array
+    // intact, including optional tools hints and an explicitly empty array.
+    let currentSamplePrompts;
+
     function generateUuid() {
         // crypto.randomUUID is available in all modern browsers; the manual
         // fallback covers older Safari snapshots loaded from disk via file://.
@@ -8547,6 +8550,9 @@
         // empty, so pipelines that do not declare one export exactly as before.
         const memoryQuery = (memoryQueryInput.value || '').trim();
         if (memoryQuery) doc.memoryRetrievalQuery = memoryQuery;
+        if (currentSamplePrompts !== undefined) {
+            doc.samplePrompts = JSON.parse(JSON.stringify(currentSamplePrompts));
+        }
         return doc;
     }
 
@@ -8753,12 +8759,15 @@
                 }
             });
 
-            // Restore pipeline-level identity & name from the file.
+            // Restore pipeline-level metadata from the file.
             currentPipelineId = doc.id || generateUuid();
             nameInput.value = doc.name || '';
             memoryQueryInput.value = typeof doc.memoryRetrievalQuery === 'string'
                 ? doc.memoryRetrievalQuery
                 : '';
+            currentSamplePrompts = Array.isArray(doc.samplePrompts)
+                ? JSON.parse(JSON.stringify(doc.samplePrompts))
+                : undefined;
         } finally {
             suppressAutoLabel = false;
         }
@@ -9232,7 +9241,7 @@
         if (typeof doc.memoryRetrievalQuery === 'string' && doc.memoryRetrievalQuery.trim()) {
             pure.memoryRetrievalQuery = doc.memoryRetrievalQuery;
         }
-        if (Array.isArray(doc.samplePrompts) && doc.samplePrompts.length > 0) {
+        if (Array.isArray(doc.samplePrompts)) {
             pure.samplePrompts = doc.samplePrompts;
         }
         return pure;
