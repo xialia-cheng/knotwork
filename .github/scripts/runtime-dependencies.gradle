@@ -1,0 +1,26 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+
+gradle.projectsEvaluated {
+    rootProject.tasks.register("writeSecurityDependencyInventory") {
+        doLast {
+            def app = project(":app")
+            def inventory = [:]
+            ["fossDebug", "fossRelease", "fullDebug", "fullRelease"].each { variant ->
+                def result = app.configurations.getByName(variant + "RuntimeClasspath").incoming.resolutionResult
+                def unresolved = result.allDependencies.findAll { it instanceof UnresolvedDependencyResult }
+                if (!unresolved.isEmpty()) {
+                    throw new GradleException("Unresolved dependencies in " + variant + ": " + unresolved*.attempted)
+                }
+                inventory[variant] = result.allComponents*.id
+                    .findAll { it instanceof ModuleComponentIdentifier }
+                    .collect { [package: [ecosystem: "Maven", name: it.group + ":" + it.module], version: it.version] }
+                    .sort { a, b -> (a.package.name <=> b.package.name) ?: (a.version <=> b.version) }
+                println("Resolved " + variant + ": " + inventory[variant].size() + " modules")
+            }
+            new File(System.getenv("AUDIT_OUTPUT"), "runtime-dependencies.json").text =
+                JsonOutput.prettyPrint(JsonOutput.toJson(inventory)) + "\n"
+        }
+    }
+}
