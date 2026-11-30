@@ -51,7 +51,7 @@ jobs:
     uses: ./.github/workflows/check.yml
 
   signing:
-    name: Verify release configuration is present
+    name: Check the release signing identity
     runs-on: ubuntu-latest
     permissions: {}
     env:
@@ -61,17 +61,42 @@ jobs:
       RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
       RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
     steps:
-      - name: Check release settings
+      - name: Compare the public SHA-256 certificate fingerprint
         run: |
           set -euo pipefail
           missing=0
-          for setting in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD RELEASE_CERT_SHA256; do
+          for setting in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
             if [[ -z "${!setting}" ]]; then
               echo "::error::$setting is not configured for this repository"
               missing=1
             fi
           done
           test "$missing" = 0
+
+          keystore="$(mktemp "$RUNNER_TEMP/zhiwen-signing.XXXXXXXX")"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$keystore"
+          listing="$(printf '%s\n' "$RELEASE_KEYSTORE_PASSWORD" \
+            | keytool -J-Duser.language=en -list -v -keystore "$keystore" -alias "$RELEASE_KEY_ALIAS")"
+          if grep -qi '^Owner: CN=Android Debug' <<< "$listing"; then
+            echo "::error::The configured key is an Android Debug key"
+            exit 1
+          fi
+          actual="$(grep -m1 'SHA256:' <<< "$listing" | cut -d: -f2- | tr -d ': ' | tr 'A-F' 'a-f')"
+          if [[ ! "$actual" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Could not read the signing certificate fingerprint"
+            exit 1
+          fi
+          echo "Release certificate SHA-256: $actual"
+          if [[ -z "$RELEASE_CERT_SHA256" ]]; then
+            echo "::error::Set repository variable RELEASE_CERT_SHA256 to the public fingerprint above"
+            exit 1
+          fi
+          expected="$(printf '%s' "$RELEASE_CERT_SHA256" | tr -d ': ' | tr 'A-Z' 'a-z' | sed 's/^sha256//')"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::The configured certificate does not match RELEASE_CERT_SHA256"
+            exit 1
+          fi
 
   release:
     name: Build, sign and publish
