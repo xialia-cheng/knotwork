@@ -22,7 +22,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
-          TARGET_SHA: 7f35cbbdb069fdf3bcd904c8eca4a25d08d310c9
+          TARGET_SHA: 19ec280786f7e019b89a8140956696367f02cd07
         run: |
           set -euo pipefail
           folder="$RUNNER_TEMP/signed-apk"
