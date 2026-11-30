@@ -301,9 +301,19 @@ class Smoke:
         check(buttons and all(not enabled_action(n) for n in buttons), "Replace was enabled without confirmation")
         for attempt in range(3):
             self.type_into(field, "REPLACE", replace=attempt > 0)
-            time.sleep(0.5)
-            nodes = ui_nodes()
-            if any(label(n) == "Replace" and enabled_action(n) for n in nodes):
+            enabled = False
+            nodes = []
+            settle_until = time.monotonic() + 3
+            while time.monotonic() < settle_until:
+                try:
+                    _, nodes = self.snapshot_tree()
+                    if any(label(n) == "Replace" and enabled_action(n) for n in nodes):
+                        enabled = True
+                        break
+                except (RuntimeError, ValueError, ET.ParseError, subprocess.TimeoutExpired):
+                    pass
+                time.sleep(0.4)
+            if enabled:
                 break
             fields = [n for n in nodes if edit_field(n)]
             if fields:
