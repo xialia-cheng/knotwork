@@ -1,34 +1,49 @@
-# Zhiwen (织问)
-
-[![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
-[![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.14.0-orange.svg)
-![Android API](https://img.shields.io/badge/Android-API%2034%2B-3DDC84.svg?logo=android)
-
-**Zhiwen (织问)** is an open-source Android app for on-device AI chat and
-visual workflows. Build, inspect, and reuse the steps that answer a request.
-
-> **Upstream credits.** Zhiwen is an independent fork of
-> [Knotwork](https://github.com/alexeyw/knotwork), created by
-> [Aleksei Volodin (@alexeyw)](https://github.com/alexeyw) and developed with the
-> Knotwork contributors. Thank you for making the original project open source.
-> [Apache 2.0 license](LICENSE) · [Copyright and third-party notices](NOTICE)
-
-Zhiwen is in pre-release. [Build from source](#build-from-source) to try the
-current code, see the earlier [`zh-latest` preview](https://github.com/xialia-cheng/knotwork/releases/tag/zh-latest),
-or ask a question in [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
-
-<!--
-  Hero visual: an on-device Share Handler demo loop (light/dark). Keep the
-  <picture> element so prefers-color-scheme swaps the theme on GitHub.
--->
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-share-handler-dark.gif">
-    <img alt="Sharing a page into Zhiwen: the Share Handler pipeline runs on-device and captures it to the workspace inbox" src="docs/images/hero-share-handler.gif" width="300">
-  </picture>
+  <img src="brand/review/launcher-rounded.png" width="144" height="144" alt="Zhiwen app icon">
 </p>
+
+<h1 align="center">织问 · Zhiwen</h1>
+
+<p align="center">
+  An open-source Android app for on-device AI chat and visual workflows.<br>
+  Build, inspect, and reuse the steps that answer a request.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 license"></a>
+  <a href="#pre-release-notice"><img src="https://img.shields.io/badge/version-0.14.0-4d669a.svg?label=Source" alt="Source version 0.14.0"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="Android 14 or newer"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-7652a4?logo=kotlin&amp;logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-4d669a?logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose">
+  <a href="https://github.com/xialia-cheng/knotwork/releases"><img src="https://img.shields.io/github/downloads/xialia-cheng/knotwork/total?label=Downloads&amp;color=4d669a" alt="GitHub release downloads"></a>
+</p>
+
+<p align="center">
+  <a href="#downloads-and-updates"><strong>Download APK</strong></a> ·
+  <a href="#see-it-work">Features &amp; demo</a> ·
+  <a href="#privacy">Privacy &amp; networking</a> ·
+  <a href="#build-from-source">Build from source</a>
+</p>
+
+<p align="center">
+  <strong>Upstream credits</strong><br>
+  Zhiwen is an independent fork of <a href="https://github.com/alexeyw/knotwork">Knotwork</a>.
+  Thanks to <a href="https://github.com/alexeyw">Aleksei Volodin</a> and the contributors.
+  <a href="NOTICE">Notices</a>
+</p>
+
+---
+
+## Downloads and updates
+
+Zhiwen is in pre-release. The available
+[preview APK (`zh-latest`)](https://github.com/xialia-cheng/knotwork/releases/tag/zh-latest)
+is an earlier build. To try the current code, [build from source](#build-from-source).
+See [installation and migration](#from-a-release-build) for package details,
+or ask a question in [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
 
 ## What it is
 
@@ -61,6 +76,13 @@ model, and integration constraints.
 The **Share Handler** demo from upstream Knotwork turns a shared article into
 a structured note with an on-device model, then asks before saving it to the
 workspace.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-share-handler-dark.gif">
+    <img alt="Share Handler demo from upstream Knotwork that creates a note on the device" src="docs/images/hero-share-handler.gif" width="300">
+  </picture>
+</p>
 
 https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
 
@@ -220,6 +242,9 @@ flavour remains available for development and includes opt-in Firebase
 Crashlytics. [Build and signing details](docs/release.md#signing-identities-by-channel)
 
 ### Build from source
+
+[![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
+[![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
 
 ```bash
 git clone https://github.com/xialia-cheng/knotwork.git
