@@ -11,7 +11,9 @@ import app.knotwork.android.data.tools.local.executors.FindFilesExecutor
 import app.knotwork.android.data.tools.local.executors.HttpRequestExecutor
 import app.knotwork.android.data.tools.local.executors.ListFilesExecutor
 import app.knotwork.android.data.tools.local.executors.ReadFileExecutor
+import app.knotwork.android.data.tools.local.executors.SerpApiSearchExecutor
 import app.knotwork.android.data.tools.local.executors.WriteFileExecutor
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.models.AgentTool
 import app.knotwork.android.domain.models.McpServerConfig
 import app.knotwork.android.domain.models.ToolExecutionContext
@@ -85,6 +87,7 @@ class ToolRepositoryImpl @Inject constructor(
         val baseTools = mutableListOf(
             scheduleTool,
             searchTool.asAgentTool().copy(risk = ToolRisk.READ_ONLY),
+            SerpApiSearchExecutor.descriptor(),
             workspaceReadTool(
                 name = ReadFileExecutor.TOOL_NAME,
                 description = ReadFileExecutor.DESCRIPTION,
@@ -272,9 +275,9 @@ class ToolRepositoryImpl @Inject constructor(
      * user's order serves. Listing either would put one tool's description in the
      * prompt for a call that runs another.
      *
-     * Two built-ins are additionally withheld by a restriction of their own: `http_request`
-     * while no domain is allowlisted, and `search_tool` while "Block network from local
-     * model" is on.
+     * The catalogue requires an allowlisted domain for `http_request` and an authenticated
+     * SerpApi MCP configuration for `serpapi_web_search`. Both search tools are withheld
+     * while "Block network from local model" is on.
      *
      * @return A list of [AgentTool] representing all tools currently available to the agent.
      */
@@ -293,11 +296,13 @@ class ToolRepositoryImpl @Inject constructor(
         // half the answer — a pipeline node bound to `search_tool` by name never reads this
         // catalogue — so the tool refuses the call itself as well (see `SearchTool`).
         val localOnlyMode = networkSettings.blockNetworkFromLocalModel.first()
+        val webSearchUnavailable = localOnlyMode || SerpApiSearchExecutor.configuredServer(distinctMcpConfigs()) == null
         val allLocal = getAllLocalTools()
         val availableLocal = allLocal.filter { tool ->
             tool.name !in disabledLocal &&
                 !(httpDisabled && tool.name == HttpRequestExecutor.TOOL_NAME) &&
-                !(localOnlyMode && tool.name == SearchTool.TOOL_NAME)
+                !(localOnlyMode && tool.name == SearchTool.TOOL_NAME) &&
+                !(webSearchUnavailable && tool.name == WebSearchTool.TOOL_NAME)
         }
 
         // The local names are taken from the unfiltered list on purpose: a disabled or

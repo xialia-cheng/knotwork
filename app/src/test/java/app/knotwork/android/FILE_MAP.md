@@ -282,6 +282,7 @@ Only Kotlin files appear inside the generated blocks.
         - `ReadFileExecutorTest.kt` - Unit tests for `ReadFileExecutor`.
         - `ScheduleTaskExecutorTest.kt` - Unit tests for `ScheduleTaskExecutor`.
         - `SearchToolExecutorTest.kt` - Unit tests for `SearchToolExecutor`.
+        - `SerpApiSearchExecutorTest.kt` - Exercises fixed-endpoint dispatch and citation normalization with offline MCP fixtures.
         - `WriteFileExecutorTest.kt` - Unit tests for `WriteFileExecutor`.
       - `LocalAppFunctionManagerTest.kt` - Unit tests for `LocalAppFunctionManager`.
       - `SearchToolTest.kt` - Unit tests for `SearchTool`.

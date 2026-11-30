@@ -1,6 +1,7 @@
 package app.knotwork.android.data.mcp
 
 import android.util.Log
+import app.knotwork.android.data.tools.local.executors.SerpApiSearchExecutor
 import app.knotwork.android.domain.constants.SettingsDefaults
 import app.knotwork.android.domain.models.McpAuth
 import app.knotwork.android.domain.models.McpServerConfig
@@ -349,6 +350,25 @@ class KoogMcpClientSessionTest {
      * the app — the same way `http_request` cuts a response body — instead of being
      * handed on whole.
      */
+    @Test
+    fun `SerpApi text content survives the real MCP transport encoding`() = runTest {
+        callResultText = """
+            {"organic_results":[{"title":"Source","link":"https://example.org/report","snippet":"Summary"}]}
+        """.trimIndent()
+        start()
+        val client = KoogMcpClient()
+        client.connect(McpServerConfig(url = server.url("/mcp").toString(), transport = McpTransport.STREAMABLE_HTTP))
+
+        try {
+            val raw = client.executeTool("echo", """{"message":"query"}""")
+            val normalized = JSONObject(SerpApiSearchExecutor.normalize(raw))
+            val citation = normalized.getJSONArray("results").getJSONObject(0)
+            assertEquals("https://example.org/report", citation.getString("url"))
+        } finally {
+            client.disconnect()
+        }
+    }
+
     @Test
     fun `given a tool result longer than the budget when executeTool then the result is cut with a marker`() = runTest {
         callResultText = "x".repeat(OVERSIZED_RESULT_CHARS)

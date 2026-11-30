@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.engine.executors
 
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.engine.LlmInferenceEngine
 import app.knotwork.android.domain.engine.structured.CloudStructuredInferenceClientFactory
 import app.knotwork.android.domain.engine.structured.StructuredInferenceClient
@@ -107,6 +108,27 @@ class ToolNodeExecutorTest {
         // Default risk for tests that don't care about the HITL gate. Individual
         // tests override `getRisk(...)` to drive the gate explicitly.
         coEvery { toolRepository.getRisk(any(), any()) } returns ToolRisk.READ_ONLY
+    }
+
+    @Test
+    fun `fixed web search asks before sending without invoking a model`() = runTest {
+        every { settingsRepository.toolApprovalPolicy } returns flowOf(ToolApprovalPolicy.NeverPrompt)
+        val tool = WebSearchTool.TOOL_NAME
+        val node = NodeModel("search", NodeType.TOOL, 0f, 0f, toolName = tool)
+        coEvery { toolRepository.getRisk(tool, any()) } returns ToolRisk.SENSITIVE
+        coEvery { toolRepository.executeTool(tool, any(), any()) } returns "citations"
+
+        val job = launch { executor.execute(node, "气候报告", "session-1", "").toList() }
+        runCurrent()
+
+        coVerify(exactly = 0) { toolRepository.executeTool(any(), any(), any()) }
+        coVerify(exactly = 0) { loadModelUseCase(any()) }
+
+        assertTrue(executor.resumeWithApproval("session-1", liveRequestId(), isApproved = true))
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { toolRepository.executeTool(tool, """{"query":"气候报告"}""", any()) }
+        job.join()
     }
 
     @Test

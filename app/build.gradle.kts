@@ -1252,6 +1252,7 @@ val browserEditorToolsModuleFile =
 val browserEditorClassSourceFiles: Set<File> = buildSet {
     addAll(fileTree("$projectDir/src/main/java/app/knotwork/android/data/prompt") { include("**/*.kt") }.files)
     addAll(fileTree("$projectDir/src/main/java/app/knotwork/android/data/tools/local") { include("**/*.kt") }.files)
+    add(file("$projectDir/src/main/java/app/knotwork/android/domain/constants/WebSearchTool.kt"))
 }
 // The bundled presets and prompt templates the editor carries, plus the catalogue
 // that orders the presets.

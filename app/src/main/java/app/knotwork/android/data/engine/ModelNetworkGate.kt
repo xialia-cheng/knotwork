@@ -23,7 +23,7 @@ import javax.inject.Singleton
  * embedding provider checked it at all — nor did the Ollama embedding client check the
  * cleartext rule. A new client that talks to a model belongs behind this gate.
  *
- * **One tool is behind it too, and the asymmetry is deliberate.** MCP servers and
+ * The built-in Wikipedia search also uses this gate. General MCP servers and
  * `http_request` stay outside: each is opt-in and carries its own control — a server the
  * user added by URL, an allowlist that is empty until a destination is opted in, and a
  * confirmation on every call. The built-in `search_tool` has none of those. It is on from
@@ -32,6 +32,7 @@ import javax.inject.Singleton
  * switch on the Tools screen is the whole of its control. A restriction named "block
  * network from local model" that left a model-composed query reaching wikipedia.org would
  * be false by its own name, so [networkToolRefusal] closes that path with the rest.
+ * The opt-in SerpApi integration also respects this restriction.
  *
  * @property networkSettings Source of the restriction flag and the approved cleartext
  *   origins, both read on every call so a change applies to the next request.
@@ -106,8 +107,7 @@ class ModelNetworkGate @Inject constructor(private val networkSettings: NetworkS
      * Decides whether a built-in tool that reaches the network on its own may run.
      *
      * Applies to the tools the restriction owns rather than the ones with their own
-     * controls — today that is `search_tool` alone (see the class KDoc for why the set is
-     * not "every tool"). Returned as text because a tool refusal is read by the model, not
+     * controls — the Wikipedia and SerpApi lookups. Returned as text because a tool refusal is read by the model, not
      * by a client factory: the run continues with a result that says why, instead of
      * failing the node.
      *

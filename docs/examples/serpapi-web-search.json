@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "serpapi_web_search",
+  "name": "联网搜索（SerpApi）",
+  "description": "将确认后的查询发送至已配置的 SerpApi MCP，返回标题、网址和摘要。",
+  "category": "other",
+  "tags": [
+    "research",
+    "tools"
+  ],
+  "updatedAt": 1795996800000,
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "INPUT",
+      "position": {
+        "x": 80,
+        "y": 200
+      },
+      "label": "输入搜索词",
+      "config": {
+        "systemPrompt": null,
+        "cloudProvider": null,
+        "modelPath": null,
+        "toolName": null,
+        "targetPipelineId": null,
+        "skillId": null,
+        "clarificationTimeoutMs": null,
+        "conditionPrompt": null,
+        "conditionKeywords": null,
+        "conditionComplexity": null,
+        "conditionHasImage": null
+      },
+      "contextConfig": {
+        "chatHistory": false,
+        "originalTask": false,
+        "nodeInput": true,
+        "longTermMemory": false,
+        "toolResults": false
+      },
+      "nodeConfig": {
+        "v": 1,
+        "type": "INPUT",
+        "title": "输入搜索词",
+        "inputName": "user.message"
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "TOOL",
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "label": "查询 SerpApi",
+      "config": {
+        "systemPrompt": null,
+        "cloudProvider": null,
+        "modelPath": null,
+        "toolName": "serpapi_web_search",
+        "targetPipelineId": null,
+        "skillId": null,
+        "clarificationTimeoutMs": null,
+        "conditionPrompt": null,
+        "conditionKeywords": null,
+        "conditionComplexity": null,
+        "conditionHasImage": null,
+        "alwaysConfirm": true
+      },
+      "contextConfig": {
+        "chatHistory": false,
+        "originalTask": false,
+        "nodeInput": true,
+        "longTermMemory": false,
+        "toolResults": false
+      },
+      "nodeConfig": {
+        "v": 1,
+        "type": "TOOL",
+        "title": "查询 SerpApi",
+        "toolId": "serpapi_web_search",
+        "argumentMapping": [],
+        "alwaysConfirm": true
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "OUTPUT",
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "label": "输出来源",
+      "config": {
+        "systemPrompt": null,
+        "cloudProvider": null,
+        "modelPath": null,
+        "toolName": null,
+        "targetPipelineId": null,
+        "skillId": null,
+        "clarificationTimeoutMs": null,
+        "conditionPrompt": null,
+        "conditionKeywords": null,
+        "conditionComplexity": null,
+        "conditionHasImage": null
+      },
+      "contextConfig": {
+        "chatHistory": false,
+        "originalTask": false,
+        "nodeInput": true,
+        "longTermMemory": false,
+        "toolResults": false
+      },
+      "nodeConfig": {
+        "v": 1,
+        "type": "OUTPUT",
+        "title": "输出来源",
+        "format": "PLAIN_TEXT",
+        "systemPrompt": ""
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-1",
+      "fromNodeId": "node-1",
+      "toNodeId": "node-3",
+      "label": null
+    },
+    {
+      "id": "link-2",
+      "fromNodeId": "node-3",
+      "toNodeId": "node-4",
+      "label": null
+    }
+  ]
+}

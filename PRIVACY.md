@@ -194,8 +194,8 @@ is anonymous.
 
 ### 3.4 Outbound requests from tools
 
-Two built-in tools reach a destination of their own, and this section is about
-those two. A third tool also leaves the device — `delegate_task` — but it goes
+This section covers Wikipedia lookup, SerpApi search and outbound HTTP.
+The `delegate_task` tool also leaves the device and goes
 to the cloud provider whose key you entered, so it is described in section 3.1
 with the other paths to that provider. Every remaining built-in works inside the
 device: the workspace tools read and write files here, and `schedule_task` only
@@ -222,6 +222,14 @@ own switch on the **Tools** screen.
 On Android 16 and later the same lookup is also published to other apps as an
 AppFunction (`search`), which only a privileged system agent can call. Such a
 call goes out exactly like the agent's own, and the same two switches stop it.
+
+**`serpapi_web_search` — optional SerpApi lookup.** The app uses the configured
+SerpApi MCP connection with Bearer authentication. It displays the query for
+approval before sending it. The dedicated workflow sends its upstream search
+phrase directly, without adding chat history or memory. The provider receives
+the query, authentication header and the connection's IP address. The app uses
+the MCP credential store for the token and returns titles, links and summaries.
+The local-only network switch or the tool's switch can block the lookup.
 
 **`http_request` — off until you name a destination.** It can reach only hosts
 you have added to the allowed-domains list; while that list is empty the tool
