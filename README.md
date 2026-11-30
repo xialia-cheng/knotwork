@@ -1,17 +1,18 @@
-# Zhiwen (织问) — on-device AI agent for Android
+# Zhiwen (织问)
 
 [![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
 [![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.14.0-orange.svg)
 ![Android API](https://img.shields.io/badge/Android-API%2034%2B-3DDC84.svg?logo=android)
-[![Google Play](https://img.shields.io/badge/Google%20Play-available-3DDC84.svg?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=app.knotwork.android)
-[![F-Droid](https://img.shields.io/f-droid/v/app.knotwork.android.svg?logo=fdroid&logoColor=white)](https://f-droid.org/packages/app.knotwork.android/)
 
-> **An AI agent you build, not just prompt.** A local-first Android agent whose
-> behaviour you assemble from explicit, verifiable blocks — and by default every
-> risky action waits for your confirmation. Its model runs on the phone, so a
-> typical conversation never leaves the device.
+**Zhiwen (织问)** is an open-source Android app for on-device AI chat and
+visual workflows. Based on [Knotwork](https://github.com/alexeyw/knotwork),
+it lets you build, inspect, and reuse the steps that answer a request.
+
+Zhiwen is in pre-release. [Build from source](#build-from-source) to try the
+current code, see the earlier [`zh-latest` preview](https://github.com/xialia-cheng/knotwork/releases/tag/zh-latest),
+or ask a question in [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
 
 <!--
   Hero visual: an on-device Share Handler demo loop (light/dark). Keep the
@@ -26,61 +27,37 @@
 
 ## What it is
 
-Zhiwen is an Android app that runs a language model on your phone and lets
-you decide what happens to a request on the way to an answer. Inference runs
-**on-device** through [LiteRT-LM](https://ai.google.dev/edge) (Google's
-on-device runtime, formerly TensorFlow Lite); a cloud model is used only once you
-add its key.
+A **pipeline** is a workflow made of steps that receive input, run a model or a
+tool, make routing decisions, and return a result. Build pipelines in the Android
+app or edit them in the standalone [browser editor](pipeline-editor.html).
+With DeepSeek configured, you can draft a new pipeline from a sentence and
+review it before saving.
 
-Every conversation goes through a pipeline — what Tasker, n8n or Zapier would
-call a *workflow*: a graph of typed nodes (input, on-device LLM, optional cloud
-LLM, tool calls, routing, decomposition, evaluation, clarifications, output)
-that you edit in the app or in a standalone browser editor. By default, a
-sensitive or destructive tool call — writing a file, calling a tool on an MCP
-server — shows you the call and waits for your answer.
+Run a compatible model on your device with [LiteRT-LM](https://ai.google.dev/edge).
+You can also configure a cloud model or connect a Model Context Protocol (MCP)
+server. Steps that use those services can send data to them. By default, Zhiwen
+shows you sensitive or destructive tool calls and waits for your approval
+before running them.
+[Privacy policy](PRIVACY.md)
 
 ## Who it's for
 
-Zhiwen is for someone with a recent Android phone who already uses Tasker,
-Obsidian, Home Assistant or a local model, and who wants to see and change what
-their agent does with their data.
-
-It is deliberately **not** a mass-market "ask a question, get an answer"
-assistant. Gemini already does that for free and is built into the OS.
-
-## When Zhiwen is not the right tool
-
-- You want a chat window onto a model running on your own server. Zhiwen can
-  use that server, but the server's own client is simpler if the chat is all you
-  need.
-- You want quick answers to questions. The assistant built into your phone is
-  free and already there.
-- Your phone cannot spare about 2 GB of RAM for a model. The app still works
-  with a cloud provider or your own server, but then the main reason to use it
-  is gone.
-- You want an agent that writes and runs its own code, or operates other apps'
-  screens for you. Zhiwen does neither, and neither is planned.
+Zhiwen is for people who want to turn repeatable tasks into workflows, from
+organizing notes to processing articles shared from other apps. The app supports
+Simplified Chinese, English, Spanish, and Russian.
 
 ## Known limitations
 
-What the app does not do, and what would change each item, is kept in one list:
-[docs/faq.md § Known limitations](docs/faq.md#known-limitations).
+See [Known limitations in the FAQ](docs/faq.md#known-limitations) for device,
+model, and integration constraints.
 
 ## See it work
 
-The **Share Handler** scenario is a good one-glance picture of the whole idea:
-share an article, a message, or a screenshot to Zhiwen from any app, and an
-on-device model turns it into a clean, structured note in your inbox — pausing
-to ask before it writes the file.
-
-On first launch you pick a ready-made scenario. Zhiwen makes its pipeline your
-default, sets up the entry point it uses and downloads the model it needs,
-showing the size and progress, then opens a working chat. **Start from
-scratch** skips this.
+The **Share Handler** demo shows a workflow turning a shared article into a
+structured note with an on-device model, then asking for approval before saving
+the note to the workspace.
 
 https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
-
-> The animation at the top is a screen recording from a phone.
 
 ## Highlights
 
