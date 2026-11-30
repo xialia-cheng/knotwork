@@ -238,6 +238,7 @@ fun ChatHomeScreen(
     val copyTooLargeMessage = stringResource(app.knotwork.design.R.string.knotwork_copy_too_long)
     val importFailedTemplate = stringResource(R.string.chat_import_failed)
     val importUnreadableMessage = stringResource(R.string.chat_import_unreadable)
+    val importTooLargeTemplate = stringResource(R.string.common_import_too_large)
     val reportCopiedMessage = stringResource(R.string.chat_report_snackbar_copied)
     val reportNoBrowserMessage = stringResource(R.string.chat_report_snackbar_no_browser)
     val savedToMemoryMessage = stringResource(R.string.chat_snackbar_saved_to_memory)
@@ -365,10 +366,7 @@ fun ChatHomeScreen(
             }
             when {
                 read is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
-                    context.getString(
-                        R.string.common_import_too_large,
-                        Formatter.formatShortFileSize(context, limitBytes),
-                    ),
+                    importTooLargeTemplate.format(Formatter.formatShortFileSize(context, limitBytes)),
                 )
                 read !is BoundedText.Read || read.text.isBlank() ->
                     snackbarHostState.showSnackbar(message = importUnreadableMessage)

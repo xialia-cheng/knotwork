@@ -68,6 +68,7 @@ fun PromptLibraryScreen(
     val editorStrings = promptEditorStrings()
     val resolvedErrorMessage = uiState.errorMessage?.asString()
     val genericErrorMessage = stringResource(R.string.errors_generic_unexpected)
+    val importTooLargeTemplate = stringResource(R.string.common_import_too_large)
     val viewState = remember(uiState, strings.subtitleFormat, resolvedErrorMessage) {
         uiState.toViewState(
             subtitleFormat = strings.subtitleFormat,
@@ -102,10 +103,7 @@ fun PromptLibraryScreen(
             }
             when (document) {
                 is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
-                    context.getString(
-                        R.string.common_import_too_large,
-                        Formatter.formatShortFileSize(context, document.limitBytes),
-                    ),
+                    importTooLargeTemplate.format(Formatter.formatShortFileSize(context, document.limitBytes)),
                 )
                 null -> viewModel.onFileUnreadable()
                 is BoundedText.Read -> {
