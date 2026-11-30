@@ -150,7 +150,7 @@ class VersionSourcesCheckerTest {
         val violations = VersionSourcesChecker.check("0.8.0", stale, changelog, security, roadmap)
 
         assertEquals(1, violations.size)
-        assertTrue(violations[0].contains("Pre-release"))
+        assertTrue(violations[0].contains("compatibility section"))
         assertTrue(violations[0].contains("`0.7.3`"))
     }
 

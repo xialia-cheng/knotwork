@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 b2c52458c63a052f767a979ad0af6ff70dcd88e49fd4f245f03f8dd99f605c4c -->
+<!-- translation of docs/faq.md, sha256 851f00ffcc44a85e45aa0b33cd932d55360511bb4cb53922959114510428130b -->
 <!-- en: frequently-asked-questions -->
 # 常见问题
 

@@ -61,7 +61,7 @@ object VersionSourcesChecker {
         RegexOption.MULTILINE,
     )
 
-    /** The pre-release sentence in `README.md`, which names the version in prose. */
+    /** The version sentence in `README.md`, which names the version in prose. */
     private val README_PROSE = Regex("""currently at \*\*version ([0-9][0-9A-Za-z.\-]*)\*\*""")
 
     /** The release line named at the top of `docs/roadmap.md`. */
@@ -209,13 +209,13 @@ object VersionSourcesChecker {
 
     /** The current version sentence in the README, which names the version in prose. */
     private val PROSE_SOURCE = Source(
-        "The pre-release sentence in `README.md`",
+        "The version sentence in `README.md`",
         "Update \"currently at **version …**\" in the compatibility section; see `docs/release.md`.",
     )
 
     /** The release line the roadmap says it is describing. */
     private val ROADMAP_SOURCE = Source(
-        "The pre-release line in `docs/roadmap.md`",
+        "The release line in `docs/roadmap.md`",
         "Update \"The current stable line (`X.Y.x`)\" to the shipping line.",
     )
 
