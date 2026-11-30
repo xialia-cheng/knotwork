@@ -21,7 +21,10 @@ def shell(*args, timeout=30):
 
 
 def dump():
-    raw = adb("exec-out", "uiautomator", "dump", "/dev/tty").decode(errors="replace")
+    raw = subprocess.run(
+        ["adb", "exec-out", "uiautomator", "dump", "/dev/tty"],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=25, check=False,
+    ).stdout.decode(errors="replace")
     xml = re.search(r"<hierarchy\b.*</hierarchy>", raw, re.DOTALL)
     return ET.fromstring(xml.group(0)) if xml else None
 
@@ -65,22 +68,31 @@ def capture(label):
         (output / f"{label}.xml").write_text(ET.tostring(tree, encoding="unicode"))
 
 
-def open_font_picker():
-    tap(await_node("更多"))
-    tap(await_node("设置"))
-    for _ in range(10):
+def scroll_to(*labels):
+    for _ in range(12):
         tree = dump()
         if tree is None:
             continue
-        if any(visible_node(tree, label) is not None for label in (SYSTEM, CLASSIC)):
-            return
-        scroller = next(node for node in tree.iter("node") if node.get("scrollable") == "true")
+        for label in labels:
+            node = visible_node(tree, label)
+            if node is not None:
+                return node
+        scroller = next((node for node in tree.iter("node") if node.get("scrollable") == "true"), None)
+        if scroller is None:
+            time.sleep(1)
+            continue
         left, top, right, bottom = coordinates(scroller)
         x = str((left + right) // 2)
         height = bottom - top
         shell("input", "swipe", x, str(top + height * 4 // 5), x, str(top + height // 4), "420")
-    capture("missing-font-picker")
-    raise AssertionError("Font picker was not visible after scrolling Settings")
+    capture("missing-scroll-target")
+    raise AssertionError(f"Did not reach {labels!r} after scrolling")
+
+
+def open_font_picker():
+    tap(await_node("更多"))
+    tap(scroll_to("设置"))
+    scroll_to(SYSTEM, CLASSIC)
 
 
 def launch():
