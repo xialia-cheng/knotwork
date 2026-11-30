@@ -119,7 +119,7 @@
         "does-memory-move-to-a-new-phone": 12644,
         "why-doesnt-a-memory-i-know-exists-come-back": 12921,
         "known-limitations": 13091,
-        "see-also": 14298
+        "see-also": 14289
       },
       "links": {
         "troubleshooting.md": {"kind": "bundled", "id": "troubleshooting", "anchor": null},
@@ -176,7 +176,7 @@
         "user-guide.md#browsing-long-term-memory": {"kind": "repository", "path": "docs/user-guide.md", "anchor": "browsing-long-term-memory"},
         "user-guide.md#moving-memory-to-another-device-export--import": {"kind": "repository", "path": "docs/user-guide.md", "anchor": "moving-memory-to-another-device-export--import"},
         "troubleshooting.md#memory-search-isnt-finding-an-obvious-entry": {"kind": "bundled", "id": "troubleshooting", "anchor": "memory-search-isnt-finding-an-obvious-entry"},
-        "../README.md#pre-release-notice": {"kind": "repository", "path": "README.md", "anchor": "pre-release-notice"},
+        "../README.md#release-and-compatibility": {"kind": "repository", "path": "README.md", "anchor": "release-and-compatibility"},
         "../README.md#who-its-for": {"kind": "repository", "path": "README.md", "anchor": "who-its-for"},
         "../PRIVACY.md": {"kind": "repository", "path": "PRIVACY.md", "anchor": null},
         "../SECURITY.md": {"kind": "repository", "path": "SECURITY.md", "anchor": null}
