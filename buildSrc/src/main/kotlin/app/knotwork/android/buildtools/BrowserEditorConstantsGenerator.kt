@@ -153,11 +153,13 @@ object BrowserEditorConstantsGenerator {
      * @property presetCatalog Content of `domain/constants/BundledPresetCatalog.kt`, which owns the
      *   display order.
      * @property promptTemplates Content of every JSON file under `assets/presets/prompts/`, keyed by file name.
+     * @property presetDisplayCopy JSON of translated catalogue names and descriptions, keyed by preset id.
      */
     data class BundledPresetSources(
         val pipelinePresets: Map<String, String>,
         val presetCatalog: String,
         val promptTemplates: Map<String, String>,
+        val presetDisplayCopy: String,
     )
 
     // ------------------------------------------------------------------ //
@@ -265,7 +267,10 @@ object BrowserEditorConstantsGenerator {
             BLOCK_PROMPT_VARIABLES to emitPromptVariables(providerKeys),
             BLOCK_AVAILABLE_TOOLS to emitAvailableTools(toolIds),
             BLOCK_DEFAULT_PROMPTS to emitDefaultPrompts(defaultPromptsSource),
-            BLOCK_PIPELINE_PRESETS to emitPipelinePresets(presets.pipelinePresets, presets.presetCatalog),
+            BLOCK_PIPELINE_PRESETS to (
+                emitPipelinePresets(presets.pipelinePresets, presets.presetCatalog) +
+                    "\n\n    const BUILTIN_PRESET_DISPLAY_COPY = ${escapeScriptClose(presets.presetDisplayCopy)};"
+                ),
             BLOCK_PROMPT_TEMPLATES to emitPromptTemplates(presets.promptTemplates),
         )
     }

@@ -5838,6 +5838,8 @@
             ]
         }
     ];
+
+    const BUILTIN_PRESET_DISPLAY_COPY = {"clarify_then_act":{"name":{"en":"Clarify, then act","zh":"\u5148\u6f84\u6e05\u518d\u884c\u52a8"},"description":{"en":"Pauses to ask one clarifying question when the request is ambiguous, then answers locally with the disambiguated input. Useful when the user's intent is often underspecified.","zh":"\u8bf7\u6c42\u542b\u7cca\u65f6\u5148\u95ee\u4e00\u4e2a\u6f84\u6e05\u95ee\u9898\uff0c\u518d\u62ff\u8865\u5168\u540e\u7684\u8f93\u5165\u5728\u672c\u673a\u4f5c\u7b54\u3002\u9002\u5408\u610f\u56fe\u7ecf\u5e38\u8bf4\u4e0d\u6e05\u7684\u573a\u666f\u3002"}},"cloud_assist":{"name":{"en":"Cloud-assisted chat","zh":"\u4e91\u7aef\u5bf9\u8bdd"},"description":{"en":"Cloud LLM with full conversation history and long-term memory. Use when you need broader knowledge, longer context, or stronger reasoning than the on-device model can offer.","zh":"\u4e91\u7aef\u6a21\u578b\u5e26\u7740\u5b8c\u6574\u804a\u5929\u8bb0\u5f55\u548c\u957f\u671f\u8bb0\u5fc6\u3002\u9700\u8981\u6bd4\u672c\u5730\u6a21\u578b\u66f4\u5e7f\u7684\u77e5\u8bc6\u3001\u66f4\u957f\u7684\u4e0a\u4e0b\u6587\u6216\u66f4\u5f3a\u7684\u63a8\u7406\u65f6\u7528\u5b83\u3002"}},"local_only_qa":{"name":{"en":"Local-only Q&A","zh":"\u672c\u673a\u95ee\u7b54"},"description":{"en":"Single-turn answers handled entirely by the on-device model. No network, no tools. Best for quick factual questions when you want privacy and predictable latency.","zh":"\u4e00\u95ee\u4e00\u7b54\u5168\u5728\u672c\u673a\u6a21\u578b\u4e0a\u5b8c\u6210\uff0c\u4e0d\u8054\u7f51\u3001\u4e0d\u8c03\u5de5\u5177\u3002\u60f3\u8981\u9690\u79c1\u3001\u60f3\u8981\u7a33\u5b9a\u54cd\u5e94\u901f\u5ea6\u7684\u5feb\u901f\u4e8b\u5b9e\u95ee\u7b54\u5c31\u7528\u5b83\u3002"}},"multi_step_research":{"name":{"en":"Multi-step research","zh":"\u5206\u6b65\u8c03\u7814"},"description":{"en":"Decomposes the request into subtasks, then loops over each subtask through a cloud LLM via the queue processor. The Done branch leaves the loop and produces the final answer.","zh":"\u5148\u628a\u8bf7\u6c42\u62c6\u6210\u5b50\u4efb\u52a1\uff0c\u518d\u7528\u961f\u5217\u5904\u7406\u5668\u8ba9\u4e91\u7aef\u6a21\u578b\u9010\u4e2a\u8dd1\u5b8c\uff1b\u8d70\u300c\u5b8c\u6210\u300d\u5206\u652f\u79bb\u5f00\u5faa\u73af\u5e76\u7ed9\u51fa\u6700\u7ec8\u7b54\u6848\u3002"}},"routed_local_cloud":{"name":{"en":"Routed local + cloud","zh":"\u672c\u673a\u4e91\u7aef\u5206\u6d41"},"description":{"en":"An intent router classifies the request and sends simple queries to the on-device model and complex ones to the cloud. Balances latency and capability without the user having to choose.","zh":"\u610f\u56fe\u8def\u7531\u5148\u7ed9\u8bf7\u6c42\u5206\u7c7b\uff1a\u7b80\u5355\u7684\u4ea4\u672c\u5730\u6a21\u578b\uff0c\u590d\u6742\u7684\u4ea4\u4e91\u7aef\u3002\u901f\u5ea6\u4e0e\u80fd\u529b\u81ea\u52a8\u5e73\u8861\uff0c\u4e0d\u7528\u4f60\u624b\u52a8\u9009\u3002"}},"share_handler":{"name":{"en":"Share Handler","zh":"\u5206\u4eab\u6536\u7eb3"},"description":{"en":"Share anything to the agent and it becomes a clean, structured note in your inbox. Asks before writing files.","zh":"\u628a\u4efb\u4f55\u5185\u5bb9\u5206\u4eab\u7ed9\u667a\u80fd\u4f53\uff0c\u5b83\u6574\u7406\u6210\u7ed3\u6784\u6e05\u6670\u7684\u7b14\u8bb0\u5b58\u8fdb\u6536\u4ef6\u7bb1\uff1b\u5199\u6587\u4ef6\u524d\u4f1a\u5148\u95ee\u4f60\u3002"}},"showcase_full_agent":{"name":{"en":"Showcase \u2014 full agent","zh":"\u5c55\u793a\uff1a\u5b8c\u6574\u667a\u80fd\u4f53"},"description":{"en":"A vision intake step turns any attached image into text up front, then the full breadth of the on-device agent runs: intent routing (chat / factual / task), an IF-condition complexity gate, task and query decomposition feeding queue-processor loops, Wikipedia tool lookups, and research / task synthesis. Each subtask runs as a composed sub-pipeline (Clarify / Lookup / Act / Process) through PIPELINE nodes, including a human-in-the-loop clarification.","zh":"\u5148\u7528\u89c6\u89c9\u63a5\u5165\u628a\u9644\u56fe\u8f6c\u6210\u6587\u5b57\uff0c\u518d\u8dd1\u5b8c\u6574\u7684\u672c\u5730\u667a\u80fd\u4f53\uff1a\u610f\u56fe\u5206\u6d41\uff08\u95f2\u804a / \u67e5\u8d44\u6599 / \u6267\u884c\u4efb\u52a1\uff09\u3001\u7528\u6761\u4ef6\u8282\u70b9\u628a\u5173\u590d\u6742\u5ea6\u3001\u628a\u4efb\u52a1\u548c\u95ee\u9898\u62c6\u6210\u5b50\u4efb\u52a1\u4ea4\u7ed9\u961f\u5217\u5faa\u73af\u3001\u7528\u7ef4\u57fa\u767e\u79d1\u67e5\u8bc1\uff0c\u6700\u540e\u6c47\u603b\u8c03\u7814\u6216\u4efb\u52a1\u7ed3\u679c\u3002\u6bcf\u4e2a\u5b50\u4efb\u52a1\u90fd\u901a\u8fc7\u300c\u5b50\u6d41\u7a0b\u300d\u8282\u70b9\u8dd1\u4e00\u6bb5\u7ec4\u5408\u6d41\u7a0b\uff08\u6f84\u6e05 / \u67e5\u8bc1 / \u6267\u884c / \u5904\u7406\uff09\uff0c\u5176\u4e2d\u542b\u4e00\u6b21\u4eba\u5de5\u6f84\u6e05\u3002"}},"showcase_research_to_file":{"name":{"en":"Research to file","zh":"\u8c03\u7814\u6210\u6587"},"description":{"en":"End-to-end showcase: the local model turns your question into a Wikipedia lookup, distils the raw extract into clean facts, writes a short Markdown report into the agent workspace under reports/, and replies with the saved path. A working 'research \u2192 file in your hands' loop out of the box.","zh":"\u7aef\u5230\u7aef\u6f14\u793a\uff1a\u672c\u5730\u6a21\u578b\u628a\u4f60\u7684\u95ee\u9898\u53d8\u6210\u4e00\u6b21\u7ef4\u57fa\u767e\u79d1\u67e5\u8be2\uff0c\u628a\u539f\u6587\u63d0\u70bc\u6210\u5e72\u51c0\u7684\u4e8b\u5b9e\uff0c\u5f80\u667a\u80fd\u4f53\u5de5\u4f5c\u533a\u7684 reports/ \u76ee\u5f55\u5199\u4e00\u4efd\u7b80\u77ed Markdown \u62a5\u544a\uff0c\u518d\u628a\u4fdd\u5b58\u8def\u5f84\u56de\u7ed9\u4f60\u3002\u5f00\u7bb1\u5373\u7528\u7684\u300c\u8c03\u7814 \u2192 \u6587\u4ef6\u5230\u624b\u300d\u95ed\u73af\u3002"}},"styled_translation":{"name":{"en":"Styled Translation","zh":"\u98ce\u683c\u7ffb\u8bd1"},"description":{"en":"Translate messages while keeping their tone, register and dialect \u2014 not just the words. Runs entirely on-device.","zh":"\u7ffb\u8bd1\u65f6\u4fdd\u7559\u539f\u8bdd\u7684\u8bed\u6c14\u3001\u5206\u5bf8\u548c\u65b9\u8a00\u5473\u9053\uff0c\u800c\u4e0d\u53ea\u662f\u6362\u8bcd\u3002\u5168\u7a0b\u5728\u672c\u673a\u5b8c\u6210\u3002"}},"subtask_act":{"name":{"en":"Subtask \u2014 Act","zh":"\u5b50\u4efb\u52a1\uff1a\u6267\u884c"},"description":{"en":"Sub-pipeline for a task subtask that performs an action through a tool (auto-selected from the available tools, behind the usual confirmation gate). Used by the Showcase agent's Subtask Router.","zh":"\u7ed9\u9700\u8981\u52a8\u624b\u7684\u5b50\u4efb\u52a1\u7528\u7684\u5b50\u6d41\u7a0b\uff1a\u901a\u8fc7\u5de5\u5177\u5b8c\u6210\u52a8\u4f5c\uff08\u4ece\u53ef\u7528\u5de5\u5177\u91cc\u81ea\u52a8\u6311\uff0c\u7167\u4f8b\u5148\u8fc7\u786e\u8ba4\uff09\u3002\u5b8c\u6574\u667a\u80fd\u4f53\u7684\u300c\u5b50\u4efb\u52a1\u8def\u7531\u300d\u4f1a\u8c03\u7528\u5b83\u3002"}},"subtask_clarify":{"name":{"en":"Subtask \u2014 Clarify","zh":"\u5b50\u4efb\u52a1\uff1a\u6f84\u6e05"},"description":{"en":"Sub-pipeline for a task subtask that needs the user's input: it asks one focused human-in-the-loop question and forwards the answer. Used by the Showcase agent's Subtask Router.","zh":"\u7ed9\u9700\u8981\u4f60\u8865\u5145\u4fe1\u606f\u7684\u5b50\u4efb\u52a1\u7528\u7684\u5b50\u6d41\u7a0b\uff1a\u53ea\u95ee\u4e00\u4e2a\u5173\u952e\u95ee\u9898\uff0c\u518d\u628a\u4f60\u7684\u56de\u7b54\u4f20\u4e0b\u53bb\u3002\u5b8c\u6574\u667a\u80fd\u4f53\u7684\u300c\u5b50\u4efb\u52a1\u8def\u7531\u300d\u4f1a\u8c03\u7528\u5b83\u3002"}},"subtask_lookup":{"name":{"en":"Subtask \u2014 Lookup","zh":"\u5b50\u4efb\u52a1\uff1a\u67e5\u8bc1"},"description":{"en":"Sub-pipeline for a task subtask that needs a factual lookup: it turns the subtask into a Wikipedia search term and runs the search. Used by the Showcase agent's Subtask Router.","zh":"\u7ed9\u9700\u8981\u6838\u5b9e\u4e8b\u5b9e\u7684\u5b50\u4efb\u52a1\u7528\u7684\u5b50\u6d41\u7a0b\uff1a\u628a\u5b50\u4efb\u52a1\u53d8\u6210\u7ef4\u57fa\u767e\u79d1\u68c0\u7d22\u8bcd\u5e76\u5f00\u67e5\u3002\u5b8c\u6574\u667a\u80fd\u4f53\u7684\u300c\u5b50\u4efb\u52a1\u8def\u7531\u300d\u4f1a\u8c03\u7528\u5b83\u3002"}},"subtask_process":{"name":{"en":"Subtask \u2014 Process","zh":"\u5b50\u4efb\u52a1\uff1a\u5904\u7406"},"description":{"en":"Sub-pipeline for a task subtask the model can complete on its own \u2014 reasoning, writing, transforming or calculating from what is already available. Used by the Showcase agent's Subtask Router.","zh":"\u7ed9\u6a21\u578b\u81ea\u5df1\u5c31\u80fd\u5b8c\u6210\u7684\u5b50\u4efb\u52a1\u7528\u7684\u5b50\u6d41\u7a0b\uff1a\u63a8\u7406\u3001\u5199\u4f5c\u3001\u8f6c\u6362\u6216\u5c31\u5730\u8ba1\u7b97\u3002\u5b8c\u6574\u667a\u80fd\u4f53\u7684\u300c\u5b50\u4efb\u52a1\u8def\u7531\u300d\u4f1a\u8c03\u7528\u5b83\u3002"}},"tool_using_react":{"name":{"en":"Tool-using agent","zh":"\u5de5\u5177\u667a\u80fd\u4f53"},"description":{"en":"An IF-condition decides whether the request needs an external lookup. If it does, the local model turns it into a search term, the tool runs (auto-selected from the registry) and a summariser folds the result into the answer. If it does not, the model answers directly. Good template for action-oriented tasks.","zh":"\u5148\u7528\u6761\u4ef6\u8282\u70b9\u5224\u65ad\u8981\u4e0d\u8981\u67e5\u5916\u90e8\u8d44\u6599\u3002\u8981\u67e5\uff1a\u672c\u5730\u6a21\u578b\u628a\u8bf7\u6c42\u53d8\u6210\u68c0\u7d22\u8bcd\uff0c\u5de5\u5177\uff08\u4ece\u6ce8\u518c\u8868\u81ea\u52a8\u6311\uff09\u8dd1\u4e00\u904d\uff0c\u518d\u7531\u6c47\u603b\u8282\u70b9\u628a\u7ed3\u679c\u5e76\u5165\u56de\u7b54\u3002\u4e0d\u7528\u67e5\uff1a\u6a21\u578b\u76f4\u63a5\u56de\u7b54\u3002\u5408\u9002\u7684\u300c\u8981\u529e\u4e8b\u300d\u7c7b\u4efb\u52a1\u6a21\u677f\u3002"}},"virtual_companion_mood_router":{"name":{"en":"Virtual Companion (Mood Router)","zh":"\u60c5\u7eea\u966a\u4f34"},"description":{"en":"A companion that senses your mood and shifts how it talks with you. Fully private, on-device.","zh":"\u80fd\u5bdf\u89c9\u4f60\u7684\u60c5\u7eea\u3001\u5e76\u968f\u65f6\u8c03\u6574\u8bf4\u8bdd\u65b9\u5f0f\u7684\u966a\u4f34\u3002\u5b8c\u5168\u79c1\u5bc6\uff0c\u53ea\u5728\u672c\u673a\u8dd1\u3002"}}};
     /* /AUTO-GEN:PIPELINE_PRESETS */
 
     /* -------------------------------------------------------------------- *
@@ -9010,8 +9012,21 @@
     const fileImportPresetInput = document.getElementById('file-import-preset');
     let presetActiveTab = 'bundled';
 
+    // Labels for the bundled cards. Saved tags and the exported documents keep their source values.
+    const BUILTIN_PRESET_TAG_LABELS = {
+        agent: '智能体', capture: '采集', chat: '对话', clarification: '澄清', cloud: '云端',
+        companion: '陪伴', composition: '组合', decomposition: '任务拆分', file: '文件',
+        history: '历史', hitl: '人工确认', hybrid: '混合', intent: '意图', interactive: '交互',
+        local: '本地', loop: '循环', offline: '离线', 'on-device': '端侧', qa: '问答',
+        research: '调研', router: '路由器', routing: '路由', share: '分享', showcase: '示范',
+        starter: '入门', subtask: '子任务', tools: '工具', translation: '翻译', vision: '视觉',
+    };
+
     /** Builds one preset card (name, category badge, description, tags, actions). */
     function renderPresetCard(doc, isMine, index) {
+        const copy = isMine ? null : BUILTIN_PRESET_DISPLAY_COPY[doc.id];
+        const name = copy?.name && copy.name.en === doc.name ? copy.name.zh : doc.name;
+        const description = copy?.description && copy.description.en === doc.description ? copy.description.zh : doc.description;
         const card = document.createElement('div');
         card.className = 'preset-card';
 
@@ -9019,7 +9034,7 @@
         head.className = 'preset-card-head';
         const nameEl = document.createElement('span');
         nameEl.className = 'preset-card-name';
-        nameEl.textContent = doc.name || '未命名预设';
+        nameEl.textContent = name || '未命名预设';
         const badge = document.createElement('span');
         badge.className = 'preset-badge';
         badge.textContent = presetCategoryLabel(doc.category);
@@ -9027,10 +9042,10 @@
         head.appendChild(badge);
         card.appendChild(head);
 
-        if (doc.description) {
+        if (description) {
             const desc = document.createElement('p');
             desc.className = 'preset-card-desc';
-            desc.textContent = doc.description;
+            desc.textContent = description;
             card.appendChild(desc);
         }
 
@@ -9041,7 +9056,7 @@
             tags.forEach(tg => {
                 const t = document.createElement('span');
                 t.className = 'preset-tag';
-                t.textContent = tg;
+                t.textContent = isMine ? tg : (BUILTIN_PRESET_TAG_LABELS[tg] ?? tg);
                 tagsRow.appendChild(t);
             });
             card.appendChild(tagsRow);
@@ -9106,16 +9121,10 @@
         presetDialog.showModal();
     }
 
-    /**
-     * Instantiates a preset onto the canvas. We strip the `id` so
-     * importFromJson mints a fresh pipeline id (mirroring how Android
-     * regenerates ids when materialising a preset), then delegate to
-     * importFromJson for the graph rebuild, name restore and schema-mismatch
-     * dialog.
-     */
+    /** Loads a new instance of the preset with a valid id for the import checks. */
     function loadPresetOntoCanvas(doc) {
         presetDialog.close();
-        importFromJson(Object.assign({}, doc, { id: undefined }));
+        importFromJson(Object.assign({}, doc, { id: generateUuid() }));
     }
 
     function deleteUserPreset(index) {
