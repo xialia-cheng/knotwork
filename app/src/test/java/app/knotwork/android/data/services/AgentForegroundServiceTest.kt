@@ -101,10 +101,11 @@ class AgentForegroundServiceTest {
         val injectedField = service.javaClass.superclass!!.getDeclaredField("injected")
         injectedField.isAccessible = true
         injectedField.setBoolean(service, true)
-        service.agentOrchestratorUseCase = orchestrator
-        service.llmEngine = engine
-        service.powerStateRepository = powerStateRepository
-        service.memoryReembedScheduler = memoryReembedScheduler
+        service.agentOrchestratorUseCase = { orchestrator }
+        service.llmEngine = { engine }
+        service.powerStateRepository = { powerStateRepository }
+        service.memoryReembedScheduler = { memoryReembedScheduler }
+        service.dependencyDispatcher = testDispatcher
         return controller
     }
 
