@@ -10,6 +10,16 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-01
+
+### Changed
+
+- Use the Android system fonts by default. The bundled Inter and JetBrains Mono remain selectable as Original fonts under Settings → Appearance.
+
+### Added
+
+- The stable update card can open a maintainer-hosted mirror website. A release preparation script verifies the official APK and generates the website and checksum files.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
@@ -7231,7 +7241,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.1
 [1.0.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.0
 [0.14.0]: https://github.com/alexeyw/knotwork/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/alexeyw/knotwork/compare/v0.12.2...v0.13.0

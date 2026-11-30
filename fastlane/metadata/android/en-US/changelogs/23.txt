@@ -1,0 +1,1 @@
+The interface uses your Android system font by default. Keep the Original fonts option in Settings → Appearance. The stable update card supports a configured mirror website.
