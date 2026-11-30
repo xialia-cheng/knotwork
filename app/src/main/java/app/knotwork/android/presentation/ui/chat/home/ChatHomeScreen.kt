@@ -358,7 +358,10 @@ fun ChatHomeScreen(
             }
             when {
                 read is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
-                    context.getString(R.string.common_import_too_large, Formatter.formatShortFileSize(context, limitBytes)),
+                    context.getString(
+                        R.string.common_import_too_large,
+                        Formatter.formatShortFileSize(context, limitBytes),
+                    ),
                 )
                 read !is BoundedText.Read || read.text.isBlank() ->
                     snackbarHostState.showSnackbar(message = importUnreadableMessage)

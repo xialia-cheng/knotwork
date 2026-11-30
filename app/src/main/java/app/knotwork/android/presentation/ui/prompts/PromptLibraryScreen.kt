@@ -90,7 +90,8 @@ fun PromptLibraryScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val resolver = context.contentResolver
-            when (val document = withContext(Dispatchers.IO) { resolver.readPickedText(uri, MAX_PROMPT_IMPORT_BYTES) }) {
+            val document = withContext(Dispatchers.IO) { resolver.readPickedText(uri, MAX_PROMPT_IMPORT_BYTES) }
+            when (document) {
                 is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
                     context.getString(
                         R.string.common_import_too_large,
