@@ -5,7 +5,7 @@ import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 gradle.projectsEvaluated {
     rootProject.tasks.register("writeSecurityDependencyInventory") {
         doLast {
-            def app = project(":app")
+            def app = rootProject.project(":app")
             def inventory = [:]
             ["fossDebug", "fossRelease", "fullDebug", "fullRelease"].each { variant ->
                 def result = app.configurations.getByName(variant + "RuntimeClasspath").incoming.resolutionResult

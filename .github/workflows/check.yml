@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
         with:
@@ -43,7 +43,13 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum -c -
           tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
           cd "$RUNNER_TEMP/audit-source"
-          "$RUNNER_TEMP/gitleaks" dir --no-banner --redact=100 --config .gitleaks.toml . 2>&1 | tee "$AUDIT_OUTPUT/gitleaks.txt"
+          set +e
+          "$RUNNER_TEMP/gitleaks" dir --no-banner --redact=100 --config .gitleaks.toml \
+            --report-format json --report-path "$RUNNER_TEMP/secret-findings.json" . 2>&1 | tee "$AUDIT_OUTPUT/gitleaks.txt"
+          result=${PIPESTATUS[0]}
+          set -e
+          jq 'map({RuleID,File,StartLine,EndLine})' "$RUNNER_TEMP/secret-findings.json" > "$AUDIT_OUTPUT/secret-location.json"
+          exit "$result"
       - name: Resolve FOSS and Full runtime dependency graphs
         if: ${{ !cancelled() }}
         run: |
