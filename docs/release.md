@@ -757,8 +757,9 @@ git tag -a v0.7.0 -m "Zhiwen 0.7.0"
 git push origin v0.7.0
 ```
 
-The tag push starts the workflow. It reuses the FOSS check gate, verifies the
-tag against `versionName`, materialises the signing keystore and builds the
+The tag push starts the workflow. It runs the FOSS check and confirms that
+the signing settings are present in parallel. It then verifies the tag and
+certificate fingerprint, materialises the signing keystore and builds the
 `fossRelease` APK. It checks the APK's Firebase resource absence, native
 libraries and signer against `RELEASE_CERT_SHA256`, then attaches the APK and
 `SHA256SUMS.txt`, `LICENSE` and `NOTICE` to a **draft** GitHub Release. The FOSS R8 mapping is retained

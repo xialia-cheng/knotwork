@@ -50,9 +50,32 @@ jobs:
   check:
     uses: ./.github/workflows/check.yml
 
+  signing:
+    name: Verify release configuration is present
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+      RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+      RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+      RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+    steps:
+      - name: Check release settings
+        run: |
+          set -euo pipefail
+          missing=0
+          for setting in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD RELEASE_CERT_SHA256; do
+            if [[ -z "${!setting}" ]]; then
+              echo "::error::$setting is not configured for this repository"
+              missing=1
+            fi
+          done
+          test "$missing" = 0
+
   release:
     name: Build, sign and publish
-    needs: check
+    needs: [check, signing]
     runs-on: ubuntu-latest
     # Release runs a cold R8 build on a two-core runner and cannot reuse the
     # check job's outputs: it has a separate checkout and tag runs read but do
