@@ -16,13 +16,14 @@ The app processes your conversations **on your phone**, using a language model
 you download to the device. Data leaves the device only along these paths — a
 cloud model carrying your own API key (in a pipeline step, or as the embedding
 model for memory), an MCP server you added, a model download, an outbound
-request from one of the two built-in tools that reach the network, or (in the
-`full` build only) crash reports you opted in to. All of them are off until you
-configure them except one: the built-in Wikipedia lookup is on from the first
-launch, and section 3.4 says so and says how to turn it off. Each path is
-listed below with what it sends, where, and how to stop it. Files you
-export yourself — a journal, a run trace, a backup, a chat — go wherever you
-send them (sections 3.7–3.10).
+request from one of the two built-in tools that reach the network, optional app
+update checks against GitHub Releases, or (in the `full` build only) crash reports
+you opted in to. Except for the built-in Wikipedia lookup (section 3.4) and
+periodic app update checks (section 3.11, which can be switched off on the About
+screen), outbound paths are off until you configure them. Each path is listed
+below with what it sends, where, and how to stop it. Files you export yourself —
+a journal, a run trace, a backup, a chat — go wherever you send them (sections
+3.7–3.10).
 
 This document is the privacy policy. The engineering-level threat model, the
 attack surfaces the app defends against, and what is explicitly *out* of scope
@@ -364,6 +365,24 @@ To hand the file to the share sheet, the app first writes a copy into its own
 cache. The next chat export replaces it, and the app's periodic clean-up, which
 runs while the phone is charging and idle, deletes it once it is an hour old.
 
+### 3.11 App update checks (GitHub Releases)
+
+The app includes an in-app updater (accessible from **More → About**) that
+checks `github.com` and `api.github.com` under `xialia-cheng/knotwork` for
+newer Stable or Nightly releases. By default the app checks once every 6 hours
+on launch after onboarding completes, sending no device identifier, account, or
+conversation data — only the standard HTTP GET request with a `Knotwork/<version>
+(Android)` user-agent header and receiving the release's `update-manifest.json`
+or GitHub Release metadata. Both the automatic launch check switch and release
+channel choice live on **More → About**; disabling automatic checks stops all
+background update traffic until you tap **Check for updates** yourself.
+
+Downloading an APK runs only when you explicitly confirm it, enforces HTTPS,
+writes into private cache (`updates/`, swept after one hour), and verifies the
+file's SHA-256 checksum against the release manifest before handing it to
+Android's package installer. All update requests are recorded on the More tab's
+privacy status pill (`NetworkActivityTracker`).
+
 ---
 
 ## 4. What never leaves your device
@@ -409,6 +428,7 @@ runs while the phone is charging and idle, deletes it once it is an hour old.
 | Internet, network state | Model downloads, and the opt-in cloud/MCP/tool paths above | Always declared; used only for the paths you configure |
 | Notifications | Run progress, background-run results, confirmation prompts, model downloads and why one stopped | Asked on first run |
 | Microphone | Voice input you record for a message; processed on-device | Asked when you first record audio |
+| Install packages | Hand a SHA-256 verified update APK downloaded from GitHub Releases to Android's package installer | Granted by you in Android Settings when installing an in-app update |
 | Approximate and precise location | Only to match a Wi-Fi trigger against specific network names — Android ties Wi-Fi identity to location | Asked only if you scope a Wi-Fi trigger to named networks |
 | Foreground service, wake lock | Keeping a model download or a running pipeline alive while the screen is off | Used only while such work is running |
 | Run at boot | Re-arming your scheduled triggers after a restart, so an automation you set up does not silently stop | Declared by the scheduling library; used only if you created a trigger |
@@ -463,8 +483,10 @@ may be:
 - Hugging Face, or any host you paste a model URL for.
 - MCP servers you add.
 - The Wikimedia Foundation, for the built-in `search_tool` lookup described in
-  section 3.4 — the one entry here that does not wait for you to configure
-  something.
+  section 3.4 — which runs without per-query configuration unless turned off.
+- GitHub (`github.com` / `api.github.com`), for periodic and manual in-app
+  update checks and verified APK downloads described in section 3.11 (which can
+  be disabled on **More → About**).
 - A host you added to the allowed-domains list for the `http_request` tool.
 - Google (Firebase Crashlytics), in the `full` build, if you opted in to crash
   reporting.

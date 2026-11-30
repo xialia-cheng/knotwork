@@ -8,6 +8,56 @@ package app.knotwork.design.screens.about
  */
 data class AcknowledgmentEntry(val name: String, val license: String)
 
+/** Release channel selector rendered in the optional About software-update card. */
+enum class AboutUpdateChannelOption {
+    /** Signed versioned release tags. */
+    STABLE,
+
+    /** Rolling pre-release builds from `main`. */
+    NIGHTLY,
+}
+
+/**
+ * Data rendered in the optional software-update card on [AboutContent].
+ *
+ * Kept optional (`null` by default on [AboutViewState]) so design-system previews
+ * and baseline snapshots without live update plumbing remain unchanged, while the
+ * hosted app populates every label from localized Android resources.
+ *
+ * @property sectionTitle Card heading text.
+ * @property statusText Primary status sentence shown in the card.
+ * @property detailText Optional release notes or error summary.
+ * @property channelLabel Label above the channel selector.
+ * @property stableChannelLabel Segment label for Stable releases.
+ * @property nightlyChannelLabel Segment label for Nightly pre-releases.
+ * @property selectedChannel Currently selected channel option.
+ * @property autoCheckLabel Toggle title for automatic update checks.
+ * @property autoCheckDescription Toggle explanation below [autoCheckLabel].
+ * @property autoCheckEnabled Current toggle state.
+ * @property primaryActionLabel Primary CTA button text.
+ * @property primaryActionEnabled Whether the primary button accepts clicks.
+ * @property isActionInProgress Shows loading/progress chrome while true.
+ * @property progressFraction Optional `0f..1f` download progress fraction.
+ * @property releasePageActionLabel Optional secondary CTA to open GitHub Release notes.
+ */
+data class AboutUpdateCardState(
+    val sectionTitle: String,
+    val statusText: String,
+    val detailText: String? = null,
+    val channelLabel: String,
+    val stableChannelLabel: String,
+    val nightlyChannelLabel: String,
+    val selectedChannel: AboutUpdateChannelOption,
+    val autoCheckLabel: String,
+    val autoCheckDescription: String,
+    val autoCheckEnabled: Boolean,
+    val primaryActionLabel: String,
+    val primaryActionEnabled: Boolean = true,
+    val isActionInProgress: Boolean = false,
+    val progressFraction: Float? = null,
+    val releasePageActionLabel: String? = null,
+)
+
 /**
  * Top-level immutable input to `AboutContent`.
  *
@@ -21,8 +71,8 @@ data class AcknowledgmentEntry(val name: String, val license: String)
  * @property privacyBody paragraph summarising the privacy stance.
  * @property documentationSummary How many documents there are and how many
  *   read offline — the same line the Help row shows, so the two agree by
- *   construction. Empty
- *   renders no section at all.
+ *   construction. Empty renders no section at all.
+ * @property updateCard Optional in-app update status and controls card.
  */
 data class AboutViewState(
     val appName: String,
@@ -34,6 +84,7 @@ data class AboutViewState(
     val acknowledgments: List<AcknowledgmentEntry>,
     val privacyBody: String,
     val documentationSummary: String = "",
+    val updateCard: AboutUpdateCardState? = null,
 )
 
 /** One-shot callbacks consumed by `AboutContent`. */
@@ -42,6 +93,10 @@ class AboutCallbacks(
     val onOpenLicense: () -> Unit = {},
     val onOpenPrivacyPolicy: () -> Unit = {},
     val onOpenDocumentation: () -> Unit = {},
+    val onSelectUpdateChannel: (AboutUpdateChannelOption) -> Unit = {},
+    val onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
+    val onTriggerUpdateAction: () -> Unit = {},
+    val onOpenUpdateReleasePage: () -> Unit = {},
 )
 
 /** Convenience factory returning a no-op callback bundle. */

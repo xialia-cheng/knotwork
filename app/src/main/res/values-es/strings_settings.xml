@@ -314,4 +314,40 @@
     <string name="settings_test_backend_failure_file_missing">El archivo del modelo no está en el dispositivo. Vuelve a descargarlo.</string>
     <string name="settings_test_backend_failure_load">No se pudo cargar el modelo.</string>
     <string name="settings_test_backend_failure_unknown">Error desconocido</string>
+
+    <!-- Actualizaciones en la app (Más -> Acerca de y aviso de actualización) -->
+    <string name="more_about_update_available">v%1$s · Actualización %2$s</string>
+    <string name="app_update_section_title">ACTUALIZACIONES</string>
+    <string name="app_update_channel_label">Canal de versiones</string>
+    <string name="app_update_channel_stable">Estable</string>
+    <string name="app_update_channel_nightly">Nocturna</string>
+    <string name="app_update_auto_check_label">Buscar automáticamente</string>
+    <string name="app_update_auto_check_description">Comprueba GitHub Releases al iniciar cada 6 horas.</string>
+    <string name="app_update_status_idle">Aún no se ha buscado en esta sesión.</string>
+    <string name="app_update_status_idle_last_checked">Última comprobación: %1$s.</string>
+    <string name="app_update_status_checking">Buscando en GitHub Releases…</string>
+    <string name="app_update_status_up_to_date">Ya tienes la última compilación.</string>
+    <string name="app_update_status_available">Actualización disponible: %1$s</string>
+    <string name="app_update_status_downloading">Descargando %1$s (%2$d%%)…</string>
+    <string name="app_update_status_downloading_indeterminate">Descargando %1$s…</string>
+    <string name="app_update_status_ready_to_install">%1$s verificado con SHA-256 y listo para instalar.</string>
+    <string name="app_update_cta_check">Buscar actualizaciones</string>
+    <string name="app_update_cta_download">Descargar y verificar APK</string>
+    <string name="app_update_cta_install">Instalar actualización</string>
+    <string name="app_update_cta_retry">Reintentar búsqueda</string>
+    <string name="app_update_cta_release_page">Ver publicación</string>
+    <string name="app_update_error_network">No se pudo conectar con GitHub Releases. Revisa tu conexión.</string>
+    <string name="app_update_error_manifest">No se pudieron verificar los metadatos de actualización.</string>
+    <string name="app_update_error_checksum">El APK descargado falló la verificación SHA-256 y fue eliminado.</string>
+    <string name="app_update_error_incompatible">La compilación remota usa otro ID de paquete o firma.</string>
+    <string name="app_update_error_storage">No se pudo guardar el APK de actualización en la caché temporal.</string>
+    <string name="app_update_error_permission">Permite instalar aplicaciones desde esta fuente y vuelve a tocar Instalar.</string>
+    <string name="app_update_error_install_launch">No se pudo abrir el instalador de paquetes de Android.</string>
+    <string name="app_update_dialog_title">Actualización disponible: %1$s</string>
+    <string name="app_update_dialog_body">Hay una compilación APK %1$s verificada en GitHub Releases lista para descargar e instalar.</string>
+    <string name="app_update_dialog_confirm_download">Descargar</string>
+    <string name="app_update_dialog_confirm_install">Instalar</string>
+    <string name="app_update_dialog_later">Más tarde</string>
+    <string name="app_update_dialog_skip_version">Omitir esta versión</string>
+    <string name="app_update_toast_permission_needed">Concede permiso para instalar aplicaciones y vuelve a tocar Instalar.</string>
 </resources>

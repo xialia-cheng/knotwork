@@ -492,6 +492,10 @@ class NetworkEgressInventoryKonsistTest {
             "$FULL/di/CrashReportingModule.kt" to
                 Egress.Opens("3.5", Indicator.NotShown(FIREBASE_NOT_SHOWN)),
 
+            // --- In-app update checks and APK downloads (PRIVACY 3.11) ------------
+            "$MAIN/data/network/update/AppUpdateNetworkClient.kt" to
+                Egress.Opens("3.11", Indicator.RecordsItself),
+
             // --- Imports a network namespace, opens nothing ------------------------
             "$MAIN/di/AppModule.kt" to
                 Egress.None(

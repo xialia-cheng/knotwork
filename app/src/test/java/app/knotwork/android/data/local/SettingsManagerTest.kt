@@ -2091,6 +2091,9 @@ class SettingsManagerTest {
                 "default_pipeline_id", "console_preferred_tab", "last_test_probe_result",
                 // A document a backup was writing when the process died: deleted at the next start.
                 "unfinished_backup_document",
+                // Transient update-prompt dismissal & check timestamp belong to this device/install only.
+                "app_update_dismissed_version",
+                "app_update_last_checked_at",
                 "active_embedding_provider_id", "last_reembed_provider_id",
                 // User-granted network permissions, in the same category as
                 // `allowed_http_domains`: a "reset to recommended defaults" that

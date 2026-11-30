@@ -212,6 +212,7 @@ Only Kotlin files appear inside the generated blocks.
     - `settings/` - One store per settings section over the app's single preferences DataStore, and the read helper they share.
       - `AppearancePreferencesStore.kt` - Persists appearance choices in the shared preferences DataStore.
       - `AppStateSettingsStore.kt` - `AppStateSettings` over the app's preferences DataStore: the first-launch and onboarding flags, the open chat and the preferred console tab.
+      - `AppUpdatePreferencesStore.kt` - Persists user preferences and check state for the in-app updater in the shared preferences DataStore.
       - `EntryPointSettingsStore.kt` - `EntryPointSettings` over the app's preferences DataStore: which pipeline each entry point runs, the share target's one-chat preference and the external automation contract's master switch.
       - `GenerationSettingsStore.kt` - `GenerationSettings` over the app's preferences DataStore and the settings secret store: the sampling parameters, the system-prompt prefix, the context window and the voice-input length; the local backend with its crash-recovery breadcrumbs and the last backend probe; and the Hugging Face access token.
       - `MemorySettingsStore.kt` - `MemorySettings` over the app's preferences DataStore: retrieval tuning, automatic extraction, compaction, the embedding provider with its re-embed marker, verbose memory logging, and chat-history compression.
@@ -255,6 +256,9 @@ Only Kotlin files appear inside the generated blocks.
       - `HuggingFaceModelApi.kt` - Raw-OkHttp + `kotlinx.serialization` client: `GET /api/models?author=litert-community&full=true` (list/search) and `GET /api/models/{repoId}?blobs=true` (detail with file sizes). Host injected via `@HuggingFaceBaseUrl`; no token sent (browsing is public); non-2xx → `HuggingFaceApiException`.
     - `ResumableFileDownloader.kt` - The transfer itself: OkHttp streaming with HTTP `Range` resume, writing to a URL-keyed `.part` file that is renamed only on completion (so an interrupted download never passes for an installed model), handling a server that ignores the range (200) or rejects it (416), and reporting whole-percent progress. Owns the path-traversal-safe target resolution (containment through `PathContainment`).
     - `SharedHttpClient.kt` - Builds the app's shared OkHttp client — the one the `http_request` tool, model downloads and Hugging Face discovery go through.
+    - `update/` - Network client and manifest parser for in-app GitHub Releases update checks and verified APK downloads.
+      - `AppUpdateNetworkClient.kt` - Dedicated OkHttp client wrapper for in-app update metadata fetches and verified APK downloads.
+      - `UpdateManifestParser.kt` - Pure parser for CI-generated `update-manifest.json` payloads and fallback GitHub Releases API responses + `SHA256SUMS.txt` checksum files.
   - `prompt/` - Built-in `PromptVariableProvider` implementations.
     - `DateVariableProvider.kt` - Resolves `$DATE` to the current device-local date (`dd MMMM yyyy`).
     - `DeviceVariableProvider.kt` - Resolves `$DEVICE` to a short "manufacturer · model · Android version" descriptor.
@@ -267,6 +271,7 @@ Only Kotlin files appear inside the generated blocks.
     - `UserVariableProvider.kt` - Resolves `$USER` to the identity card's display name (currently "Anonymous").
   - `repositories/` - Repository implementations.
     - `AppLanguageRepositoryImpl.kt` - `AppLanguageRepository` over the platform's per-app language (`LocaleManager`).
+    - `AppUpdateRepositoryImpl.kt` - Fetches GitHub Release update manifests (with REST API + `SHA256SUMS.txt` fallback), compares remote builds to `installedBuild`, and stores SHA-256 verified APKs inside `TransientCacheDirectory.APP_UPDATE`.
     - `AssetBundledDocumentationRepository.kt` - Reads the documentation the build copied into `assets/docs`.
     - `AssetBundledSkillSource.kt` - Asset-backed `BundledSkillSource`: lists the JSON files under `assets/presets/skills`, parses each via `SkillJsonSerializer` on the IO dispatcher, skipping malformed files.
     - `BackgroundPromptRepositoryImpl.kt` - `BackgroundPromptRepository` over the `background_prompts` table of the encrypted database.
@@ -358,9 +363,12 @@ Only Kotlin files appear inside the generated blocks.
         - `WriteFileExecutor.kt` - `LocalToolExecutor` for the SENSITIVE `write_file` tool; writes UTF-8 content via `AgentWorkspace.writeText`, refusing an implicit overwrite (without `overwrite: true`) so existing content is never clobbered; maps every `WorkspaceError` to a readable observation.
       - `LocalAppFunctionManager.kt` - Manager for local app functions.
       - `SearchTool.kt` - Local web search tool.
+  - `update/` - Application-scoped coordinator managing scheduled update checks, background APK verification, and startup prompts.
+    - `AppUpdateCoordinatorImpl.kt` - Application-lifetime coordinator managing throttled startup checks, manual update checks, background APK verification, and dialog dismissal state.
 - `di/` - Dependency Injection configurations (Hilt).
   - `ApplicationScope.kt` - `@Qualifier` for the application-lifetime `CoroutineScope` provided by `CoroutinesModule`.
   - `AppModule.kt` - General app-level DI module.
+  - `AppUpdateModule.kt` - Hilt module binding in-app update checking and coordination interfaces to their singletons.
   - `BackupModule.kt` - Wires the encrypted backup: the exporter, the key derivation, the database snapshot, the content it gathers, and every owner of encrypted-store entries (`BackedUpSecrets`).
   - `CoroutinesModule.kt` - Provides the `@ApplicationScope` application-lifetime `CoroutineScope` (`SupervisorJob` + `Dispatchers.Default`) for singletons that own fire-and-forget background work (e.g. the voice recorder).
   - `DataModule.kt` - Data layer DI module.
@@ -492,6 +500,11 @@ Only Kotlin files appear inside the generated blocks.
     - `AgentTool.kt` - Agent tool model.
     - `AppError.kt` - App error model.
     - `ApprovalRequestContext.kt` - What the run waiting for an approval was asked to do — shown next to the tool call, so the user judges the call against the request it was derived from instead of on its own.
+    - `AppUpdateChannel.kt` - Release tracks checked by the in-app updater.
+    - `AppUpdateFailure.kt` - Failure categories surfaced by app-update checking, verification, and installation.
+    - `AppUpdateRelease.kt` - Metadata describing one installable release fetched from GitHub Releases.
+    - `AppUpdateStatus.kt` - High-level status observed by UI surfaces for in-app updates.
+    - `AppUpdateVersionComparator.kt` - Pure version, commit, and package compatibility comparisons for `AppUpdateRelease`.
     - `BundledDocument.kt` - One document that ships inside the APK, as the reader needs it.
     - `ChatHistorySummary.kt` - Domain model of a session's cached compressed-history summary (`sessionId`, `summary`, incremental `coveredMessageCount` cursor, `updatedAt`).
     - `ChatImportException.kt` - Why a chat file could not be imported, as a typed `ChatImportReason` the screen words in the interface language; the reason never quotes the file.
@@ -523,6 +536,7 @@ Only Kotlin files appear inside the generated blocks.
     - `ImportProblem.kt` - Why a pipeline, a pipeline bundle or a memory export could not be imported.
     - `InitProgress.kt` - Domain model of cold-start progress (`stage`, `message`, `completedSteps`, `totalSteps`) plus `InitStage` sealed interface (Initializing, LoadingModel, LoadingPipelines, LoadingChats, LoadingMemory, Done, Failed) and `InitFailureKind` (GENERIC / DB_PASSPHRASE_UNAVAILABLE) consumed by the splash screen.
     - `InputProblem.kt` - Why a use case refused what it was asked to do with the user's input — a name that does not fit, a prompt left blank, an id that names nothing.
+    - `InstalledAppBuild.kt` - Identity of the currently running Knotwork APK.
     - `JournalExportDocument.kt` - A rendered journal export: the JSON document plus how many journal rows it stands for.
     - `LocalBackend.kt` - Typed enum for the on-device LiteRT execution backend (CPU/GPU/NPU); owns the persisted wire keys via `LocalBackend.key`.
     - `LocalModel.kt` - Domain model for local models.
@@ -641,6 +655,8 @@ Only Kotlin files appear inside the generated blocks.
     - `AppearanceSettingsRepository.kt` - Persisted appearance choices.
     - `AppLanguageRepository.kt` - The language the app's interface is shown in.
     - `AppStateSettings.kt` - State the app keeps between starts that is not a preference: the first-launch and onboarding flags, the chat that is open, and the console tab last chosen.
+    - `AppUpdatePreferencesRepository.kt` - Persistent settings contract for the in-app update feature.
+    - `AppUpdateRepository.kt` - Checks GitHub Releases for app updates and downloads verified APK assets.
     - `BackgroundPromptRepository.kt` - The prompts of background runs waiting in the scheduler, kept in the encrypted database rather than handed to the background runtime.
     - `BundledDocumentationRepository.kt` - Access to the documentation that ships inside the APK.
     - `ChatRepository.kt` - Chat repository interface.
@@ -685,6 +701,7 @@ Only Kotlin files appear inside the generated blocks.
   - `services/` - Domain-level services.
     - `AgentWorkspace.kt` - Domain interface for the agent's jailed file sandbox (`resolve` / `readText` / `writeText` / `editText` / `delete` / `list`, plus the Files-screen surface `usage` / `readTextPreview` / `importBytes` / `exportTo` / `stageForShare`); the single trust boundary for agent file I/O (path containment + size quotas + text-only agent surface; byte-faithful stream import/export for the user-facing screen). Operations return typed `WorkspaceResult`/`WorkspaceError` instead of throwing. Data-layer impl: `AgentWorkspaceImpl`.
     - `ApprovalNotifier.kt` - Notifier for approval requests: the transient live-phase prompt, the persistent parked-run variant (ongoing, runId-addressed actions, re-posted on dismissal), and the cancel used when the request settles elsewhere.
+    - `AppUpdateCoordinator.kt` - Application-scoped coordinator governing scheduled launch checks, manual checks, downloads, and update prompt state.
     - `AttachmentStore.kt` - Domain interface for the on-device image-attachment store (`ingest` bytes / `ingestUri` another app's content URI → downscaled JPEG, `delete`, `listStoredPaths`, `absolutePathFor`). Operations return `kotlin.Result`. Data-layer impl: `AttachmentStoreImpl`.
     - `AudioCaptureStore.kt` - Domain interface for the ephemeral voice-input audio store under `cacheDir/audio/` (`newRecordingFile` → recorder capture path, `importFromUri` → copy a picked audio document to a stable path, `delete` idempotent). Clips are short-lived (deleted after transcription). Operations return `kotlin.Result`. Data-layer impl: `AudioCaptureStoreImpl`.
     - `AudioRecorder.kt` - Domain interface for single-shot mic capture (`start(maxDurationSec)` / `stop` / `cancel`) publishing a `RecordingState` (`Idle` / `Recording(elapsedSec, maxSec)` / `Finished(path)`). Writes 16 kHz mono PCM WAV into `AudioCaptureStore` and auto-stops at the limit. Data-layer impl: `AudioRecorderImpl`.
@@ -880,6 +897,7 @@ Only Kotlin files appear inside the generated blocks.
   - `common/` - Cross-feature presentation utilities.
     - `AgeUnits.kt` - How a short age is written in one language — "now", "5 m", "3 h", "2 d", "1 w" in English.
     - `ApprovalArguments.kt` - The arguments of a tool call waiting for approval, as each approval surface shows them.
+    - `AppUpdateInstaller.kt` - Launches Android's system package installer for a SHA-256 verified APK inside the app cache directory, gating on `canRequestPackageInstalls()` first.
     - `BoundedText.kt` - What reading a picked file within a size limit produced.
     - `ByteUnits.kt` - The words and number style a byte size is written in, for one language: "14.2 MB" in English, "14,2 МБ" in Russian.
     - `ChatSystemRowsImpl.kt` - `ChatSystemRows` read from string resources in the interface language — the application context's configuration, which follows the per-app language without a restart (decisions §113.4), as `DefaultNamesImpl` does.
@@ -924,6 +942,8 @@ Only Kotlin files appear inside the generated blocks.
   - `ui/` - UI screens and ViewModels.
     - `about/` - About screen (full Knotwork redesign on top of `AboutContent`: hero brand mark + version / license / acknowledgments / privacy cards).
       - `AboutScreen.kt` - Slim wrapper around the catalog `AboutContent`. Owns the 20-entry hand-maintained acknowledgments list (`AboutAcknowledgments`) and the outbound License / Privacy URLs (`AboutLinks`) opened via `ACTION_VIEW`. Both objects are `internal` so their drift guards (`AboutAcknowledgmentsTest`, `AboutLinksTest` — the latter resolves the privacy link's anchor against the real `README.md` headings) can read them.
+      - `AppUpdatePromptDialog.kt` - Activity-level startup prompt displayed via the design-system `ConfirmDialog` whenever a silent launch check detects an eligible, non-dismissed release.
+      - `AppUpdateViewModel.kt` - ViewModel exposing in-app update status and controls to `AboutScreen`.
     - `automation/` - External-automation request journal (Settings → Background & triggers → Request journal). Read-only by design: every control that could widen the entry point stays a Background settings row, so the app's most security-sensitive switch remains searchable and deep-linkable.
       - `ExternalAutomationJournalScreen.kt` - Slim mapper. Folds `ExternalAutomationJournalUiState` into the catalog `ExternalAutomationJournalViewState`: groups rows by device-local day through the shared `JournalDayGrouper`, ticks a coarse clock so relative timestamps advance while the screen is open, projects the domain status / rejection-reason dictionaries onto the catalog enums, and clips every caller-supplied string (request id, target, package) to a length this app chose rather than the caller. Builds the "how another app calls this" block from `ExternalAutomationContract` itself, so it cannot teach a call the parser would refuse.
       - `ExternalAutomationJournalUiState.kt` - Journal screen state: `contractEnabled`, `boundPipelineName` (resolved, so a deleted binding reads as unbound exactly as the authorizer treats it), and `entries` — nullable while the first read is in flight, because an unread journal is a skeleton and an empty one is a teaching state.
