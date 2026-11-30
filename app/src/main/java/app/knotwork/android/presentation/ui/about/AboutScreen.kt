@@ -1,31 +1,52 @@
 package app.knotwork.android.presentation.ui.about
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.knotwork.android.BuildConfig
 import app.knotwork.android.R
 import app.knotwork.android.domain.constants.DocumentationLinks
 import app.knotwork.android.domain.constants.RepositoryLinks
+import app.knotwork.android.domain.models.AppUpdateChannel
+import app.knotwork.android.domain.models.AppUpdateFailure
+import app.knotwork.android.domain.models.AppUpdateStatus
+import app.knotwork.android.domain.services.AppUpdateCoordinatorState
+import app.knotwork.android.presentation.common.AppUpdateInstaller
+import app.knotwork.android.presentation.common.InstallLaunchResult
 import app.knotwork.design.screens.about.AboutCallbacks
 import app.knotwork.design.screens.about.AboutContent
 import app.knotwork.design.screens.about.AboutStrings
+import app.knotwork.design.screens.about.AboutUpdateCardState
+import app.knotwork.design.screens.about.AboutUpdateChannelOption
 import app.knotwork.design.screens.about.AboutViewState
 import app.knotwork.design.screens.about.AcknowledgmentEntry
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * App-side About surface. Renders the Knotwork [AboutContent] with brand
- * metadata pulled from [BuildConfig] and a hand-maintained acknowledgments
- * list (the auto-discovery alternative would pull in
- * a heavy dependency and is deferred to a follow-up).
+ * metadata pulled from [BuildConfig], live in-app updater controls, and a
+ * hand-maintained acknowledgments list (the auto-discovery alternative would
+ * pull in a heavy dependency and is deferred to a follow-up).
  */
 @Composable
-fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modifier = Modifier) {
+fun AboutScreen(
+    onBack: () -> Unit,
+    onNavigateToHelp: () -> Unit,
+    modifier: Modifier = Modifier,
+    updateViewModel: AppUpdateViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
+    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
+    val updateCard = buildAboutUpdateCardState(updateState)
     val state = AboutViewState(
         appName = stringResource(R.string.app_name),
         tagline = stringResource(R.string.about_tagline),
@@ -41,6 +62,7 @@ fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modi
             DocumentationLinks.DOCUMENTS.size,
             DocumentationLinks.DOCUMENTS.count { it.delivery == DocumentationLinks.Delivery.BUNDLED },
         ),
+        updateCard = updateCard,
     )
     val strings = AboutStrings(
         title = stringResource(R.string.about_title),
@@ -72,9 +94,145 @@ fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modi
                 }
             },
             onOpenDocumentation = onNavigateToHelp,
+            onSelectUpdateChannel = { chosen ->
+                val channel = if (chosen == AboutUpdateChannelOption.NIGHTLY) {
+                    AppUpdateChannel.NIGHTLY
+                } else {
+                    AppUpdateChannel.STABLE
+                }
+                updateViewModel.selectChannel(channel)
+            },
+            onToggleAutoCheckUpdates = updateViewModel::setAutoCheckEnabled,
+            onTriggerUpdateAction = {
+                when (val current = updateState.status) {
+                    is AppUpdateStatus.UpdateAvailable -> updateViewModel.downloadUpdate(current.release)
+                    is AppUpdateStatus.ReadyToInstall -> {
+                        when (AppUpdateInstaller.launchInstall(context, current.filePath)) {
+                            InstallLaunchResult.LAUNCHED -> Unit
+                            InstallLaunchResult.PERMISSION_SETTINGS_OPENED -> Toast.makeText(
+                                context,
+                                R.string.app_update_toast_permission_needed,
+                                Toast.LENGTH_LONG,
+                            ).show()
+                            InstallLaunchResult.FAILED ->
+                                updateViewModel.reportInstallFailure(AppUpdateFailure.INSTALL_LAUNCH_FAILED)
+                        }
+                    }
+                    is AppUpdateStatus.Checking, is AppUpdateStatus.Downloading -> Unit
+                    is AppUpdateStatus.Idle, is AppUpdateStatus.UpToDate, is AppUpdateStatus.Failed ->
+                        updateViewModel.checkForUpdatesNow()
+                }
+            },
+            onOpenUpdateReleasePage = {
+                val releasePageUrl = when (val current = updateState.status) {
+                    is AppUpdateStatus.UpdateAvailable -> current.release.releasePageUrl
+                    is AppUpdateStatus.ReadyToInstall -> current.release.releasePageUrl
+                    is AppUpdateStatus.Downloading -> current.release.releasePageUrl
+                    else -> null
+                } ?: return@AboutCallbacks
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, releasePageUrl.toUri()))
+                }
+            },
         ),
     )
 }
+
+@Composable
+private fun buildAboutUpdateCardState(updateState: AppUpdateCoordinatorState): AboutUpdateCardState {
+    val status = updateState.status
+    val selectedOption = if (updateState.preferences.channel == AppUpdateChannel.NIGHTLY) {
+        AboutUpdateChannelOption.NIGHTLY
+    } else {
+        AboutUpdateChannelOption.STABLE
+    }
+    val statusText = resolveUpdateStatusText(updateState)
+    val detailText = when (status) {
+        is AppUpdateStatus.UpdateAvailable -> status.release.releaseNotes.takeIf { it.isNotBlank() }
+        is AppUpdateStatus.ReadyToInstall -> status.release.releaseNotes.takeIf { it.isNotBlank() }
+        is AppUpdateStatus.Failed -> resolveUpdateErrorText(status.reason)
+        else -> null
+    }
+    val primaryActionLabel = when (status) {
+        is AppUpdateStatus.UpdateAvailable -> stringResource(R.string.app_update_cta_download)
+        is AppUpdateStatus.ReadyToInstall -> stringResource(R.string.app_update_cta_install)
+        is AppUpdateStatus.Failed -> stringResource(R.string.app_update_cta_retry)
+        is AppUpdateStatus.Checking,
+        is AppUpdateStatus.Downloading,
+        is AppUpdateStatus.Idle,
+        is AppUpdateStatus.UpToDate,
+        -> stringResource(R.string.app_update_cta_check)
+    }
+    val inProgress = status is AppUpdateStatus.Checking || status is AppUpdateStatus.Downloading
+    val progressFraction = (status as? AppUpdateStatus.Downloading)?.let { dl ->
+        if (dl.totalBytes > 0L) (dl.downloadedBytes.toFloat() / dl.totalBytes.toFloat()).coerceIn(0f, 1f) else null
+    }
+    val hasReleasePage = status is AppUpdateStatus.UpdateAvailable ||
+        status is AppUpdateStatus.Downloading ||
+        status is AppUpdateStatus.ReadyToInstall
+
+    return AboutUpdateCardState(
+        sectionTitle = stringResource(R.string.app_update_section_title),
+        statusText = statusText,
+        detailText = detailText,
+        channelLabel = stringResource(R.string.app_update_channel_label),
+        stableChannelLabel = stringResource(R.string.app_update_channel_stable),
+        nightlyChannelLabel = stringResource(R.string.app_update_channel_nightly),
+        selectedChannel = selectedOption,
+        autoCheckLabel = stringResource(R.string.app_update_auto_check_label),
+        autoCheckDescription = stringResource(R.string.app_update_auto_check_description),
+        autoCheckEnabled = updateState.preferences.autoCheckEnabled,
+        primaryActionLabel = primaryActionLabel,
+        primaryActionEnabled = !inProgress,
+        isActionInProgress = inProgress,
+        progressFraction = progressFraction,
+        releasePageActionLabel = if (hasReleasePage) stringResource(R.string.app_update_cta_release_page) else null,
+    )
+}
+
+@Composable
+private fun resolveUpdateStatusText(updateState: AppUpdateCoordinatorState): String =
+    when (val s = updateState.status) {
+        AppUpdateStatus.Idle -> {
+            val lastChecked = updateState.preferences.lastCheckedAtEpochMs
+            if (lastChecked > 0L) {
+                val formatted = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                    .format(Date(lastChecked))
+                stringResource(R.string.app_update_status_idle_last_checked, formatted)
+            } else {
+                stringResource(R.string.app_update_status_idle)
+            }
+        }
+        AppUpdateStatus.Checking -> stringResource(R.string.app_update_status_checking)
+        is AppUpdateStatus.UpToDate -> stringResource(R.string.app_update_status_up_to_date)
+        is AppUpdateStatus.UpdateAvailable ->
+            stringResource(R.string.app_update_status_available, s.release.displayVersionLabel())
+        is AppUpdateStatus.Downloading -> {
+            val label = s.release.displayVersionLabel()
+            if (s.totalBytes > 0L) {
+                val percent = ((s.downloadedBytes * PERCENT_SCALE) / s.totalBytes).toInt().coerceIn(0, PERCENT_SCALE)
+                stringResource(R.string.app_update_status_downloading, label, percent)
+            } else {
+                stringResource(R.string.app_update_status_downloading_indeterminate, label)
+            }
+        }
+        is AppUpdateStatus.ReadyToInstall ->
+            stringResource(R.string.app_update_status_ready_to_install, s.release.displayVersionLabel())
+        is AppUpdateStatus.Failed -> resolveUpdateErrorText(s.reason)
+    }
+
+@Composable
+private fun resolveUpdateErrorText(reason: AppUpdateFailure): String = when (reason) {
+    AppUpdateFailure.NETWORK_ERROR -> stringResource(R.string.app_update_error_network)
+    AppUpdateFailure.INVALID_MANIFEST -> stringResource(R.string.app_update_error_manifest)
+    AppUpdateFailure.CHECKSUM_MISMATCH -> stringResource(R.string.app_update_error_checksum)
+    AppUpdateFailure.INCOMPATIBLE_PACKAGE -> stringResource(R.string.app_update_error_incompatible)
+    AppUpdateFailure.STORAGE_ERROR -> stringResource(R.string.app_update_error_storage)
+    AppUpdateFailure.INSTALL_PERMISSION_REQUIRED -> stringResource(R.string.app_update_error_permission)
+    AppUpdateFailure.INSTALL_LAUNCH_FAILED -> stringResource(R.string.app_update_error_install_launch)
+}
+
+private const val PERCENT_SCALE = 100
 
 /**
  * Outbound web links opened from the About screen.

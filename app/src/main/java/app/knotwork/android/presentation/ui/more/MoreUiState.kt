@@ -22,6 +22,7 @@ package app.knotwork.android.presentation.ui.more
  *   row's subtitle — never as a badge, because a badge says "needs attention"
  *   and an archive never does.
  * @property network When the app last reached the network.
+ * @property availableUpdateLabel Display version label of a pending app update, or `null`.
  */
 data class MoreUiState(
     val memory: MoreMemoryCount? = null,
@@ -36,6 +37,7 @@ data class MoreUiState(
     val files: MoreWorkspaceStat? = null,
     val archivedChats: Int = 0,
     val network: MoreNetworkStat? = null,
+    val availableUpdateLabel: String? = null,
 )
 
 /**
