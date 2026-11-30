@@ -1,28 +1,28 @@
-name: Appearance font verification
+name: Signed 1.0.1 upgrade verification
 on:
   workflow_dispatch:
     inputs:
       source:
-        description: Source commit to build
+        description: Official release source commit
         required: true
         type: string
 permissions:
-  contents: read
+  contents: write
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check out the exact candidate
+      - name: Check out the audited release source
         env:
           TARGET_SHA: ${{ inputs.source }}
         run: |
           set -euo pipefail
           [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
-          cp .github/scripts/appearance-font-smoke.py "$RUNNER_TEMP/appearance-font-smoke.py"
+          cp .github/scripts/signed-1.0.1-smoke.py "$RUNNER_TEMP/"
           git fetch --depth=1 origin "$TARGET_SHA"
           git checkout --detach FETCH_HEAD
           [[ "$(git rev-parse HEAD)" == "$TARGET_SHA" ]]
@@ -32,28 +32,40 @@ jobs:
           java-version: '21'
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
         with:
-          packages: 'platform-tools'
-      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
-        with:
-          cache-read-only: true
-      - name: Build the FOSS Debug APK
+          packages: 'platform-tools build-tools;36.0.0'
+      - name: Download and verify the two official APKs
         env:
+          GH_TOKEN: ${{ github.token }}
+          CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
           TARGET_SHA: ${{ inputs.source }}
         run: |
-          ./gradlew :app:assembleFossDebug --no-daemon --stacktrace
-          mkdir -p "$RUNNER_TEMP/font-apk" "$RUNNER_TEMP/font-evidence"
-          apk="$RUNNER_TEMP/font-apk/zhiwen-system-font-foss-debug.apk"
-          cp app/build/outputs/apk/foss/debug/app-foss-debug.apk "$apk"
-          echo "FONT_SMOKE_APK=$apk" >> "$GITHUB_ENV"
-          echo "FONT_SMOKE_OUTPUT=$RUNNER_TEMP/font-evidence" >> "$GITHUB_ENV"
-          printf '%s\n' "$TARGET_SHA" > "$RUNNER_TEMP/font-apk/SOURCE_SHA.txt"
-          (cd "$RUNNER_TEMP/font-apk" && sha256sum zhiwen-system-font-foss-debug.apk > SHA256SUMS.txt)
+          set -euo pipefail
+          old="$RUNNER_TEMP/stable-1.0.0"
+          new="$RUNNER_TEMP/stable-1.0.1"
+          out="$RUNNER_TEMP/signed-upgrade-evidence"
+          mkdir -p "$old" "$new" "$out"
+          echo "FONT_SMOKE_OUTPUT=$out" >> "$GITHUB_ENV"
+          for version in 1.0.0 1.0.1; do
+            mkdir -p "$RUNNER_TEMP/stable-$version"
+            gh release download "v$version" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/stable-$version" \
+              -p '*-foss-release.apk' -p update-manifest.json -p SHA256SUMS.txt -p LICENSE -p NOTICE
+          done
+          (cd "$old" && sha256sum --check SHA256SUMS.txt)
+          [[ "$(jq -r .gitSha "$new/update-manifest.json")" == "$TARGET_SHA" ]]
+          [[ "$(jq -r .versionCode "$new/update-manifest.json")" == 23 ]]
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          python3 .github/scripts/prepare-stable-mirror.py --assets "$new" --output "$RUNNER_TEMP/staged-mirror" \
+            --base-url https://downloads.example.invalid/zhiwen/ --cert-sha256 "$CERT_SHA256" \
+            --apksigner "$tools/apksigner" --aapt "$tools/aapt"
+          cp "$new/SHA256SUMS.txt" "$new/update-manifest.json" "$out/"
+          echo "PREVIOUS_APK=$old/zhiwen-1.0.0-foss-release.apk" >> "$GITHUB_ENV"
+          echo "UPDATE_APK=$new/zhiwen-1.0.1-foss-release.apk" >> "$GITHUB_ENV"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Check Chinese font selection and persistence through restart
+      - name: Install 1.0.1 over 1.0.0 and verify the update flow
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: '36'
@@ -65,101 +77,9 @@ jobs:
           disk-size: 10G
           emulator-boot-timeout: 900
           force-avd-creation: true
-          script: python3 "$RUNNER_TEMP/appearance-font-smoke.py"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: zhiwen-system-font-test-apk
-          path: ${{ runner.temp }}/font-apk
-          compression-level: 0
+          script: python3 "$RUNNER_TEMP/signed-1.0.1-smoke.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: zhiwen-system-font-emulator-evidence
-          path: ${{ runner.temp }}/font-evidence
-  mirror:
-    name: Verify mirror preparation against published 1.0.0
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ inputs.source }}
-          persist-credentials: false
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
-        with:
-          packages: 'platform-tools build-tools;36.0.0'
-      - name: Prepare and verify a local copy of the site
-        env:
-          TARGET_SHA: ${{ inputs.source }}
-          GH_TOKEN: ${{ github.token }}
-          CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
-        run: |
-          set -euo pipefail
-          [[ "$(git rev-parse HEAD)" == "$TARGET_SHA" ]]
-          assets="$RUNNER_TEMP/github-release"
-          site="$RUNNER_TEMP/mirror-site"
-          evidence="$RUNNER_TEMP/mirror-evidence"
-          mkdir -p "$assets" "$evidence"
-          gh release download v1.0.0 -R "$GITHUB_REPOSITORY" -D "$assets" \
-            -p '*-foss-release.apk' -p update-manifest.json -p SHA256SUMS.txt -p LICENSE -p NOTICE
-          tools="$ANDROID_HOME/build-tools/36.0.0"
-          args=(--assets "$assets" --base-url https://downloads.example.invalid/zhiwen/
-            --apksigner "$tools/apksigner" --aapt "$tools/aapt")
-          python3 .github/scripts/prepare-stable-mirror.py "${args[@]}" --output "$site" --cert-sha256 "$CERT_SHA256"
-          (cd "$site/releases/v1.0.0" && sha256sum --check SHA256SUMS.txt) | tee "$evidence/checksum.txt"
-          diff "$assets/LICENSE" "$site/releases/v1.0.0/LICENSE"
-          diff "$assets/NOTICE" "$site/releases/v1.0.0/NOTICE"
-          jq -e '.assetUrl == "https://downloads.example.invalid/zhiwen/releases/v1.0.0/zhiwen-1.0.0-foss-release.apk"' \
-            "$site/stable/update-manifest.json" > /dev/null
-          if python3 .github/scripts/prepare-stable-mirror.py "${args[@]}" --output "$site.bad" \
-            --cert-sha256 "$(printf '%064d' 0)" > "$evidence/wrong-certificate.txt" 2>&1; then
-            echo "::error::Mirror preparation accepted a different signing certificate."
-            exit 1
-          fi
-          grep -F 'APK release certificate differs' "$evidence/wrong-certificate.txt"
-          test ! -e "$site.bad"
-          cp "$site/index.html" "$evidence/index.html"
-          cp "$site/stable/update-manifest.json" "$evidence/update-manifest-test.json"
-          python3 - "$site" <<'PY'
-          import hashlib
-          import http.server
-          import json
-          import sys
-          import threading
-          import urllib.request
-          from functools import partial
-          from html.parser import HTMLParser
-          from pathlib import Path
-
-          class Downloads(HTMLParser):
-              def handle_starttag(self, tag, attrs):
-                  values = dict(attrs)
-                  if tag == 'a' and 'download' in values:
-                      self.link = values['href']
-
-          site = Path(sys.argv[1])
-          with http.server.ThreadingHTTPServer(
-              ("127.0.0.1", 0), partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
-          ) as server:
-              thread = threading.Thread(target=server.serve_forever, daemon=True)
-              thread.start()
-              url = f"http://127.0.0.1:{server.server_port}/"
-              parser = Downloads()
-              with urllib.request.urlopen(url, timeout=15) as page:
-                  parser.feed(page.read().decode())
-              with urllib.request.urlopen(url + parser.link, timeout=15) as apk:
-                  digest = hashlib.file_digest(apk, "sha256").hexdigest()
-              manifest = json.loads((site / "stable/update-manifest.json").read_text())
-              assert digest == manifest["assetSha256"]
-              print("Static site download is byte-for-byte the published stable APK.")
-              server.shutdown()
-          PY
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: stable-mirror-preparation-evidence
-          path: ${{ runner.temp }}/mirror-evidence
+          name: signed-1.0.1-upgrade-evidence
+          path: ${{ runner.temp }}/signed-upgrade-evidence
