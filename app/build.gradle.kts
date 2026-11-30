@@ -2243,10 +2243,16 @@ dependencies {
     // device-only (protobuf instantiates reflectively), which is what the R8 keep
     // rules and `verify<Variant>Instantiable` below exist for.
     constraints {
+        implementation(libs.guava.android) {
+            because("CVE-2026-102554: upgrade the transitive Android runtime")
+        }
         implementation(libs.protobuf.javalite) {
             because("CVE-2024-7254: MediaPipe 1.0.0 resolves protobuf-javalite 4.26.1; the fix is 4.27.5")
         }
     }
+
+    // Keep the transitively used Jackson modules on the same patched line.
+    implementation(platform(libs.jackson.bom))
 
     // Koog Framework
     implementation(libs.koog.agents)
