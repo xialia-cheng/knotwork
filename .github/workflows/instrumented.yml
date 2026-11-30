@@ -12,12 +12,10 @@ jobs:
     timeout-minutes: 32
     env:
       TARGET_SHA: 30678ffe11af69568a35c9534c8a2df18c57c302
-      EVIDENCE: ${{ runner.temp }}/zhiwen-startup
-      BASELINE_APK: ${{ runner.temp }}/baseline.apk
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
         with:
@@ -29,6 +27,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
         with:
           cache-read-only: true
+      - name: Set output paths
+        run: |
+          echo "EVIDENCE=$RUNNER_TEMP/zhiwen-startup" >> "$GITHUB_ENV"
+          echo "BASELINE_APK=$RUNNER_TEMP/baseline.apk" >> "$GITHUB_ENV"
       - name: Build the exact main source
         run: |
           set -euo pipefail
