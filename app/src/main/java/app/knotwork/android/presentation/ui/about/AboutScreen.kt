@@ -54,7 +54,7 @@ fun AboutScreen(
         buildLine = stringResource(R.string.about_build_format, BuildConfig.VERSION_CODE, BuildConfig.BUILD_TYPE),
         commitSha = BuildConfig.GIT_SHA,
         licenseName = stringResource(R.string.license_name),
-        acknowledgments = AboutAcknowledgments.ENTRIES,
+        acknowledgments = AboutAcknowledgments.withUpstreamCredit(stringResource(R.string.about_upstream_credit)),
         privacyBody = stringResource(R.string.about_privacy_policy_body),
         documentationSummary = pluralStringResource(
             R.plurals.help_subtitle,
@@ -284,8 +284,11 @@ internal object AboutAcknowledgments {
     /** SPDX-style label for components under the Apache License 2.0. */
     private const val APACHE_2_0 = "Apache 2.0"
 
+    /** Puts the original project ahead of the dependency notices. */
+    fun withUpstreamCredit(name: String): List<AcknowledgmentEntry> =
+        listOf(AcknowledgmentEntry(name = name, license = APACHE_2_0)) + ENTRIES
+
     val ENTRIES: List<AcknowledgmentEntry> = listOf(
-        AcknowledgmentEntry(name = "Knotwork · Aleksei Volodin", license = APACHE_2_0),
         AcknowledgmentEntry(name = "Jetpack Compose", license = APACHE_2_0),
         AcknowledgmentEntry(name = "AndroidX Jetpack", license = APACHE_2_0),
         AcknowledgmentEntry(name = "Kotlin Coroutines", license = APACHE_2_0),

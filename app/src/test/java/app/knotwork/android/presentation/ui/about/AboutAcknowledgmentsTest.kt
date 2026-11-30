@@ -24,9 +24,11 @@ class AboutAcknowledgmentsTest {
 
     @Test
     fun `credits Knotwork and its creator first`() {
-        val upstream = AboutAcknowledgments.ENTRIES.first()
-        assertEquals("Knotwork · Aleksei Volodin", upstream.name)
-        assertEquals("Apache 2.0", upstream.license)
+        val credit = "Knotwork · Aleksei Volodin"
+        val entries = AboutAcknowledgments.withUpstreamCredit(credit)
+        assertEquals(credit, entries.first().name)
+        assertEquals("Apache 2.0", entries.first().license)
+        assertEquals(AboutAcknowledgments.ENTRIES, entries.drop(1))
     }
 
     @Test

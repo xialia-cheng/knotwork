@@ -261,6 +261,7 @@
     <string name="about_section_app">Version</string>
     <string name="about_section_license">License</string>
     <string name="about_section_acknowledgments">Acknowledgments</string>
+    <string name="about_upstream_credit" translatable="false">Knotwork · Aleksei Volodin</string>
     <string name="about_section_privacy_policy">Privacy policy</string>
     <string name="about_privacy_policy_body">All inference and memory live on-device by default. Crash reporting is opt-in. API keys are stored in the Android Keystore. No analytics SDKs are bundled.</string>
     <string name="about_tagline">An on-device AI agent for Android</string>
