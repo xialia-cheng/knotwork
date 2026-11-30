@@ -4,6 +4,8 @@
 
 <h1 align="center">织问 · Zhiwen</h1>
 
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+
 <p align="center">
   An open-source Android app for on-device AI chat and visual workflows.<br>
   Build, inspect, and reuse the steps that answer a request.
