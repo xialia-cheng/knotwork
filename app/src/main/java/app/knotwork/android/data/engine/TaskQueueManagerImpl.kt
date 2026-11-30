@@ -431,15 +431,24 @@ class TaskQueueManagerImpl @Inject constructor(
         _globalState.value = loadingState
 
         var userMessagePersisted = false
+        var nonCancelOutcome = false
         val activePipeline = try {
-            prepareFreshRun(task, stateFlow) { userMessagePersisted = true }
+            val resolved = prepareFreshRun(task, stateFlow) { userMessagePersisted = true }
+            nonCancelOutcome = true
+            resolved
         } catch (e: CancellationException) {
-            settleCancelledBeforeRun(
-                task = task,
-                stateFlow = stateFlow,
-                persistMessage = !userMessagePersisted,
-            )
             throw e
+        } catch (e: Exception) {
+            nonCancelOutcome = true
+            throw e
+        } finally {
+            if (!nonCancelOutcome) {
+                settleCancelledBeforeRun(
+                    task = task,
+                    stateFlow = stateFlow,
+                    persistMessage = !userMessagePersisted,
+                )
+            }
         } ?: return
 
         executeRun(task, activePipeline, resume = null)
@@ -515,15 +524,24 @@ class TaskQueueManagerImpl @Inject constructor(
         stateFlow.emitSessionState(task.sessionId, loadingState)
         _globalState.value = loadingState
 
+        var nonCancelOutcome = false
         val prepared = try {
-            prepareResumeRun(task, stateFlow)
+            val resolved = prepareResumeRun(task, stateFlow)
+            nonCancelOutcome = true
+            resolved
         } catch (e: CancellationException) {
-            settleCancelledBeforeRun(
-                task = task,
-                stateFlow = stateFlow,
-                persistMessage = false,
-            )
             throw e
+        } catch (e: Exception) {
+            nonCancelOutcome = true
+            throw e
+        } finally {
+            if (!nonCancelOutcome) {
+                settleCancelledBeforeRun(
+                    task = task,
+                    stateFlow = stateFlow,
+                    persistMessage = false,
+                )
+            }
         } ?: return
 
         executeRun(task, prepared.graph, prepared.resume, runHadImage = prepared.hadImage)
