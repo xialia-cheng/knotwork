@@ -1,6 +1,7 @@
 package app.knotwork.android.presentation.ui.orchestrator
 
 import app.knotwork.android.R
+import app.knotwork.android.domain.engine.CloudStreamCutOffException
 import app.knotwork.android.domain.models.ConnectionModel
 import app.knotwork.android.domain.models.GeneratedPipelineDraft
 import app.knotwork.android.domain.models.NodeContextConfig
@@ -8,6 +9,7 @@ import app.knotwork.android.domain.models.NodeModel
 import app.knotwork.android.domain.models.NodeType
 import app.knotwork.android.domain.models.PipelineValidationError
 import app.knotwork.android.domain.models.PipelineValidationException
+import app.knotwork.android.domain.services.PipelineGenerationUnavailableException
 import app.knotwork.android.domain.usecases.GeneratePipelineFromPromptUseCase
 import app.knotwork.android.domain.usecases.PipelineGenerationException
 import app.knotwork.android.domain.usecases.SaveGeneratedPipelineUseCase
@@ -181,6 +183,85 @@ class PipelineGenerationViewModelTest {
 
         assertEquals("输出三点", viewModel.uiState.value.revision)
         coVerify { generatePipeline("总结长文", "输出三点") }
+    }
+
+    @Test
+    fun `failed revise keeps the reviewed draft and rolls back the failed sentence`() = runTest {
+        coEvery { generatePipeline("总结长文", "") } returns Result.success(draft())
+        coEvery { generatePipeline("总结长文", "加一步校验") } returns
+            Result.failure(PipelineGenerationUnavailableException("missing key"))
+
+        val viewModel = viewModel()
+        viewModel.updateDemand("总结长文")
+        viewModel.generate()
+        testDispatcher.scheduler.advanceUntilIdle()
+        val initialDraft = viewModel.uiState.value.draft
+
+        viewModel.revise("加一步校验")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isGenerating)
+        assertEquals("", state.revision)
+        assertEquals(initialDraft, state.draft)
+        assertEquals(UiText(R.string.orchestrator_generate_error_unavailable), state.errorMessage)
+    }
+
+    @Test
+    fun `dismissing cancels an in-flight addToCanvas save before opening the editor`() = runTest {
+        coEvery { generatePipeline(any(), any<String>()) } returns Result.success(draft())
+        coEvery { saveGeneratedPipeline(any()) } coAnswers {
+            delay(IN_FLIGHT_DELAY_MS)
+            Result.success(draft().toGraph(id = "saved-pipeline"))
+        }
+
+        val viewModel = viewModel()
+        viewModel.open()
+        viewModel.updateDemand("总结长文")
+        viewModel.generate()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.addToCanvas()
+        testDispatcher.scheduler.advanceTimeBy(100)
+        viewModel.dismiss()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isOpen)
+        assertFalse(state.isSaving)
+        assertNull(state.savedPipelineId)
+    }
+
+    @Test
+    fun `typed generation failures and secret-bearing transport errors map to localized and scrubbed text`() = runTest {
+        val viewModel = viewModel()
+        viewModel.updateDemand("总结长文")
+
+        coEvery { generatePipeline(any(), any<String>()) } returns Result.failure(
+            CloudStreamCutOffException("deepseek"),
+        )
+        viewModel.generate()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(UiText(R.string.orchestrator_generate_error_cut_off), viewModel.uiState.value.errorMessage)
+
+        coEvery { generatePipeline(any(), any<String>()) } returns Result.failure(
+            PipelineGenerationException(PipelineGenerationException.Reason.INVALID_JSON, "bad json"),
+        )
+        viewModel.generate()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(
+            UiText(R.string.orchestrator_generate_error_invalid_json),
+            viewModel.uiState.value.errorMessage,
+        )
+
+        coEvery { generatePipeline(any(), any<String>()) } returns Result.failure(
+            IllegalStateException("GET https://api.deepseek.com?api_key=sk-secret123 failed"),
+        )
+        viewModel.generate()
+        testDispatcher.scheduler.advanceUntilIdle()
+        val formatted = viewModel.uiState.value.errorMessage as UiText.Resource
+        assertEquals(R.string.orchestrator_generate_failed, formatted.id)
+        assertFalse(formatted.args.joinToString().contains("sk-secret123"))
     }
 
     private fun viewModel() = PipelineGenerationViewModel(generatePipeline, saveGeneratedPipeline)

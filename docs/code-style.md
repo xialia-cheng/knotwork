@@ -148,9 +148,11 @@ For the broader layering rationale, see
   missing from any shipped language and not on its list (the list only shrinks;
   a language without one must be complete). It also fails a translation that only
   copies its English unless `config/l10n/identical-<lang>.txt` names it.
-- What a model reads is not translated: system prompts, tool descriptions and
-  tool results stay in English, as do the tokens a model's output is matched
-  against (route labels, intent classes). A built-in tool's description is
+- What a model reads at pipeline runtime is not translated: system prompts,
+  tool descriptions and tool results stay in English, as do the tokens a
+  model's output is matched against (route labels, intent classes), with the
+  DeepSeek one-sentence generator template (`PipelineGenerationPromptBuilder`)
+  as the single exception noted in ADR 0002. A built-in tool's description is
   also shown to the person, so the screens take a translated copy from
   `BUILT_IN_TOOL_DESCRIPTIONS`, whose English string a test holds equal to what
   the model reads. The system rows a chat shows (a tool

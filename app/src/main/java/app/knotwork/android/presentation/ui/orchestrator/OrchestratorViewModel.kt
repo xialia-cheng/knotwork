@@ -296,6 +296,19 @@ class OrchestratorViewModel @Inject constructor(
      * Saves the current pipeline.
      */
     fun saveCurrentPipeline() {
+        launchSaveCurrentPipeline(exitOnSuccess = false)
+    }
+
+    /**
+     * Saves the current pipeline and raises [OrchestratorUiState.pendingExitAfterSave] only when
+     * persistence succeeds. On validation or storage failure the editor stays open and displays
+     * [OrchestratorUiState.errorMessage].
+     */
+    fun saveCurrentPipelineAndExit() {
+        launchSaveCurrentPipeline(exitOnSuccess = true)
+    }
+
+    private fun launchSaveCurrentPipeline(exitOnSuccess: Boolean) {
         // Captured before the launch, not inside it: Save means "save what is on
         // screen now". Reading it in the coroutine would pick up whatever the
         // user did between the tap and the dispatch, and then record THAT as
@@ -303,7 +316,7 @@ class OrchestratorViewModel @Inject constructor(
         // reached storage.
         val saved = _uiState.value.currentPipeline
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isLoading = true, pendingExitAfterSave = false) }
             val result = savePipelineUseCase(saved)
             _uiState.update { state ->
                 state.copy(
@@ -323,6 +336,7 @@ class OrchestratorViewModel @Inject constructor(
                     } else {
                         state.feedbackMessage
                     },
+                    pendingExitAfterSave = exitOnSuccess && result.isSuccess,
                     errorMessage = result.exceptionOrNull()?.let(::saveErrorText),
                 )
             }
@@ -346,6 +360,14 @@ class OrchestratorViewModel @Inject constructor(
      */
     fun consumePendingEditorNavigation() {
         _uiState.update { it.copy(pendingEditorNavigation = false) }
+    }
+
+    /**
+     * Acknowledges and resets [OrchestratorUiState.pendingExitAfterSave] after navigating back
+     * from the pipeline editor.
+     */
+    fun consumePendingExitAfterSave() {
+        _uiState.update { it.copy(pendingExitAfterSave = false) }
     }
 
     /**

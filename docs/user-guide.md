@@ -2573,9 +2573,11 @@ the app's screens: **Device language**, the default, follows your phone — the
 first of its languages the app is translated into, else English; the other
 entries are those languages, each named in itself. Your phone's per-app language
 setting is the same choice — change either and both change. What a model reads
-is not translated: system prompts, tool descriptions and tool results stay in
-English, and the Tools screen shows a built-in tool's description in your
-language while the model is still given the English one. The `$LANG` variable carries the language you read the app in, so a
+inside a running pipeline is not translated: system prompts, tool descriptions
+and tool results stay in English (only the one-sentence pipeline generator's
+DeepSeek prompt template uses Chinese), and the Tools screen shows a built-in
+tool's description in your language while the model is still given the English
+one. The `$LANG` variable carries the language you read the app in, so a
 prompt that asks for an answer "in `$LANG`" follows your choice; `$LOCATION`
 keeps the region of the phone's own language settings.
 
@@ -2720,7 +2722,7 @@ repeated here.
 | Setting | What it means |
 |---|---|
 | **Identity** | *(no explanation — shows a value, decides nothing)* |
-| **Language** | The language of the app's screens. What a model reads stays in English: system prompts, tool descriptions and tool results. |
+| **Language** | Screen display language. Runtime prompts and tool outputs stay English; DeepSeek pipeline generation uses a Chinese prompt. |
 | **App version & licenses** | *(no explanation — opens a screen that explains itself)* |
 | **Reset all settings** | *(no explanation — does what its name says)* |
 <!-- /AUTO-GEN:SETTINGS_HELP -->

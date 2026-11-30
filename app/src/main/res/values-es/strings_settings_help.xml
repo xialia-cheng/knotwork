@@ -38,7 +38,7 @@
     <string name="settings_help_resume_max_age_hours">Cuánto tiempo puede pasar para que una ejecución en pausa aún se reanude. Después se descarta: su contexto ya no es válido.</string>
     <string name="settings_help_background_approval_window_hours">Cuánto espera una ejecución en segundo plano tu aprobación. Sin respuesta en ese plazo, termina en vez de esperar para siempre.</string>
     <string name="settings_help_crash_reporting_enabled">Desactivado, nada sale del dispositivo. Activado, se envían fallos y líneas de aviso o error; nunca tus mensajes, prompts ni claves.</string>
-    <string name="settings_help_language">El idioma de las pantallas de la app. Lo que lee el modelo sigue en inglés: prompts del sistema, descripciones y resultados de herramientas.</string>
+    <string name="settings_help_language">Idioma de las pantallas. Los prompts de ejecución y herramientas siguen en inglés; el generador DeepSeek usa chino.</string>
     <string name="settings_help_trace_retention_runs_per_session">Cuántas ejecuciones pasadas conservan su traza paso a paso en un chat. Las trazas más antiguas se borran; los mensajes se quedan.</string>
     <string name="settings_help_trace_retention_max_age_days">Cuánto se conserva una traza antes de borrarse, sea cual sea el número por chat. Limita lo que se acumula en el disco.</string>
     <string name="settings_help_temperature">Los valores altos hacen las respuestas del modelo local más variadas y sorprendentes; los bajos, más previsibles.</string>

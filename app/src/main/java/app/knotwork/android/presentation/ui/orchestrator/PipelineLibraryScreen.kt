@@ -739,6 +739,16 @@ private fun PipelineGenerationDialog(
 ) {
     var refineMode by remember { mutableStateOf(false) }
     var revisionText by remember { mutableStateOf("") }
+    var pendingRefineClear by remember { mutableStateOf(false) }
+    LaunchedEffect(state.isGenerating) {
+        if (!state.isGenerating && pendingRefineClear) {
+            if (state.errorMessage == null) {
+                refineMode = false
+                revisionText = ""
+            }
+            pendingRefineClear = false
+        }
+    }
     val busy = state.isGenerating || state.isSaving
     AlertDialog(
         modifier = Modifier.testTag(tag = GENERATE_DIALOG_TEST_TAG),
@@ -804,9 +814,8 @@ private fun PipelineGenerationDialog(
                         )
                         TextButton(
                             onClick = {
+                                pendingRefineClear = true
                                 onRevise(revisionText)
-                                revisionText = ""
-                                refineMode = false
                             },
                             enabled = revisionText.isNotBlank() && !busy,
                         ) {

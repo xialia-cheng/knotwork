@@ -129,7 +129,7 @@ provider's own privacy policy and data-retention terms govern it — including
 whether they retain or train on it. Review the policy of whichever provider
 you choose.
 
-Three other paths reach the same providers, all also opt-in:
+Four other paths reach the same providers, all also opt-in:
 
 - **Memory embeddings.** If you choose OpenAI or Ollama as the *Embedding model*
   in the memory settings, the text being embedded is sent to that service: a
@@ -139,12 +139,19 @@ Three other paths reach the same providers, all also opt-in:
 - **The `delegate_task` tool** hands a subtask to a provider you have a key for.
   It counts as a sensitive tool call, so it waits for your approval unless you
   set *Approve tool calls* to *Never*.
+- **Generate a pipeline from a sentence** (Pipelines → **+** → **From a
+  sentence**), when you tap **Generate**, **Regenerate**, or **Apply and
+  regenerate**, sends your description, any follow-up refinement sentence, and
+  the names and descriptions of connected MCP tools to **DeepSeek** using your
+  DeepSeek API key (up to nine calls per attempt when JSON or graph repairs
+  are needed). The dialog notes this before sending, and *Block network from
+  local model* withholds this path.
 - **Test connection** on a provider's settings screen, when you press it, asks
   that provider for its list of models with the key and address you entered;
   for OpenRouter it first asks whether the key is valid. No prompt or
   conversation text is sent.
 
-Apart from those three, a pipeline contacts a cloud provider only through a step
+Apart from those four, a pipeline contacts a cloud provider only through a step
 that runs on one. A node's settings show its engine, so you can see which do.
 
 **Block network from local model** (Settings → Tools & workspace) keeps every

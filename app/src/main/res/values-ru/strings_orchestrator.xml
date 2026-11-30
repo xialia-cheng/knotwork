@@ -198,4 +198,8 @@
         <item quantity="other">Импортировано %d пайплайна</item>
     </plurals>
     <string name="orchestrator_library_export_bundle_success">Экспортировано: %1$s</string>
+    <string name="orchestrator_generate_error_unavailable">DeepSeek недоступен. Добавьте API-ключ DeepSeek в настройках или проверьте сетевые ограничения.</string>
+    <string name="orchestrator_generate_error_cut_off">Ответ DeepSeek прервался до завершения. Попробуйте сгенерировать снова.</string>
+    <string name="orchestrator_generate_error_invalid_json">DeepSeek не вернул корректную структуру пайплайна. Попробуйте переформулировать запрос или повторить.</string>
+    <string name="orchestrator_generate_error_invalid_pipeline">Не удалось собрать рабочий пайплайн из черновика. Попробуйте уточнить описание.</string>
 </resources>

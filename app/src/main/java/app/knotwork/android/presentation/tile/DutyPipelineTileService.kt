@@ -74,8 +74,15 @@ class DutyPipelineTileService : TileService() {
 
     /** Reflects the bound/unbound state onto the tile (active + ready, or inactive + prompt). */
     private suspend fun refreshTileState() {
-        val bound = resolveSurfacePipeline(EntrySurface.QUICK_TILE) != null
         val tile = qsTile ?: return
+        val bound = try {
+            resolveSurfacePipeline(EntrySurface.QUICK_TILE) != null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to resolve QUICK_TILE pipeline binding")
+            false
+        }
         tile.state = if (bound) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.subtitle = getString(
             if (bound) R.string.tile_subtitle_ready else R.string.tile_subtitle_unconfigured,

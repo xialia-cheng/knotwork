@@ -38,7 +38,7 @@
     <string name="settings_help_resume_max_age_hours">已挂起的运行在多长时间内仍可恢复。超出该时间运行将被丢弃，因为此前收集的上下文可能已失效。</string>
     <string name="settings_help_background_approval_window_hours">后台运行等待你批准工具调用的最长时间。超时未响应将直接结束运行，而不会无限期等待。</string>
     <string name="settings_help_crash_reporting_enabled">关闭时，任何数据都不会离开设备。开启时，会发送崩溃信息以及警告和错误日志行，绝不会发送你的消息、提示词或密钥。</string>
-    <string name="settings_help_language">应用界面的显示语言。模型读取的内容仍保持英文：系统提示词、工具描述和工具结果。</string>
+    <string name="settings_help_language">应用界面的显示语言。运行流程时模型读取的提示词、工具描述和工具结果仍保持英文（仅“一句话生成流程”调用 DeepSeek 的提示词模板使用中文）。</string>
     <string name="settings_help_trace_retention_runs_per_session">单个聊天中保留逐步执行追踪的历史运行次数。更早的追踪记录会被丢弃，但消息本身会保留。</string>
     <string name="settings_help_trace_retention_max_age_days">无论单个聊天保留了多少次，追踪记录在被丢弃前保留的最长时间。用于限制磁盘空间的占用。</string>
     <string name="settings_help_temperature">数值越高设备端模型的回答越丰富多样、出人意料；数值越低回答越稳定可预测。</string>

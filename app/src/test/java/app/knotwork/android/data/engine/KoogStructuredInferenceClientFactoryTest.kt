@@ -21,12 +21,14 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 /**
  * Unit tests for [KoogStructuredInferenceClientFactory] — the cloud-backed
@@ -140,6 +142,34 @@ class KoogStructuredInferenceClientFactoryTest {
 
             assertEquals("TRUE", factory.create(CloudProvider.OLLAMA) { }!!.infer("prompt", temperature = null))
         }
+
+    @Test
+    fun `given failing stream with key or bearer when infer then throws scrubbed error preserving cause`() = runTest {
+        val rootCause = IOException(
+            "HTTP 401 url=https://api.example.com?key=AIzaSecretKey Bearer sk-live-secret",
+        )
+        val failingClient = FakeStreamingClient(
+            flow {
+                throw rootCause
+            },
+        )
+        coEvery { clientFactory.createClient(CloudProvider.DEEPSEEK, any()) } returns failingClient
+        coEvery { modelResolver.resolveModel(CloudProvider.DEEPSEEK) } returns
+            LLModel(LLMProvider.DeepSeek, "deepseek-chat", emptyList())
+
+        val caught = try {
+            factory.create(CloudProvider.DEEPSEEK) { }!!.infer("prompt", temperature = null)
+            null
+        } catch (e: CloudStructuredInferenceException) {
+            e
+        }
+
+        assertTrue(caught != null)
+        assertTrue(caught!!.cause === rootCause)
+        val message = caught.message.orEmpty()
+        assertTrue(!message.contains("AIzaSecretKey"))
+        assertTrue(!message.contains("sk-live-secret"))
+    }
 
     private companion object {
         /** The end frame a complete Chat Completions answer carries. */

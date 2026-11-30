@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 9014b36abf2b6d1e57c85e163f530c2b14450f44eaa327e0997a59b389ccb4c6 -->
+<!-- translation of docs/faq.md, sha256 1d2ded76924f062439ef831d379405238e43a5c95e72e0cfc4ef0afb803c158c -->
 <!-- en: frequently-asked-questions -->
 # 常见问题
 
@@ -121,8 +121,9 @@ LM Studio 和 llama.cpp 都在该路径提供 API）。密钥可选；不填就�
 ### 那什么*可能*会外发？
 
 六条路径。其中五条是你主动开启的：使用你自己密钥的**云端模型**——在云端节点里、通过
-`delegate_task` 工具，或作为记忆的**嵌入模型**；你添加的**MCP 服务器**；**模型下载**；
-对允许列表中主机的 **`http_request` 工具调用**；以及你同意过的**崩溃报告**。
+**一句话生成流程**（会把你的需求描述、补充修改句以及已连接 MCP 工具的名称和说明发送给
+DeepSeek）、通过 `delegate_task` 工具，或作为记忆的**嵌入模型**；你添加的 **MCP
+服务器**；**模型下载**；对允许列表中主机的 **`http_request` 工具调用**；以及你同意过的**崩溃报告**。
 
 第六条从首次启动起就开着，也是最该了解的一条：内置的 **`search_tool`** 会在 Wikipedia
 上查主题，而应用默认启动的流程在判断问题属于事实类时会调用它。搜索词由模型写出，因此

@@ -187,4 +187,8 @@
         <item quantity="many">%1$d nodos</item>
         <item quantity="other">%1$d nodos</item>
     </plurals>
+    <string name="orchestrator_generate_error_unavailable">DeepSeek no está disponible. Añade una clave de API de DeepSeek en Ajustes o revisa las restricciones de red.</string>
+    <string name="orchestrator_generate_error_cut_off">La respuesta de DeepSeek se interrumpió antes de terminar. Intenta generar de nuevo.</string>
+    <string name="orchestrator_generate_error_invalid_json">DeepSeek no devolvió una estructura de pipeline válida. Prueba a reformularlo o regenerar.</string>
+    <string name="orchestrator_generate_error_invalid_pipeline">El borrador generado no pudo formar un pipeline ejecutable. Prueba a ajustar tu descripción.</string>
 </resources>

@@ -3,9 +3,13 @@ package app.knotwork.android.presentation.ui.orchestrator
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.knotwork.android.R
+import app.knotwork.android.domain.engine.CloudErrorSanitizer
+import app.knotwork.android.domain.engine.CloudStreamCutOffException
 import app.knotwork.android.domain.models.GeneratedPipelineDraft
 import app.knotwork.android.domain.models.PipelineGraph
+import app.knotwork.android.domain.services.PipelineGenerationUnavailableException
 import app.knotwork.android.domain.usecases.GeneratePipelineFromPromptUseCase
+import app.knotwork.android.domain.usecases.PipelineGenerationException
 import app.knotwork.android.domain.usecases.SaveGeneratedPipelineUseCase
 import app.knotwork.android.presentation.ui.common.UiText
 import app.knotwork.android.presentation.ui.pipeline.editor.core.AutoLayout
@@ -15,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -77,22 +82,28 @@ class PipelineGenerationViewModel @Inject constructor(
     /** The in-flight generation, cancelled when the dialog closes or a new one starts. */
     private var generationJob: Job? = null
 
+    /** The in-flight persistence write triggered by Add to canvas, cancelled on reopen/dismiss. */
+    private var saveJob: Job? = null
+
     /** Opens the dialog with a clean draft, keeping the text the user already wrote. */
     fun open() {
         generationJob?.cancel()
         generationJob = null
+        saveJob?.cancel()
+        saveJob = null
         _uiState.update { previous -> PipelineGenerationUiState(isOpen = true, demand = previous.demand) }
     }
 
     /**
      * Closes the dialog and throws away the draft.
      *
-     * Cancelling the in-flight generation is the *only* thing that happens to it — no
-     * repository is involved, so there is nothing to roll back.
+     * Cancelling in-flight generation or saving keeps dismissed attempts from reopening the editor.
      */
     fun dismiss() {
         generationJob?.cancel()
         generationJob = null
+        saveJob?.cancel()
+        saveJob = null
         _uiState.update { previous -> PipelineGenerationUiState(demand = previous.demand) }
     }
 
@@ -109,41 +120,18 @@ class PipelineGenerationViewModel @Inject constructor(
      */
     fun generate() {
         val state = _uiState.value
-        val demand = state.demand.trim()
-        if (demand.isEmpty()) {
-            _uiState.update { it.copy(errorMessage = UiText(R.string.orchestrator_generate_blank_demand)) }
-            return
-        }
-        val revision = state.revision.trim()
-        generationJob?.cancel()
-        generationJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isGenerating = true,
-                    isSaving = false,
-                    errorMessage = null,
-                    draft = null,
-                    previewGraph = null,
-                    plan = null,
-                )
-            }
-            val result = generatePipeline(demand, revision)
-            result.fold(
-                onSuccess = { draft -> showDraft(draft) },
-                onFailure = { error ->
-                    _uiState.update {
-                        it.copy(isGenerating = false, errorMessage = generationFailureText(error))
-                    }
-                },
-            )
-        }
+        launchGeneration(
+            demandRaw = state.demand,
+            nextRevision = state.revision.trim(),
+            previousRevision = state.revision,
+        )
     }
 
     /**
      * Stacks one more sentence onto the request and regenerates ("再改一句").
      *
-     * The sentence is appended to the previous revision, not substituted for it, so
-     * successive refinements accumulate instead of forgetting the earlier ones.
+     * On failure, the previously reviewed draft stays intact and the uncommitted
+     * sentence is rolled back so successive attempts never pollute the revision history.
      *
      * @param sentence The additional change, as typed by the user. Blank text is
      *   ignored; the dialog disables its confirm action for it.
@@ -151,11 +139,47 @@ class PipelineGenerationViewModel @Inject constructor(
     fun revise(sentence: String) {
         val addition = sentence.trim()
         if (addition.isEmpty()) return
-        val accumulated = listOf(_uiState.value.revision.trim(), addition)
+        val state = _uiState.value
+        val accumulated = listOf(state.revision.trim(), addition)
             .filter { it.isNotEmpty() }
             .joinToString(separator = "\n")
-        _uiState.update { it.copy(revision = accumulated) }
-        generate()
+        launchGeneration(
+            demandRaw = state.demand,
+            nextRevision = accumulated,
+            previousRevision = state.revision,
+        )
+    }
+
+    private fun launchGeneration(demandRaw: String, nextRevision: String, previousRevision: String) {
+        val demand = demandRaw.trim()
+        if (demand.isEmpty()) {
+            _uiState.update { it.copy(errorMessage = UiText(R.string.orchestrator_generate_blank_demand)) }
+            return
+        }
+        generationJob?.cancel()
+        generationJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isGenerating = true,
+                    isSaving = false,
+                    revision = nextRevision,
+                    errorMessage = null,
+                )
+            }
+            val result = generatePipeline(demand, nextRevision)
+            result.fold(
+                onSuccess = { draft -> showDraft(draft, nextRevision) },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isGenerating = false,
+                            revision = previousRevision,
+                            errorMessage = generationFailureText(error),
+                        )
+                    }
+                },
+            )
+        }
     }
 
     /**
@@ -168,9 +192,11 @@ class PipelineGenerationViewModel @Inject constructor(
         val state = _uiState.value
         val draft = state.draft ?: return
         if (state.isGenerating || state.isSaving) return
-        viewModelScope.launch {
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             val result = saveGeneratedPipeline(draft)
+            if (!isActive) return@launch
             result.fold(
                 onSuccess = { saved ->
                     _uiState.update { previous ->
@@ -213,11 +239,12 @@ class PipelineGenerationViewModel @Inject constructor(
      * `(0, 0)` becomes the canvas arrangement the editor also produces for an imported
      * pipeline.
      */
-    private fun showDraft(draft: GeneratedPipelineDraft) {
+    private fun showDraft(draft: GeneratedPipelineDraft, committedRevision: String) {
         val positioned = position(draft)
         _uiState.update {
             it.copy(
                 isGenerating = false,
+                revision = committedRevision,
                 draft = positioned,
                 previewGraph = positioned.toGraph(id = PREVIEW_PIPELINE_ID),
                 plan = positioned.plan.take(MAX_PREVIEW_PLAN_CHARS).takeIf { text -> text.isNotBlank() },
@@ -237,13 +264,35 @@ class PipelineGenerationViewModel @Inject constructor(
         )
     }
 
-    /** The dialog's sentence for a failed generation, with the detail kept as data. */
-    private fun generationFailureText(error: Throwable): UiText {
-        val detail = error.message?.trim().orEmpty()
-        return if (detail.isEmpty()) {
-            UiText(R.string.errors_generic_unexpected)
-        } else {
-            UiText.of(R.string.orchestrator_generate_failed, detail)
+    /** Maps typed or sanitized generation failures into localized dialog copy. */
+    private fun generationFailureText(error: Throwable): UiText = when (error) {
+        is PipelineGenerationUnavailableException ->
+            UiText(R.string.orchestrator_generate_error_unavailable)
+        is CloudStreamCutOffException ->
+            UiText(R.string.orchestrator_generate_error_cut_off)
+        is PipelineGenerationException -> when (error.reason) {
+            PipelineGenerationException.Reason.BLANK_DEMAND ->
+                UiText(R.string.orchestrator_generate_blank_demand)
+            PipelineGenerationException.Reason.INVALID_JSON ->
+                UiText(R.string.orchestrator_generate_error_invalid_json)
+            PipelineGenerationException.Reason.INVALID_PIPELINE ->
+                UiText(R.string.orchestrator_generate_error_invalid_pipeline)
+            PipelineGenerationException.Reason.CUSTOM -> {
+                val detail = CloudErrorSanitizer.sanitize(error.message, causeName = null).trim()
+                if (detail.isEmpty()) {
+                    UiText(R.string.errors_generic_unexpected)
+                } else {
+                    UiText.of(R.string.orchestrator_generate_failed, detail)
+                }
+            }
+        }
+        else -> {
+            val detail = CloudErrorSanitizer.sanitize(error).trim()
+            if (detail.isEmpty()) {
+                UiText(R.string.errors_generic_unexpected)
+            } else {
+                UiText.of(R.string.orchestrator_generate_failed, detail)
+            }
         }
     }
 

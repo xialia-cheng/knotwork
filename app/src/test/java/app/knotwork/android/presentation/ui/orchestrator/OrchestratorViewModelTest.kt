@@ -458,6 +458,40 @@ class OrchestratorViewModelTest {
     }
 
     @Test
+    fun `given a valid pipeline when saveCurrentPipelineAndExit succeeds then pendingExitAfterSave is raised`() =
+        runTest {
+            coEvery { savePipelineUseCase(any()) } returns Result.success(Unit)
+            viewModel.addNode(NodeType.LITE_RT, 10f, 10f)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.saveCurrentPipelineAndExit()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.pendingExitAfterSave)
+            assertFalse(state.hasUnsavedChanges)
+            viewModel.consumePendingExitAfterSave()
+            assertFalse(viewModel.uiState.value.pendingExitAfterSave)
+        }
+
+    @Test
+    fun `given a rejected pipeline when saveCurrentPipelineAndExit fails then pendingExitAfterSave stays false`() =
+        runTest {
+            coEvery { savePipelineUseCase(any()) } returns
+                Result.failure(PipelineValidationException(listOf(PipelineValidationError.MissingOutput)))
+            viewModel.addNode(NodeType.LITE_RT, 10f, 10f)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.saveCurrentPipelineAndExit()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertFalse(state.pendingExitAfterSave)
+            assertTrue(state.hasUnsavedChanges)
+            assertNotNull(state.errorMessage)
+        }
+
+    @Test
     fun `saveCurrentPipeline calls use case and updates state`() = runTest {
         coEvery { savePipelineUseCase(any()) } returns Result.success(Unit)
 

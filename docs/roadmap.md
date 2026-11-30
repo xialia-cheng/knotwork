@@ -93,7 +93,9 @@ end-to-end:
   client library's own catalogue by a test, so a library upgrade that adds or
   drops a model fails the build until the list is sorted.
 - The app in English, Russian, Spanish and Chinese: the screens, the bundled pipelines
-  and the in-app help. What a model reads stays in English.
+  and the in-app help. Runtime prompts and tool contracts that a model reads stay
+  in English (aside from the Chinese prompt template used when generating a draft
+  pipeline with DeepSeek).
 - A chat exports as one JSON file, shared or saved straight to a folder you
   pick.
 - All of an MCP server's tools turned on or off at once, and a session the

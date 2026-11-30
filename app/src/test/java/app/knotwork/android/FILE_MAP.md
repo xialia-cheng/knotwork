@@ -645,6 +645,8 @@ Only Kotlin files appear inside the generated blocks.
     - `StartupMaintenanceTest.kt` - `StartupMaintenance` must survive every one of its steps failing — the case it was written for is a database whose key is lost, where the trigger sync threw `DbPassphraseUnavailableException` out of `MainActivity` and killed the process before the splash could show *Erase data*, on every launch.
   - `theme/` - Appearance theme and wallpaper fallback tests.
     - `WallpaperThemeSeedTest.kt` - Verifies wallpaper fallback and successful seed selection.
+  - `tile/` - Tests for the Quick Settings tile service.
+    - `DutyPipelineTileServiceTest.kt` - Robolectric tests for `DutyPipelineTileService` verifying that Quick Settings tile state updates cleanly for bound, unbound, and failing storage lookups.
   - `ui/` - Tests for the screens and their ViewModels.
     - `about/` - Tests for the About surface.
       - `AboutAcknowledgmentsTest.kt` - Drift guard for the hand-maintained `AboutAcknowledgments` list surfaced on the About screen.

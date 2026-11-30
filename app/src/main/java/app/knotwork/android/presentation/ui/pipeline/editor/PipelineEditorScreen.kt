@@ -157,6 +157,12 @@ fun PipelineEditorScreen(viewModel: OrchestratorViewModel, onBack: () -> Unit) {
         snackbarHostState.showSnackbar(message = context.resolve(msg))
         viewModel.clearFeedback()
     }
+    LaunchedEffect(uiState.pendingExitAfterSave) {
+        if (uiState.pendingExitAfterSave) {
+            viewModel.consumePendingExitAfterSave()
+            onBack()
+        }
+    }
     LaunchedEffect(Unit) {
         viewModel.focusNodeRequest.collect { nodeId ->
             val target = uiState.currentPipeline.nodes.find { it.id == nodeId } ?: return@collect
@@ -166,6 +172,7 @@ fun PipelineEditorScreen(viewModel: OrchestratorViewModel, onBack: () -> Unit) {
 
     BackHandler {
         when {
+            uiState.isLoading -> Unit
             editor.configuringNodeId != null -> {
                 editor.configuringNodeId = null
                 editor.workingConfig = null
@@ -352,7 +359,13 @@ fun PipelineEditorScreen(viewModel: OrchestratorViewModel, onBack: () -> Unit) {
             onPipelineNameChange = { name ->
                 viewModel.replaceCurrentPipeline(pipeline.copy(name = name))
             },
-            onNavigateUp = { if (uiState.hasUnsavedChanges) leaveRequested = true else onBack() },
+            onNavigateUp = {
+                when {
+                    uiState.isLoading -> Unit
+                    uiState.hasUnsavedChanges -> leaveRequested = true
+                    else -> onBack()
+                }
+            },
             onOverflow = { overflowOpen = true },
             onMoveNode = { nodeId, dxCanvas, dyCanvas ->
                 editor.undoRedo.push(pipeline)
@@ -968,8 +981,7 @@ fun PipelineEditorScreen(viewModel: OrchestratorViewModel, onBack: () -> Unit) {
                 confirmButton = {
                     TextButton(onClick = {
                         leaveRequested = false
-                        viewModel.saveCurrentPipeline()
-                        onBack()
+                        viewModel.saveCurrentPipelineAndExit()
                     }) { Text(text = stringResource(R.string.pipeline_editor_unsaved_save)) }
                 },
                 dismissButton = {

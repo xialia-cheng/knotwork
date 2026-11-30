@@ -701,9 +701,11 @@ which is why an input method granted by the user is outside this policy's scope.
   last are user-initiated; the last one is not, and is listed as such:
   - Sending a request to a cloud LLM provider that the user has configured
     with their own API key — a `CLOUD` node, the structured-output path, the
-    `delegate_task` tool, or a **memory embedding** when the user has selected
-    a network embedding provider (OpenAI or Ollama) instead of the on-device
-    default.
+    **Generate a pipeline from a sentence** assistant (DeepSeek, sending the
+    prompt, refinement sentences, and connected MCP tool names and
+    descriptions), the `delegate_task` tool, or a **memory embedding** when the
+    user has selected a network embedding provider (OpenAI or Ollama) instead of
+    the on-device default.
   - Connecting to an **MCP server** the user added, to list its tools and to
     invoke them.
   - Browsing or searching the curated `litert-community` organisation on the

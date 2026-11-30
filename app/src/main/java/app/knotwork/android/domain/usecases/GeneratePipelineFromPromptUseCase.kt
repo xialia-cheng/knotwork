@@ -80,7 +80,14 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
      */
     suspend operator fun invoke(demand: String, revision: String = ""): Result<GeneratedPipelineDraft> {
         val demandText = demand.trim()
-        if (demandText.isEmpty()) return Result.failure(PipelineGenerationException(BLANK_DEMAND_MESSAGE))
+        if (demandText.isEmpty()) {
+            return Result.failure(
+                PipelineGenerationException(
+                    reason = PipelineGenerationException.Reason.BLANK_DEMAND,
+                    message = BLANK_DEMAND_MESSAGE,
+                ),
+            )
+        }
 
         val mcpTools = availableMcpTools()
         val allowedToolNames = mcpTools.asSequence()
@@ -110,7 +117,10 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
             }
             when (outcome) {
                 is GateResult.Failed -> return Result.failure(
-                    PipelineGenerationException("The model did not return readable JSON: ${outcome.lastError}"),
+                    PipelineGenerationException(
+                        reason = PipelineGenerationException.Reason.INVALID_JSON,
+                        message = "The model did not return readable JSON: ${outcome.lastError}",
+                    ),
                 )
                 is GateResult.Success -> {
                     when (val inspection = inspect(outcome.value, allowedToolNames)) {
@@ -132,7 +142,12 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
                 }
             }
         }
-        return Result.failure(PipelineGenerationException(lastProblems.joinToString(separator = "; ")))
+        return Result.failure(
+            PipelineGenerationException(
+                reason = PipelineGenerationException.Reason.INVALID_PIPELINE,
+                message = lastProblems.joinToString(separator = "; "),
+            ),
+        )
     }
 
     /**
@@ -271,10 +286,28 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
  * One failed generation: every reply within the budget was unreadable or did not
  * describe a runnable pipeline.
  *
- * @constructor Builds the failure from the last attempt's findings, for the screen
- *   (untranslatable model-facing detail; the UI prefixes it with its own sentence).
+ * @property reason Structured failure cause so the UI can select localized error copy.
+ * @constructor Builds the failure with its structured [reason] and diagnostic [message].
  */
-class PipelineGenerationException(message: String) : RuntimeException(message)
+class PipelineGenerationException(val reason: Reason, message: String, cause: Throwable? = null) :
+    RuntimeException(message, cause) {
+    constructor(message: String) : this(Reason.CUSTOM, message)
+
+    /** Typed failure categories for user-facing localization in the presentation layer. */
+    enum class Reason {
+        /** The user submitted an empty or whitespace-only request. */
+        BLANK_DEMAND,
+
+        /** The model response could not be parsed or imported as a pipeline document. */
+        INVALID_JSON,
+
+        /** The imported graph failed structural or wiring validation. */
+        INVALID_PIPELINE,
+
+        /** An explicit diagnostic reason supplied by the caller or test fixture. */
+        CUSTOM,
+    }
+}
 
 /** Feeds a plain-text finding back to the model. */
 private fun ImportProblem.describe(): String = "pipeline JSON problem: $this"

@@ -49,7 +49,16 @@ A node's language is decided by its **consumer**, never by its type:
   extended.
 - A preset node carrying a prompt that the table does not mention fails the
   test, so adding a node means deciding who reads it.
+- **Explicit product exception — one-sentence pipeline generation:**
+  `PipelineGenerationPromptBuilder` uses a Chinese prompt template for
+  DeepSeek to draft pipeline JSON drafts (introduced deliberately for Chinese
+  generation quality with DeepSeek). That exception applies only to the
+  offline/design-time generator prompt; generated pipeline node contracts,
+  JSON schema keys (`schemaVersion`, node `type` names, route keywords), and
+  bundled preset machine-facing prompts remain English.
 
 ## Status
 
-Accepted, and enforced by the bundled-preset validation test.
+Accepted, and enforced by the bundled-preset validation test (with
+`PipelineGenerationPromptBuilder` documented as the single DeepSeek-specific
+exception).

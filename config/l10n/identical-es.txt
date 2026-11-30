@@ -6,6 +6,8 @@ catalog:string/knotwork_run_field_sha	# hash algorithm name
 catalog:string/knotwork_run_field_app	# same word in Spanish
 catalog:string/knotwork_node_type_lite_rt_name	# engine name
 catalog:string/knotwork_node_type_pipeline_name	# "pipeline" is kept in Spanish
+catalog:string/canvas_node_lite_rt_short	# "Local" is the same in Spanish
+catalog:string/canvas_node_pipeline	# "pipeline" is kept in Spanish
 catalog:string/knotwork_chat_message_tool_ok	# status word used as is
 catalog:string/knotwork_chat_message_tool_error	# same word in Spanish
 catalog:string/knotwork_chat_message_token_count	# token unit, as in English

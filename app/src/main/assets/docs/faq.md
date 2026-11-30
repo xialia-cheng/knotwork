@@ -118,7 +118,9 @@ device](../PRIVACY.md#4-what-never-leaves-your-device).
 ### So what *can* go out?
 
 Six paths. Five are something you switched on: a **cloud model** using your own
-key — in a cloud node, through the `delegate_task` tool, or as the memory
+key — in a cloud node, through **Generate a pipeline from a sentence** (which
+sends your description, refinement sentences, and connected MCP tool names and
+descriptions to DeepSeek), through the `delegate_task` tool, or as the memory
 **Embedding model** — an **MCP server** you added, a **model download**, an
 **`http_request` tool call** to a host you put on the allowed list, and **crash
 reports** if you consented to them.

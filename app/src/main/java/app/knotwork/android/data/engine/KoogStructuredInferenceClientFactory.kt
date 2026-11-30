@@ -3,6 +3,7 @@ package app.knotwork.android.data.engine
 import ai.koog.prompt.executor.clients.LLMClient
 import ai.koog.prompt.llm.LLModel
 import ai.koog.prompt.streaming.StreamFrame
+import app.knotwork.android.domain.engine.CloudErrorSanitizer
 import app.knotwork.android.domain.engine.CloudLlmClientFactory
 import app.knotwork.android.domain.engine.CloudLlmModelResolver
 import app.knotwork.android.domain.engine.CloudStreamCutOffException
@@ -99,19 +100,36 @@ private class KoogStructuredInferenceClient(
         val builtPrompt = buildPrompt(id = "structured") { user(prompt) }
         val accumulated = StringBuilder()
         var finishReason: String? = null
-        client.executeStreaming(builtPrompt, model).collect { frame ->
-            // Told again per frame, so a long answer keeps the indicator "online".
-            networkActivityTracker.recordOutbound()
-            when (frame) {
-                is StreamFrame.TextDelta -> {
-                    accumulated.append(frame.text)
-                    onToken(frame.text)
+        try {
+            client.executeStreaming(builtPrompt, model).collect { frame ->
+                // Told again per frame, so a long answer keeps the indicator "online".
+                networkActivityTracker.recordOutbound()
+                when (frame) {
+                    is StreamFrame.TextDelta -> {
+                        accumulated.append(frame.text)
+                        onToken(frame.text)
+                    }
+                    is StreamFrame.End -> finishReason = frame.finishReason
+                    else -> Unit
                 }
-                is StreamFrame.End -> finishReason = frame.finishReason
-                else -> Unit
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: CloudStreamCutOffException) {
+            throw e
+        } catch (e: Exception) {
+            throw CloudStructuredInferenceException(
+                CloudErrorSanitizer.sanitize(e),
+                e,
+            )
         }
         if (CloudStreamEnd.cutOff(provider, model, finishReason)) throw CloudStreamCutOffException(provider.id)
         return accumulated.toString()
     }
 }
+
+/**
+ * Wraps a failed cloud structured-inference transport call with a credential-scrubbed message
+ * while keeping the original [cause] attached for downstream classifiers.
+ */
+class CloudStructuredInferenceException(message: String, cause: Throwable) : RuntimeException(message, cause)

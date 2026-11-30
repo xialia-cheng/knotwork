@@ -61,6 +61,8 @@ import app.knotwork.android.presentation.ui.common.UiText
  * @property quickSettingsTilePipelineId Id of the pipeline bound to the Quick
  * Settings tile, observed from `EntryPointSettings.quickSettingsTilePipelineId`.
  * `null` = the surface is inert. Drives the outlined "TILE" pill on the row.
+ * @property pendingExitAfterSave `true` after [OrchestratorViewModel.saveCurrentPipelineAndExit]
+ * persists the current pipeline cleanly and the editor should navigate back.
  */
 data class OrchestratorUiState(
     val currentPipeline: PipelineGraph = PipelineGraph(
@@ -81,6 +83,7 @@ data class OrchestratorUiState(
     val pendingBundleExport: PendingBundleExport? = null,
     val feedbackMessage: UiText? = null,
     val pendingEditorNavigation: Boolean = false,
+    val pendingExitAfterSave: Boolean = false,
     val defaultPipelineId: String? = null,
     val shareTargetPipelineId: String? = null,
     val quickSettingsTilePipelineId: String? = null,

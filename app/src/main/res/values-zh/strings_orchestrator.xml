@@ -167,4 +167,8 @@
     <string name="orchestrator_generate_blank_demand">请先描述你需要的流程。</string>
     <string name="orchestrator_generate_failed">无法生成流程：%1$s</string>
     <string name="orchestrator_generate_success">流程已添加</string>
+    <string name="orchestrator_generate_error_unavailable">无法连接 DeepSeek。请在“设置”中添加 DeepSeek API 密钥，或检查网络限制。</string>
+    <string name="orchestrator_generate_error_cut_off">DeepSeek 的响应在完成前被中断，请重试生成。</string>
+    <string name="orchestrator_generate_error_invalid_json">DeepSeek 未返回有效的流程结构，请尝试换种说法或重新生成。</string>
+    <string name="orchestrator_generate_error_invalid_pipeline">生成的草稿无法组成可运行的流程，请尝试调整你的描述。</string>
 </resources>

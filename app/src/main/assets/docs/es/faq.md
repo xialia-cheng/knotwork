@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 9014b36abf2b6d1e57c85e163f530c2b14450f44eaa327e0997a59b389ccb4c6 -->
+<!-- translation of docs/faq.md, sha256 1d2ded76924f062439ef831d379405238e43a5c95e72e0cfc4ef0afb803c158c -->
 <!-- en: frequently-asked-questions -->
 # Preguntas frecuentes
 
@@ -141,7 +141,9 @@ your device](../PRIVACY.md#4-what-never-leaves-your-device).
 ### Entonces, ¿qué *puede* salir?
 
 Seis vías. Cinco las activas tú: un **modelo en la nube** con tu propia clave
-(en un nodo Nube, mediante la herramienta `delegate_task` o como **Modelo de
+(en un nodo Nube, en **Generar un pipeline desde una frase** — que envía a
+DeepSeek tu descripción, los refinamientos y los nombres y descripciones de las
+herramientas MCP conectadas —, mediante `delegate_task` o como **Modelo de
 embeddings** de la memoria), un **servidor MCP** que agregaste, la **descarga de
 un modelo**, una **llamada a la herramienta `http_request`** hacia un host que
 pusiste en la lista de permitidos y los **informes de fallos**, si diste tu

@@ -189,8 +189,9 @@ on, which sets where words may live:
   stored as written, in the language of the moment.
 - A ViewModel outlives the re-creation, so it hands its screen a resource
   id or a typed value, and the screen resolves it.
-- What a model reads — system prompts, tool descriptions, tool results —
-  stays in English.
+- What a model reads during pipeline runs — system prompts, tool descriptions,
+  tool results — stays in English (aside from the Chinese prompt template in
+  `PipelineGenerationPromptBuilder` for DeepSeek draft generation; see ADR 0002).
 
 Two kinds of text live outside string resources. A bundled preset keeps
 its English JSON; `domain/presetl10n` lays over it the translation from
