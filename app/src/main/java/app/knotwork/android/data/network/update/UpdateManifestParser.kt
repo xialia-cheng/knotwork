@@ -182,11 +182,7 @@ internal object UpdateManifestParser {
      * Prepends [mirrorPrefix] to GitHub release asset URLs when acceleration is enabled,
      * leaving non-GitHub or already-proxied URLs untouched.
      */
-    fun applyMirrorProxy(
-        url: String,
-        mirrorPrefix: String?,
-        allowLoopbackHttp: Boolean = false,
-    ): String {
+    fun applyMirrorProxy(url: String, mirrorPrefix: String?, allowLoopbackHttp: Boolean = false): String {
         val normalizedPrefix = mirrorPrefix?.let { normalizeMirrorPrefix(it, allowLoopbackHttp) } ?: return url
         val trimmedUrl = url.trim()
         val isGitHubWebUrl = trimmedUrl.startsWith("https://github.com/") ||
