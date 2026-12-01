@@ -875,6 +875,9 @@
     <string name="knotwork_discover_license_accept">Принять и установить</string>
     <string name="knotwork_discover_license_cancel">Отменить</string>
     <string name="appearance_title">Внешний вид</string>
+    <string name="appearance_font">Шрифт интерфейса</string>
+    <string name="appearance_font_system">Системный шрифт</string>
+    <string name="appearance_font_classic">Исходные шрифты</string>
     <string name="appearance_source">Источник цвета</string>
     <string name="appearance_wallpaper">По обоям</string>
     <string name="appearance_presets">Готовые цвета</string>

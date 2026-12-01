@@ -33,6 +33,7 @@ fun KnotworkAppTheme(
         seed = seed,
         vivid = appearance.vivid,
         pureBlack = appearance.pureBlack,
+        useClassicFonts = appearance.useClassicFonts,
         content = content,
     )
 }

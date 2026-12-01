@@ -101,10 +101,11 @@ private fun RestoreProblemBody(problem: RestoreProblem) {
             val name = problem.file?.name ?: stringResource(R.string.knotwork_backup_this_file)
             val body = stringResource(R.string.knotwork_backup_not_backup_body, name)
             val start = body.indexOf(name)
+            val monoFont = KnotworkTextStyles.MonoBase.fontFamily
             Text(
                 text = buildAnnotatedString {
                     append(body.substring(0, start))
-                    withStyle(SpanStyle(fontFamily = KnotworkTextStyles.MonoBase.fontFamily)) { append(name) }
+                    withStyle(SpanStyle(fontFamily = monoFont)) { append(name) }
                     append(body.substring(start + name.length))
                 },
                 style = strong,

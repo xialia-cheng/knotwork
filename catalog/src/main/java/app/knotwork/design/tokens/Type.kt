@@ -1,6 +1,9 @@
 package app.knotwork.design.tokens
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -8,7 +11,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
- * Knotwork typography — bundled-TTF Inter (sans) + JetBrains Mono (mono).
+ * Knotwork typography with system fonts and optional bundled Inter and JetBrains Mono.
  *
  * Font files live in `:app/src/main/res/font/` (subset to Latin-1 to keep the
  * APK delta predictable). The `:app` module is responsible for instantiating
@@ -26,7 +29,7 @@ import androidx.compose.ui.unit.sp
  *  - xl   24sp / 32   — screen titles.
  *  - 2xl  30sp / 38   — onboarding headlines.
  *  - 3xl  38sp / 46   — hero (rare).
- *  - mono 13sp / 18   — JetBrains Mono, console + code chips.
+ *  - mono 13sp / 18   — console and code chips.
  *
  * Letter-spacing follows M3 defaults except for display sizes where the
  * Knotwork tokens tighten to `-0.01em`.
@@ -67,23 +70,29 @@ object KnotworkFonts {
     }
 }
 
+internal val LocalKnotworkClassicFonts = staticCompositionLocalOf { true }
+
 /**
  * Knotwork text-style sheet. Map onto Material3 [Typography] in
  * [knotworkTypography]; reach for [KnotworkTextStyles] directly when the M3
  * mapping does not cover the use case (edge labels, risk pills, mono chips).
  *
- * All styles read [KnotworkFonts.interFamily] / [KnotworkFonts.monoFamily]
- * lazily at composition time, so calling [KnotworkFonts.install] before the
- * first composition is sufficient to switch the entire scale onto bundled
- * fonts.
+ * Direct token reads use the same font selection as Material typography.
  */
 object KnotworkTextStyles {
-    private val inter get() = KnotworkFonts.interFamily
-    private val mono get() = KnotworkFonts.monoFamily
+    @get:Composable
+    @get:ReadOnlyComposable
+    private val sans get() = if (LocalKnotworkClassicFonts.current) KnotworkFonts.interFamily else FontFamily.Default
+
+    @get:Composable
+    @get:ReadOnlyComposable
+    private val mono get() = if (LocalKnotworkClassicFonts.current) KnotworkFonts.monoFamily else FontFamily.Monospace
 
     /** 38 sp / 46 sp Bold — onboarding hero (rare). */
+    @get:Composable
+    @get:ReadOnlyComposable
     val Display3xl get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Bold,
         fontSize = 38.sp,
         lineHeight = 46.sp,
@@ -91,8 +100,10 @@ object KnotworkTextStyles {
     )
 
     /** 30 sp / 38 sp Bold — onboarding headlines. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val Display2xl get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Bold,
         fontSize = 30.sp,
         lineHeight = 38.sp,
@@ -100,8 +111,10 @@ object KnotworkTextStyles {
     )
 
     /** 24 sp / 32 sp SemiBold — screen titles. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val TitleXl get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
@@ -109,48 +122,60 @@ object KnotworkTextStyles {
     )
 
     /** 20 sp / 28 sp SemiBold — section headers. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val TitleLg get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 28.sp,
     )
 
     /** 17 sp / 24 sp SemiBold — list rows, dialog body. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val TitleMd get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 17.sp,
         lineHeight = 24.sp,
     )
 
     /** 17 sp / 24 sp Regular — large body. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val BodyLg get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Normal,
         fontSize = 17.sp,
         lineHeight = 24.sp,
     )
 
     /** 15 sp / 22 sp Regular — body, chat messages. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val BodyBase get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
     )
 
     /** 13 sp / 18 sp Regular — secondary body. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val BodySm get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,
     )
 
     /** 14 sp / 20 sp SemiBold, +0.1 tracking — button labels. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val ButtonLabel get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
@@ -158,8 +183,10 @@ object KnotworkTextStyles {
     )
 
     /** 15 sp / 20 sp Medium — prominent labels, list titleSmall slot. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val LabelLg get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Medium,
         fontSize = 15.sp,
         lineHeight = 20.sp,
@@ -167,8 +194,10 @@ object KnotworkTextStyles {
     )
 
     /** 13 sp / 16 sp Medium — chips, secondary buttons. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val LabelMd get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
         lineHeight = 16.sp,
@@ -176,8 +205,10 @@ object KnotworkTextStyles {
     )
 
     /** 11 sp / 14 sp Medium — edge labels, micro-pills. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val LabelSm get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
@@ -185,14 +216,18 @@ object KnotworkTextStyles {
     )
 
     /** 11 sp / 16 sp Regular — captions, timestamps. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val Caption get() = TextStyle(
-        fontFamily = inter,
+        fontFamily = sans,
         fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
         lineHeight = 16.sp,
     )
 
     /** 13 sp / 18 sp Regular Mono — console body, JSON, IDs. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val MonoBase get() = TextStyle(
         fontFamily = mono,
         fontWeight = FontWeight.Normal,
@@ -201,6 +236,8 @@ object KnotworkTextStyles {
     )
 
     /** 11 sp / 16 sp Regular Mono — relevance scores, micro-IDs. */
+    @get:Composable
+    @get:ReadOnlyComposable
     val MonoSm get() = TextStyle(
         fontFamily = mono,
         fontWeight = FontWeight.Normal,
@@ -231,11 +268,10 @@ object KnotworkTextStyles {
  *   labelSmall     ← LabelSm
  *
  * @return a fresh [Typography] instance suitable for the Material3
- * `MaterialTheme(typography = …)` parameter. The function reads
- * [KnotworkFonts] state at call time, so it must be invoked from inside
- * `KnotworkTheme` after the `:app` module has installed the bundled
- * families — earlier callers receive system-fallback fonts.
+ * `MaterialTheme(typography = …)` parameter, using the current font selection.
  */
+@Composable
+@ReadOnlyComposable
 fun knotworkTypography(): Typography = Typography(
     displayLarge = KnotworkTextStyles.Display3xl,
     displayMedium = KnotworkTextStyles.Display2xl,

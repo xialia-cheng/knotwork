@@ -24,6 +24,7 @@ class AppearancePreferencesStore @Inject constructor(private val dataStore: Data
         val VIVID = booleanPreferencesKey("appearance_vivid")
         val MODE = stringPreferencesKey("appearance_mode")
         val BLACK = booleanPreferencesKey("appearance_pure_black")
+        val CLASSIC_FONTS = booleanPreferencesKey("appearance_classic_fonts")
     }
 
     companion object {
@@ -35,6 +36,7 @@ class AppearancePreferencesStore @Inject constructor(private val dataStore: Data
             preferences[Keys.VIVID] = defaults.vivid
             preferences[Keys.MODE] = defaults.mode
             preferences[Keys.BLACK] = defaults.pureBlack
+            preferences[Keys.CLASSIC_FONTS] = defaults.useClassicFonts
         }
     }
 
@@ -47,6 +49,7 @@ class AppearancePreferencesStore @Inject constructor(private val dataStore: Data
             vivid = p[Keys.VIVID] ?: defaults.vivid,
             mode = p[Keys.MODE] ?: defaults.mode,
             pureBlack = p[Keys.BLACK] ?: defaults.pureBlack,
+            useClassicFonts = p[Keys.CLASSIC_FONTS] ?: defaults.useClassicFonts,
         )
     }
 
@@ -60,6 +63,7 @@ class AppearancePreferencesStore @Inject constructor(private val dataStore: Data
                 p[Keys.VIVID] ?: defaults.vivid,
                 p[Keys.MODE] ?: defaults.mode,
                 p[Keys.BLACK] ?: defaults.pureBlack,
+                p[Keys.CLASSIC_FONTS] ?: defaults.useClassicFonts,
             )
             val next = change(current)
             p[Keys.SOURCE] = next.source
@@ -68,6 +72,7 @@ class AppearancePreferencesStore @Inject constructor(private val dataStore: Data
             p[Keys.VIVID] = next.vivid
             p[Keys.MODE] = next.mode
             p[Keys.BLACK] = next.pureBlack
+            p[Keys.CLASSIC_FONTS] = next.useClassicFonts
         }
     }
 }

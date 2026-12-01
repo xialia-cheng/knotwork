@@ -897,7 +897,6 @@ Only Kotlin files appear inside the generated blocks.
   - `common/` - Cross-feature presentation utilities.
     - `AgeUnits.kt` - How a short age is written in one language — "now", "5 m", "3 h", "2 d", "1 w" in English.
     - `ApprovalArguments.kt` - The arguments of a tool call waiting for approval, as each approval surface shows them.
-    - `AppUpdateInstaller.kt` - Launches Android's system package installer for a SHA-256 verified APK inside the app cache directory, gating on `canRequestPackageInstalls()` first.
     - `BoundedText.kt` - What reading a picked file within a size limit produced.
     - `ByteUnits.kt` - The words and number style a byte size is written in, for one language: "14.2 MB" in English, "14,2 МБ" in Russian.
     - `ChatSystemRowsImpl.kt` - `ChatSystemRows` read from string resources in the interface language — the application context's configuration, which follows the per-app language without a restart (decisions §113.4), as `DefaultNamesImpl` does.
@@ -942,7 +941,6 @@ Only Kotlin files appear inside the generated blocks.
   - `ui/` - UI screens and ViewModels.
     - `about/` - About screen (full Knotwork redesign on top of `AboutContent`: hero brand mark + version / license / acknowledgments / privacy cards).
       - `AboutScreen.kt` - Slim wrapper around the catalog `AboutContent`. Owns the 20-entry hand-maintained acknowledgments list (`AboutAcknowledgments`) and the outbound License / Privacy URLs (`AboutLinks`) opened via `ACTION_VIEW`. Both objects are `internal` so their drift guards (`AboutAcknowledgmentsTest`, `AboutLinksTest` — the latter resolves the privacy link's anchor against the real `README.md` headings) can read them.
-      - `AppUpdatePromptDialog.kt` - Activity-level startup prompt displayed via the design-system `ConfirmDialog` whenever a silent launch check detects an eligible, non-dismissed release.
       - `AppUpdateViewModel.kt` - ViewModel exposing in-app update status and controls to `AboutScreen`.
     - `automation/` - External-automation request journal (Settings → Background & triggers → Request journal). Read-only by design: every control that could widen the entry point stays a Background settings row, so the app's most security-sensitive switch remains searchable and deep-linkable.
       - `ExternalAutomationJournalScreen.kt` - Slim mapper. Folds `ExternalAutomationJournalUiState` into the catalog `ExternalAutomationJournalViewState`: groups rows by device-local day through the shared `JournalDayGrouper`, ticks a coarse clock so relative timestamps advance while the screen is open, projects the domain status / rejection-reason dictionaries onto the catalog enums, and clips every caller-supplied string (request id, target, package) to a length this app chose rather than the caller. Builds the "how another app calls this" block from `ExternalAutomationContract` itself, so it cannot teach a call the parser would refuse.

@@ -85,28 +85,29 @@ class AppUpdateRepositoryImplTest {
         server.close()
     }
 
+    private fun manifestJson(): String = """
+        {
+          "schemaVersion": 1,
+          "channel": "stable",
+          "tag": "v0.15.0",
+          "versionName": "0.15.0",
+          "versionCode": 22,
+          "gitSha": "2222bbb",
+          "shortSha": "2222bbb",
+          "builtAt": "2026-12-01T00:00:00Z",
+          "packageId": "me.lcfuns.zhiwen",
+          "signing": "release",
+          "assetName": "knotwork-0.15.0-foss-release.apk",
+          "assetUrl": "${server.url("/apk/v0.15.0.apk")}",
+          "assetSha256": "${"a".repeat(64)}",
+          "assetSizeBytes": 128,
+          "releaseNotes": "Highlights"
+        }
+    """.trimIndent()
+
     @Test
     fun `checkForUpdate parses update-manifest json and records network activity`() = runTest {
-        val manifestJson = """
-            {
-              "schemaVersion": 1,
-              "channel": "stable",
-              "tag": "v0.15.0",
-              "versionName": "0.15.0",
-              "versionCode": 22,
-              "gitSha": "2222bbb",
-              "shortSha": "2222bbb",
-              "builtAt": "2026-12-01T00:00:00Z",
-              "packageId": "me.lcfuns.zhiwen",
-              "signing": "release",
-              "assetName": "knotwork-0.15.0-foss-release.apk",
-              "assetUrl": "${server.url("/apk/v0.15.0.apk")}",
-              "assetSha256": "${"a".repeat(64)}",
-              "assetSizeBytes": 128,
-              "releaseNotes": "Highlights"
-            }
-        """.trimIndent()
-        server.enqueue(MockResponse.Builder().code(200).body(manifestJson).build())
+        server.enqueue(MockResponse.Builder().code(200).body(manifestJson()).build())
 
         val result = repository.checkForUpdate(AppUpdateChannel.STABLE)
         assertTrue(result is AppUpdateFetchResult.UpdateAvailable)
@@ -114,6 +115,16 @@ class AppUpdateRepositoryImplTest {
         assertEquals("0.15.0", available.release.versionName)
         assertEquals(123_456L, available.checkedAtEpochMs)
         assertNotNull(activityTracker.lastOutboundAt.value)
+    }
+
+    @Test
+    fun `a manifest cannot provide an update for a different channel`() = runTest {
+        server.enqueue(MockResponse.Builder().code(200).body(manifestJson()).build())
+
+        val result = repository.checkForUpdate(AppUpdateChannel.NIGHTLY)
+
+        val failure = result as AppUpdateFetchResult.Failure
+        assertEquals(AppUpdateFailure.INVALID_MANIFEST, failure.error)
     }
 
     @Test

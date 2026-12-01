@@ -41,6 +41,7 @@ import com.android.build.api.artifact.ScopedArtifact
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.ScopedArtifacts
 import dev.detekt.gradle.Detekt
+import java.net.URI
 import java.util.Properties
 import java.util.zip.ZipFile
 
@@ -206,8 +207,8 @@ android {
         resValue("string", "shortcut_target_package", applicationId!!)
         minSdk = 34
         targetSdk = 37
-        versionCode = 21
-        versionName = "0.14.0"
+        versionCode = 23
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -216,6 +217,18 @@ android {
         // link to the canonical text without hardcoding the values in UI code.
         resValue("string", "license_name", "Apache License 2.0")
         resValue("string", "license_url", "https://www.apache.org/licenses/LICENSE-2.0")
+
+        val mirrorWebsite = providers.gradleProperty("stableUpdateMirrorUrl")
+            .orElse(providers.environmentVariable("ZHIWEN_STABLE_UPDATE_MIRROR_URL"))
+            .getOrElse("")
+            .trim()
+        val mirrorUri = URI(mirrorWebsite)
+        val isHttpsWebsite = mirrorUri.scheme == "https" && mirrorUri.host != null
+        val hasUnsupportedParts = mirrorUri.userInfo != null || mirrorUri.query != null || mirrorUri.fragment != null
+        require(mirrorWebsite.isEmpty() || (isHttpsWebsite && !hasUnsupportedParts)) {
+            "stableUpdateMirrorUrl must be a public HTTPS website URL."
+        }
+        buildConfigField("String", "STABLE_UPDATE_MIRROR_URL", "\"${mirrorUri.toASCIIString()}\"")
 
         // Surface the build's short git SHA inside the
         // About row of the Knotwork settings screen so users can paste a
@@ -2243,10 +2256,16 @@ dependencies {
     // device-only (protobuf instantiates reflectively), which is what the R8 keep
     // rules and `verify<Variant>Instantiable` below exist for.
     constraints {
+        implementation(libs.guava.android) {
+            because("CVE-2026-102554: upgrade the transitive Android runtime")
+        }
         implementation(libs.protobuf.javalite) {
             because("CVE-2024-7254: MediaPipe 1.0.0 resolves protobuf-javalite 4.26.1; the fix is 4.27.5")
         }
     }
+
+    // Keep the transitively used Jackson modules on the same patched line.
+    implementation(platform(libs.jackson.bom))
 
     // Koog Framework
     implementation(libs.koog.agents)

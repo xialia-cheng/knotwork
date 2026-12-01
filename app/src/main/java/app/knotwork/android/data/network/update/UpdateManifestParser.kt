@@ -205,7 +205,8 @@ internal object UpdateManifestParser {
         if (Regex("""^\d+\.\d+\.\d+.*""").matches(tagVersion)) {
             return tagVersion
         }
-        val match = Regex("""^knotwork-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)-""").find(assetName)
+        val match = Regex("""^(?:zhiwen|knotwork)-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)-(?=nightly-|foss-)""")
+            .find(assetName)
         return match?.groupValues?.get(1) ?: tagVersion
     }
 

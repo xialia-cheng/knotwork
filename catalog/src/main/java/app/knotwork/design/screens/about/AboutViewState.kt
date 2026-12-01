@@ -58,6 +58,15 @@ data class AboutUpdateCardState(
     val releasePageActionLabel: String? = null,
 )
 
+/** Browser download links for a build that uses manual APK installation. */
+data class AboutDownloadLinks(
+    val title: String,
+    val explanation: String,
+    val releasePageActionLabel: String,
+    val mirrorActionLabel: String,
+    val mirrorStatusText: String? = null,
+)
+
 /**
  * Top-level immutable input to `AboutContent`.
  *
@@ -73,6 +82,7 @@ data class AboutUpdateCardState(
  *   read offline — the same line the Help row shows, so the two agree by
  *   construction. Empty renders no section at all.
  * @property updateCard Optional in-app update status and controls card.
+ * @property downloadLinks Optional links for downloading updates in a browser.
  */
 data class AboutViewState(
     val appName: String,
@@ -85,6 +95,7 @@ data class AboutViewState(
     val privacyBody: String,
     val documentationSummary: String = "",
     val updateCard: AboutUpdateCardState? = null,
+    val downloadLinks: AboutDownloadLinks? = null,
 )
 
 /** One-shot callbacks consumed by `AboutContent`. */
@@ -97,6 +108,7 @@ class AboutCallbacks(
     val onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
     val onTriggerUpdateAction: () -> Unit = {},
     val onOpenUpdateReleasePage: () -> Unit = {},
+    val onOpenUpdateMirror: () -> Unit = {},
 )
 
 /** Convenience factory returning a no-op callback bundle. */

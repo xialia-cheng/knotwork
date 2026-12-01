@@ -1292,6 +1292,9 @@
     <string name="knotwork_trigger_interval_hours">%1$dh</string>
     <string name="knotwork_trigger_interval_minutes">%1$dm</string>
     <string name="appearance_title">Appearance</string>
+    <string name="appearance_font">Interface font</string>
+    <string name="appearance_font_system">System font</string>
+    <string name="appearance_font_classic">Original fonts</string>
     <string name="appearance_source">Color source</string>
     <string name="appearance_wallpaper">Wallpaper</string>
     <string name="appearance_presets">Presets</string>

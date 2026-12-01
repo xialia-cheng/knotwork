@@ -76,9 +76,7 @@ class App :
         // A restart passes through a short-lived process that runs this class too; it must not read the
         // settings or the database while the old process is still alive.
         if (ProcessPhoenix.isPhoenixProcess(this)) return
-        // Install the bundled Inter / JetBrains Mono families into the
-        // design-system typography sheet before the first Compose composition
-        // so screens render against the brand fonts on the very first frame.
+        // Make the bundled Inter and JetBrains Mono families available to the original-font option.
         KnotworkFontsBootstrap.install()
         scheduledTaskNotifier.registerChannel()
         if (BuildConfig.DEBUG) {

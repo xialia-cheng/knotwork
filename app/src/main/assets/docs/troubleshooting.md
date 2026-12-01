@@ -27,7 +27,7 @@ Three sibling documents, and it is worth knowing which one you want:
 - [A trigger didn't fire](#a-trigger-didnt-fire)
 - [Memory search isn't finding an obvious entry](#memory-search-isnt-finding-an-obvious-entry)
 - ["Your data can't be unlocked" appears at startup](#your-data-cant-be-unlocked-appears-at-startup)
-- [Installing over a copy from Google Play fails](#installing-over-a-copy-from-google-play-fails)
+- [Moving from Knotwork or an earlier preview](#moving-from-knotwork-or-an-earlier-preview)
 - [A model download paused after five hours](#a-model-download-paused-after-five-hours)
 - [A downloaded model did not match its checksum](#a-downloaded-model-did-not-match-its-checksum)
 
@@ -274,36 +274,24 @@ The app never deletes or re-keys your data automatically in this state:
 without the original key the database contents cannot be recovered, so
 the decision to wipe is always yours.
 
-## Installing over a copy from Google Play fails
+## Moving from Knotwork or an earlier preview
 
-Installing a release APK from GitHub, or Zhiwen from F-Droid, on a device
-that already has it from Google Play stops with an error such as *App not
-installed* or *package conflicts with an existing package*; the wording depends
-on the Android version and on the app doing the install. It fails the other way
-round too: a copy installed from a release APK or from F-Droid cannot be updated
-from Google Play.
+Current Zhiwen release and Debug builds use `me.lcfuns.zhiwen` and
+`me.lcfuns.zhiwen.debug`. Upstream Knotwork and the historical `zh-latest`
+preview use `app.knotwork.android`. Install Zhiwen alongside the old app and
+move your data with an encrypted backup.
 
-Neither file is broken. Google Play signs the app with a different key from the
-GitHub releases and F-Droid ([Signing identities by
-channel](release.md#signing-identities-by-channel)), and Android updates an app
-only with a copy from the same signer. To switch channels:
+1. In the old app, open **Settings → Privacy → Backup & restore → Back up…**.
+   Save the file somewhere you can reach from Zhiwen, such as Downloads.
+   [Backup instructions](user-guide.md#backup--restore)
+2. In Zhiwen, choose **Restore from file…** under **Backup & restore**, open the
+   file, enter the password, and check the preview before confirming.
+3. After the app restarts, verify your chats, pipelines, and settings. Download
+   any models you use again. Keep the old app until your data is checked.
 
-1. Make a backup: Settings → Privacy → **Backup & restore** → **Back up…**
-   ([how](user-guide.md#backup--restore)). Tick **Include API keys and
-   sign-ins** to bring your keys along, and save the file where an uninstall
-   does not reach — Downloads, a memory card or a cloud drive.
-2. Uninstall the app. That deletes everything it keeps on the device,
-   downloaded models included.
-3. Install from the other channel, open **Backup & restore** → **Restore from
-   file…**, pick the backup, enter its password and confirm. After the app
-   restarts, download the models again from the sheet it shows.
-
-The version you install must be able to read the backup. A backup from a
-newer release restores unless that release changed the backup format or the
-database; then the restore refuses and asks you to update first. Google Play
-can trail the Releases page while an update is in review, and F-Droid until its
-next build has run, so before you uninstall, check that the other channel
-offers the same release or a later one.
+An in-place update of an existing package requires compatible signing and
+version information. If a backup format is too new for Zhiwen to read, use a
+version that supports it. [Signing identities](release.md#signing-identities-by-channel)
 
 ## A model download paused after five hours
 

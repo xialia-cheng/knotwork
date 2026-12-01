@@ -85,7 +85,7 @@ class AppUpdateRepositoryImpl internal constructor(
                     rawJson = manifestResult.body,
                     allowLoopbackHttp = allowLoopbackHttp,
                 )
-                if (parsed == null) {
+                if (parsed == null || parsed.channel != channel) {
                     AppUpdateFetchResult.Failure(
                         error = AppUpdateFailure.INVALID_MANIFEST,
                         message = "Manifest format check failed",

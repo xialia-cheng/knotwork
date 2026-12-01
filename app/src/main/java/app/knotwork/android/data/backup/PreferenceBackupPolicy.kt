@@ -85,6 +85,7 @@ internal object PreferenceBackupPolicy {
         "appearance_vivid" to ValueType.BOOLEAN,
         "appearance_mode" to ValueType.STRING,
         "appearance_pure_black" to ValueType.BOOLEAN,
+        "appearance_classic_fonts" to ValueType.BOOLEAN,
         "app_function_risk_overrides" to ValueType.STRING,
         "app_update_auto_check_enabled" to ValueType.BOOLEAN,
         "app_update_channel" to ValueType.STRING,
