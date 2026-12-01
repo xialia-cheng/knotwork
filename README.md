@@ -345,6 +345,9 @@ open in a browser.
 - Pipeline cookbook — what every node type does, which of its settings
   actually change a run, and importable recipes —
   [docs/cookbook.md](docs/cookbook.md).
+- Document, presentation & media workflows — offline OOXML reading and
+  self-hosted MCP recipes —
+  [docs/mcp-documents-and-media.md](docs/mcp-documents-and-media.md).
 - Frequently asked questions, and the standing list of what the app
   deliberately does not do — [docs/faq.md](docs/faq.md).
 - Troubleshooting — [docs/troubleshooting.md](docs/troubleshooting.md).

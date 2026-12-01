@@ -217,6 +217,7 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 - [架构概览](docs/architecture.md)
 - [用户指南](docs/user-guide.md)
 - [流程配方](docs/cookbook.md)。查看节点行为、配置和可导入样例。
+- [文档、演示文稿与音视频工作流](docs/mcp-documents-and-media.md)。说明内置离线 Office 读取与自托管 MCP 方案。
 - [常见问题与已知限制](docs/faq.md)
 - [故障排查](docs/troubleshooting.md)
 - [外部自动化约定](docs/external-automation.md)。适用于 Tasker、MacroDroid 和 `adb` 调用。

@@ -44,48 +44,58 @@ fun MoreScreen(
     val subtitles = MoreSubtitles.of(uiState, LocalContext.current)
     val state = uiState.toViewState(
         subtitles = subtitles,
-        titleSectionAutomation = stringResource(R.string.more_section_automation),
-        titleSectionContent = stringResource(R.string.more_section_content),
-        titleSectionBlocks = stringResource(R.string.more_section_blocks),
-        titleSectionApp = stringResource(R.string.more_section_app),
-        titleMemory = stringResource(R.string.more_row_memory),
-        titleModels = stringResource(R.string.more_row_models),
-        titlePrompts = stringResource(R.string.more_row_prompts),
-        titleSkills = stringResource(R.string.more_skills_title),
-        subtitleSkills = stringResource(R.string.more_skills_subtitle),
-        titleTriggers = stringResource(R.string.more_row_triggers),
-        subtitleTriggers = stringResource(R.string.more_triggers_subtitle),
-        titleTasks = stringResource(R.string.more_row_task_monitor),
-        titleMetrics = stringResource(R.string.more_row_monitoring),
-        titleSettings = stringResource(R.string.more_row_settings),
-        titleAbout = stringResource(R.string.more_row_about),
-        titleHelp = stringResource(R.string.more_row_help),
-        helpSubtitle = stringResource(R.string.more_row_help_sub),
-        titleLibrary = stringResource(R.string.more_row_library),
-        titleFiles = stringResource(R.string.more_row_files),
-        titleArchive = stringResource(R.string.more_row_chat_archive),
-        subtitleArchive = if (uiState.archivedChats == 0) {
-            stringResource(R.string.more_chat_archive_subtitle_empty)
-        } else {
-            pluralStringResource(
-                R.plurals.more_chat_archive_subtitle,
-                uiState.archivedChats,
-                uiState.archivedChats,
-            )
-        },
-        onMemory = onNavigateToMemory,
-        onModels = onNavigateToModels,
-        onPrompts = onNavigateToPrompts,
-        onSkills = onNavigateToSkills,
-        onTriggers = onNavigateToTriggers,
-        onTasks = onNavigateToTaskMonitor,
-        onMetrics = onNavigateToMonitoring,
-        onSettings = onNavigateToSettings,
-        onAbout = onNavigateToAbout,
-        onHelp = onNavigateToHelp,
-        onLibrary = onNavigateToLibrary,
-        onFiles = onNavigateToFiles,
-        onArchive = onNavigateToChatArchive,
+        sections = MoreSectionLabels(
+            automation = stringResource(R.string.more_section_automation),
+            content = stringResource(R.string.more_section_content),
+            blocks = stringResource(R.string.more_section_blocks),
+            app = stringResource(R.string.more_section_app),
+        ),
+        automation = MoreAutomationInputs(
+            titleTriggers = stringResource(R.string.more_row_triggers),
+            subtitleTriggers = stringResource(R.string.more_triggers_subtitle),
+            titleLibrary = stringResource(R.string.more_row_library),
+            titleTasks = stringResource(R.string.more_row_task_monitor),
+            onTriggers = onNavigateToTriggers,
+            onLibrary = onNavigateToLibrary,
+            onTasks = onNavigateToTaskMonitor,
+        ),
+        content = MoreContentInputs(
+            titleMemory = stringResource(R.string.more_row_memory),
+            titleFiles = stringResource(R.string.more_row_files),
+            titleArchive = stringResource(R.string.more_row_chat_archive),
+            subtitleArchive = if (uiState.archivedChats == 0) {
+                stringResource(R.string.more_chat_archive_subtitle_empty)
+            } else {
+                pluralStringResource(
+                    R.plurals.more_chat_archive_subtitle,
+                    uiState.archivedChats,
+                    uiState.archivedChats,
+                )
+            },
+            onMemory = onNavigateToMemory,
+            onFiles = onNavigateToFiles,
+            onArchive = onNavigateToChatArchive,
+        ),
+        blocks = MoreBlocksInputs(
+            titlePrompts = stringResource(R.string.more_row_prompts),
+            titleSkills = stringResource(R.string.more_skills_title),
+            subtitleSkills = stringResource(R.string.more_skills_subtitle),
+            titleModels = stringResource(R.string.more_row_models),
+            onPrompts = onNavigateToPrompts,
+            onSkills = onNavigateToSkills,
+            onModels = onNavigateToModels,
+        ),
+        app = MoreAppInputs(
+            titleSettings = stringResource(R.string.more_row_settings),
+            titleHelp = stringResource(R.string.more_row_help),
+            helpSubtitle = stringResource(R.string.more_row_help_sub),
+            titleMetrics = stringResource(R.string.more_row_monitoring),
+            titleAbout = stringResource(R.string.more_row_about),
+            onSettings = onNavigateToSettings,
+            onHelp = onNavigateToHelp,
+            onMetrics = onNavigateToMonitoring,
+            onAbout = onNavigateToAbout,
+        ),
     )
     MoreContent(
         state = state,
@@ -97,48 +107,62 @@ fun MoreScreen(
     )
 }
 
+internal data class MoreSectionLabels(val automation: String, val content: String, val blocks: String, val app: String)
+
+internal data class MoreAutomationInputs(
+    val titleTriggers: String,
+    val subtitleTriggers: String,
+    val titleLibrary: String,
+    val titleTasks: String,
+    val onTriggers: () -> Unit,
+    val onLibrary: () -> Unit,
+    val onTasks: () -> Unit,
+)
+
+internal data class MoreContentInputs(
+    val titleMemory: String,
+    val titleFiles: String,
+    val titleArchive: String,
+    val subtitleArchive: String,
+    val onMemory: () -> Unit,
+    val onFiles: () -> Unit,
+    val onArchive: () -> Unit,
+)
+
+internal data class MoreBlocksInputs(
+    val titlePrompts: String,
+    val titleSkills: String,
+    val subtitleSkills: String,
+    val titleModels: String,
+    val onPrompts: () -> Unit,
+    val onSkills: () -> Unit,
+    val onModels: () -> Unit,
+)
+
+internal data class MoreAppInputs(
+    val titleSettings: String,
+    val titleHelp: String,
+    val helpSubtitle: String,
+    val titleMetrics: String,
+    val titleAbout: String,
+    val onSettings: () -> Unit,
+    val onHelp: () -> Unit,
+    val onMetrics: () -> Unit,
+    val onAbout: () -> Unit,
+)
+
 /**
  * Build the catalog view state from the live UI state + localized labels.
  *
  * @param subtitles The rows' counters, already worded in the interface language.
  */
-@Suppress("LongParameterList") // Mapper bundles localised strings + navigation lambdas.
 internal fun MoreUiState.toViewState(
     subtitles: MoreSubtitles,
-    titleSectionAutomation: String,
-    titleSectionContent: String,
-    titleSectionBlocks: String,
-    titleSectionApp: String,
-    titleMemory: String,
-    titleModels: String,
-    titlePrompts: String,
-    titleSkills: String,
-    subtitleSkills: String,
-    titleTriggers: String,
-    subtitleTriggers: String,
-    titleTasks: String,
-    titleMetrics: String,
-    titleSettings: String,
-    titleAbout: String,
-    titleHelp: String,
-    helpSubtitle: String,
-    titleLibrary: String,
-    titleFiles: String,
-    titleArchive: String,
-    subtitleArchive: String,
-    onMemory: () -> Unit,
-    onModels: () -> Unit,
-    onPrompts: () -> Unit,
-    onSkills: () -> Unit,
-    onTriggers: () -> Unit,
-    onTasks: () -> Unit,
-    onMetrics: () -> Unit,
-    onSettings: () -> Unit,
-    onAbout: () -> Unit,
-    onHelp: () -> Unit,
-    onLibrary: () -> Unit,
-    onFiles: () -> Unit,
-    onArchive: () -> Unit,
+    sections: MoreSectionLabels,
+    automation: MoreAutomationInputs,
+    content: MoreContentInputs,
+    blocks: MoreBlocksInputs,
+    app: MoreAppInputs,
 ): MoreViewState = MoreViewState(
     // Four named sections of three, in the order "why you opened More, most
     // often first". Triggers moves from the seventh row to the first: a closed
@@ -148,104 +172,94 @@ internal fun MoreUiState.toViewState(
     sections = listOf(
         MoreSection(
             id = "automation",
-            title = titleSectionAutomation,
+            title = sections.automation,
             rows = listOf(
                 MoreRow(
                     id = "triggers",
-                    title = titleTriggers,
-                    subtitle = subtitleTriggers,
+                    title = automation.titleTriggers,
+                    subtitle = automation.subtitleTriggers,
                     icon = AppIcons.Trigger,
-                    onClick = onTriggers,
+                    onClick = automation.onTriggers,
                 ),
                 MoreRow(
                     id = "library",
-                    title = titleLibrary,
+                    title = automation.titleLibrary,
                     subtitle = subtitles.library,
                     icon = AppIcons.Bookmark,
-                    onClick = onLibrary,
+                    onClick = automation.onLibrary,
                 ),
                 MoreRow(
                     id = "tasks",
-                    title = titleTasks,
+                    title = automation.titleTasks,
                     subtitle = subtitles.tasks,
                     icon = AppIcons.History,
                     badge = tasksBadge,
-                    onClick = onTasks,
+                    onClick = automation.onTasks,
                 ),
             ),
         ),
         MoreSection(
             id = "content",
-            title = titleSectionContent,
+            title = sections.content,
             rows = listOf(
                 MoreRow(
                     id = "memory",
-                    title = titleMemory,
+                    title = content.titleMemory,
                     subtitle = subtitles.memory,
                     icon = AppIcons.Brain,
-                    onClick = onMemory,
+                    onClick = content.onMemory,
                 ),
                 MoreRow(
                     id = "files",
-                    title = titleFiles,
+                    title = content.titleFiles,
                     subtitle = subtitles.files,
                     icon = AppIcons.Folder,
-                    onClick = onFiles,
+                    onClick = content.onFiles,
                 ),
                 // Always shown, even at zero, because the drawer's own entry is
                 // hidden then and the feature must stay discoverable. The count
                 // lives in the subtitle, never a badge.
                 MoreRow(
                     id = "archive",
-                    title = titleArchive,
-                    subtitle = subtitleArchive,
+                    title = content.titleArchive,
+                    subtitle = content.subtitleArchive,
                     icon = AppIcons.Archive,
-                    onClick = onArchive,
+                    onClick = content.onArchive,
                 ),
             ),
         ),
         MoreSection(
             id = "blocks",
-            title = titleSectionBlocks,
+            title = sections.blocks,
             rows = listOf(
                 MoreRow(
                     id = "prompts",
-                    title = titlePrompts,
+                    title = blocks.titlePrompts,
                     subtitle = subtitles.prompts,
                     icon = AppIcons.Sliders,
-                    onClick = onPrompts,
+                    onClick = blocks.onPrompts,
                 ),
                 MoreRow(
                     id = "skills",
-                    title = titleSkills,
-                    subtitle = subtitleSkills,
+                    title = blocks.titleSkills,
+                    subtitle = blocks.subtitleSkills,
                     icon = AppIcons.Skill,
-                    onClick = onSkills,
+                    onClick = blocks.onSkills,
                 ),
                 // Models is not content: you do not author it, you install it.
                 MoreRow(
                     id = "models",
-                    title = titleModels,
+                    title = blocks.titleModels,
                     subtitle = subtitles.models,
                     icon = AppIcons.Ram,
-                    onClick = onModels,
+                    onClick = blocks.onModels,
                 ),
             ),
         ),
         appSection(
-            title = titleSectionApp,
-            titleSettings = titleSettings,
-            settingsSubtitle = subtitles.settings,
-            titleHelp = titleHelp,
-            helpSubtitle = helpSubtitle,
-            titleMetrics = titleMetrics,
-            metricsSubtitle = subtitles.metrics,
-            titleAbout = titleAbout,
-            aboutSubtitle = subtitles.about,
-            onSettings = onSettings,
-            onHelp = onHelp,
-            onMetrics = onMetrics,
-            onAbout = onAbout,
+            title = sections.app,
+            subtitles = subtitles,
+            app = app,
         ),
     ),
     networkStatus = subtitles.network.takeIf { it.isNotEmpty() },
@@ -255,77 +269,40 @@ internal fun MoreUiState.toViewState(
 /** Stable test tag for the More screen root — used by instrumented tests. */
 const val MORE_ROOT_TEST_TAG: String = "more_root"
 
-/**
- * The `App` section of the More tab.
- *
- * Extracted from [toViewState] because that builder grew past the length the
- * static-analysis gate allows when Help joined the section — and a section is
- * the natural seam: each one is a list of rows that share a heading.
- *
- * @param title The section heading.
- * @param titleSettings Settings row label.
- * @param settingsSubtitle Settings row mono subtitle.
- * @param titleHelp Help row label.
- * @param helpSubtitle Help row mono subtitle.
- * @param titleMetrics Live-metrics row label.
- * @param metricsSubtitle Live-metrics row mono subtitle.
- * @param titleAbout About row label.
- * @param aboutSubtitle About row mono subtitle.
- * @param onSettings Settings row click.
- * @param onHelp Help row click.
- * @param onMetrics Live-metrics row click.
- * @param onAbout About row click.
- * @return The section.
- */
-@Suppress("LongParameterList") // One parameter per row label, subtitle and action.
-private fun appSection(
-    title: String,
-    titleSettings: String,
-    settingsSubtitle: String,
-    titleHelp: String,
-    helpSubtitle: String,
-    titleMetrics: String,
-    metricsSubtitle: String,
-    titleAbout: String,
-    aboutSubtitle: String,
-    onSettings: () -> Unit,
-    onHelp: () -> Unit,
-    onMetrics: () -> Unit,
-    onAbout: () -> Unit,
-): MoreSection = MoreSection(
+private fun appSection(title: String, subtitles: MoreSubtitles, app: MoreAppInputs): MoreSection = MoreSection(
     id = "app",
     title = title,
     rows = listOf(
         MoreRow(
             id = "settings",
-            title = titleSettings,
-            subtitle = settingsSubtitle,
+            title = app.titleSettings,
+            subtitle = subtitles.settings,
             icon = AppIcons.Cog,
-            onClick = onSettings,
+            onClick = app.onSettings,
         ),
         // Documentation is not "about the app", but it is *of* it, and `App` is
         // the section an Android user already reaches for. About keeps the last
         // position because it is the terminus: version, licences, reset.
         MoreRow(
             id = "help",
-            title = titleHelp,
-            subtitle = helpSubtitle,
+            title = app.titleHelp,
+            subtitle = app.helpSubtitle,
             icon = AppIcons.Book,
-            onClick = onHelp,
+            onClick = app.onHelp,
         ),
         MoreRow(
             id = "metrics",
-            title = titleMetrics,
-            subtitle = metricsSubtitle,
+            title = app.titleMetrics,
+            subtitle = subtitles.metrics,
             icon = AppIcons.Bolt,
-            onClick = onMetrics,
+            onClick = app.onMetrics,
         ),
         MoreRow(
             id = "about",
-            title = titleAbout,
-            subtitle = aboutSubtitle,
+            title = app.titleAbout,
+            subtitle = subtitles.about,
             icon = AppIcons.Spark,
-            onClick = onAbout,
+            onClick = app.onAbout,
         ),
     ),
 )

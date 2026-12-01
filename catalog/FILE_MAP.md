@@ -654,6 +654,7 @@ matters.
 - `SnapshotComparisonOptionsGuardTest.kt` - Fails a screenshot captured without `KnotworkRoborazziOptions`.
 - `store/` - baselines rendered for the app-store listing rather than for review — a different resolution from the README heroes, for a reason the test itself records.
   - `StoreScreenshotTest.kt` - Roborazzi baselines for the **app-store listing**, rendered at `w360dp-h720dp-xxhdpi` = 1080 × 2160 rather than the README heroes' 1080 × 2400: Play rejects a screenshot whose longer side is more than twice the shorter, and the hero resolution is. Copied by hand into `fastlane/metadata/android/en-US/images/phoneScreenshots/`.
+  - `StoreScreenshotZhTest.kt` - Roborazzi phone store screenshots for `zh-CN` (`1080 × 2160`, 2:1 aspect), matching `StoreScreenshotTest` in Simplified Chinese resources and sample data.
 - `theme/` - that `KnotworkTheme` actually wires the tokens into `MaterialTheme` and into its own accessors.
   - `KnotworkThemeTest.kt` - Verifies that `KnotworkTheme` wires the Knotwork tokens into the underlying `MaterialTheme` and into the `KnotworkTheme.*` composition-local accessors.
 - `tokens/` - the token data classes themselves, plus the WCAG contrast audit over every on-surface text pair.

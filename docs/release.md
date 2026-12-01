@@ -853,6 +853,10 @@ fastlane/metadata/android/
 │       ├── icon.png                # 512 × 512
 │       ├── featureGraphic.jpg      # 1024 × 500 — required by Play
 │       └── phoneScreenshots/       # 1.png, 2.jpg, …
+├── zh-CN/
+│   ├── title.txt / *_description.txt / changelogs/
+│   └── images/
+│       └── phoneScreenshots/       # 1.png..6.png (1080 × 2160)
 ├── ru-RU/                          # texts only; falls back to en-US graphics
 └── es-ES/                          # the same, in neutral Spanish
 ```
@@ -865,7 +869,7 @@ someone pastes it there. The Spanish texts are written for Spain and Latin
 America alike, so `es-ES` is also what goes into Play's `es-419` and `es-US`
 listings. `StoreMetadataTest` (in the `:app` unit-test suite, wired into `check`) enforces
 the limits, the presence of a changelog for the **current** `versionCode`, and
-the screenshot rules below. A version bump without a matching
+the screenshot rules below across every locale that ships `images/phoneScreenshots/`. A version bump without a matching
 `changelogs/<versionCode>.txt` fails the build rather than shipping a release
 with no notes.
 
@@ -875,18 +879,23 @@ baselines are 1080 × 2400 — over the line. The store captures are therefore
 rendered separately, at 1080 × 2160:
 
 ```bash
-./gradlew :catalog:recordRoborazziDebug --tests "*StoreScreenshotTest*"
-for f in catalog/src/test/snapshots/store_phone_*.png; do
+./gradlew :catalog:recordRoborazziDebug --tests "*StoreScreenshot*"
+for f in catalog/src/test/snapshots/store_phone_[0-9]_*.png; do
     n=$(basename "$f" | cut -d_ -f3)          # store_phone_4_pipelines.png -> 4
     cp "$f" "fastlane/metadata/android/en-US/images/phoneScreenshots/$n.png"
+done
+for f in catalog/src/test/snapshots/store_phone_zh_*.png; do
+    n=$(basename "$f" | cut -d_ -f4)          # store_phone_zh_4_pipelines.png -> 4
+    cp "$f" "fastlane/metadata/android/zh-CN/images/phoneScreenshots/$n.png"
 done
 ```
 
 The rename is the point: both stores order the carousel by file name, so the
-baselines land as `<n>.png` rather than under their own names. The step is
-manual and nothing verifies it, so re-record and re-copy in the same change. Slot 2 is the phone capture of the editor
-canvas (`docs/images/hero-pipeline-canvas.jpg`), which has no design-system
-counterpart to render from.
+baselines land as `<n>.png` rather than under their own names. Re-record and re-copy
+in the same change; `StoreScreenshotZhTest` renders slots 1, 3, 4, 5, and 6 for
+`zh-CN`. Slot 2 is the phone capture of the editor canvas (`docs/images/hero-pipeline-canvas.jpg`
+for `en-US`, cropped to `1080 × 2160` from `docs/images/zh-readme/pipeline-editor-light.png`
+for `zh-CN`), which has no design-system counterpart to render from.
 
 **The feature graphic is a JPEG on purpose.** Play accepts JPEG or a *24-bit*
 PNG and refuses a PNG that carries an alpha channel — even one whose every pixel

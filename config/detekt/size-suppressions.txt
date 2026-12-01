@@ -19,8 +19,6 @@ app/src/main/java/app/knotwork/android/domain/engine/executors/ToolInvocationGat
 app/src/main/java/app/knotwork/android/domain/models/PipelineGraph.kt :: fun validate :: CyclomaticComplexMethod
 app/src/main/java/app/knotwork/android/presentation/ui/chat/home/ChatHomeStateMapping.kt :: fun ChatHomeScreenState.toViewState :: LongMethod
 app/src/main/java/app/knotwork/android/presentation/ui/chat/home/ChatHomeViewModel.kt :: constructor :: LongParameterList
-app/src/main/java/app/knotwork/android/presentation/ui/more/MoreScreen.kt :: fun MoreUiState.toViewState :: LongParameterList
-app/src/main/java/app/knotwork/android/presentation/ui/more/MoreScreen.kt :: fun appSection :: LongParameterList
 app/src/main/java/app/knotwork/android/presentation/ui/pipeline/editor/config/NodeConfigCodec.kt :: (file) :: TooManyFunctions
 app/src/main/java/app/knotwork/android/presentation/ui/pipeline/editor/core/BezierEdge.kt :: fun distanceToPoint :: LongParameterList
 app/src/main/java/app/knotwork/android/presentation/ui/prompts/PromptLibraryViewModel.kt :: class PromptLibraryViewModel :: TooManyFunctions

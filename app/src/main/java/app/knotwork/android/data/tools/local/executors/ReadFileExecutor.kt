@@ -8,6 +8,7 @@ import app.knotwork.android.domain.repositories.ToolSettings
 import app.knotwork.android.domain.services.AgentWorkspace
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import javax.inject.Inject
@@ -56,10 +57,68 @@ class ReadFileExecutor @Inject constructor(
         val limit = if (json.has("limit")) json.optInt("limit", 0).takeIf { it > 0 } else null
 
         return when (val result = workspace.readText(path)) {
-            is WorkspaceResult.Failure -> errorMessage(path, result.error)
+            is WorkspaceResult.Failure -> {
+                if (result.error == WorkspaceError.NotAText &&
+                    OoxmlTextExtractor.isSupportedExtension(path)
+                ) {
+                    readOoxmlDocument(path, offset, limit)
+                } else {
+                    errorMessage(path, result.error)
+                }
+            }
             is WorkspaceResult.Success -> renderWindow(result.value, offset, limit)
         }
     }
+
+    private suspend fun readOoxmlDocument(path: String, offset: Int, limit: Int?): String =
+        when (val resolved = workspace.resolve(path)) {
+            is WorkspaceResult.Failure -> errorMessage(path, resolved.error)
+            is WorkspaceResult.Success -> readResolvedOoxml(
+                path = path,
+                sizeBytes = resolved.value.sizeBytes,
+                isDirectory = resolved.value.isDirectory,
+                offset = offset,
+                limit = limit,
+            )
+        }
+
+    private suspend fun readResolvedOoxml(
+        path: String,
+        sizeBytes: Long,
+        isDirectory: Boolean,
+        offset: Int,
+        limit: Int?,
+    ): String {
+        val preflightError = when {
+            isDirectory -> WorkspaceError.IsDirectory
+            sizeBytes > OoxmlTextExtractor.MAX_COMPRESSED_BYTES -> WorkspaceError.TooLarge
+            else -> null
+        }
+        if (preflightError != null) return errorMessage(path, preflightError)
+        val initialCapacity = sizeBytes.toInt().coerceIn(0, OoxmlTextExtractor.MAX_COMPRESSED_BYTES.toInt())
+        val buffer = ByteArrayOutputStream(initialCapacity)
+        val exported = workspace.exportTo(path, buffer)
+        return when {
+            exported is WorkspaceResult.Failure -> errorMessage(path, exported.error)
+            buffer.size().toLong() > OoxmlTextExtractor.MAX_COMPRESSED_BYTES ->
+                errorMessage(path, WorkspaceError.TooLarge)
+            else -> formatExtractedOoxml(path, buffer.toByteArray(), offset, limit)
+        }
+    }
+
+    private suspend fun formatExtractedOoxml(path: String, bytes: ByteArray, offset: Int, limit: Int?): String =
+        when (val extracted = OoxmlTextExtractor.extractText(path, bytes)) {
+            is OoxmlTextExtractor.ExtractResult.Success -> {
+                if (extracted.text.isEmpty()) "(empty document)" else renderWindow(extracted.text, offset, limit)
+            }
+            OoxmlTextExtractor.ExtractResult.TooLarge -> {
+                errorMessage(path, WorkspaceError.TooLarge)
+            }
+            OoxmlTextExtractor.ExtractResult.UnsupportedOrCorrupt -> {
+                "Error: unable to extract text from OOXML file '$path' " +
+                    "(the file may be corrupt, password-protected, or encrypted)."
+            }
+        }
 
     /**
      * Slices the [offset]..budget window out of [text]'s UTF-8 bytes, aligning
@@ -170,11 +229,12 @@ class ReadFileExecutor @Inject constructor(
 
         /** Human-readable description steering the model on when/how to call. */
         const val DESCRIPTION: String =
-            "Reads a UTF-8 text file from the agent's private workspace. Returns the file content, " +
-                "truncated to a token budget so long files do not overflow the context window. " +
-                "Use the byte 'offset' and 'limit' arguments to page through a long file: when the result " +
-                "ends with a '[... truncated, N bytes remain — use offset M to continue]' marker, call again " +
-                "with 'offset' set to the exact value M from that marker to read the next page."
+            "Reads a UTF-8 text file or Office document (.docx, .xlsx, .pptx) from the agent's private " +
+                "workspace. Returns the plain-text content, truncated to a token budget so long files do not " +
+                "overflow the context window. Use the byte 'offset' and 'limit' arguments to page through a " +
+                "long file: when the result ends with a '[... truncated, N bytes remain — use offset M to " +
+                "continue]' marker, call again with 'offset' set to the exact value M from that marker to " +
+                "read the next page."
 
         /** JSON-schema of the accepted arguments. */
         val PARAMETERS: String = """
