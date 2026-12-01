@@ -39,8 +39,6 @@ enum class AboutUpdateChannelOption {
  * @property isActionInProgress Shows loading/progress chrome while true.
  * @property progressFraction Optional `0f..1f` download progress fraction.
  * @property releasePageActionLabel Optional secondary CTA to open GitHub Release notes.
- * @property mirrorActionLabel Optional CTA to open the stable mirror website.
- * @property mirrorStatusText Explanation shown when the mirror is unavailable.
  */
 data class AboutUpdateCardState(
     val sectionTitle: String,
@@ -58,7 +56,14 @@ data class AboutUpdateCardState(
     val isActionInProgress: Boolean = false,
     val progressFraction: Float? = null,
     val releasePageActionLabel: String? = null,
-    val mirrorActionLabel: String? = null,
+)
+
+/** Browser download links for a build that uses manual APK installation. */
+data class AboutDownloadLinks(
+    val title: String,
+    val explanation: String,
+    val releasePageActionLabel: String,
+    val mirrorActionLabel: String,
     val mirrorStatusText: String? = null,
 )
 
@@ -77,6 +82,7 @@ data class AboutUpdateCardState(
  *   read offline — the same line the Help row shows, so the two agree by
  *   construction. Empty renders no section at all.
  * @property updateCard Optional in-app update status and controls card.
+ * @property downloadLinks Optional links for downloading updates in a browser.
  */
 data class AboutViewState(
     val appName: String,
@@ -89,6 +95,7 @@ data class AboutViewState(
     val privacyBody: String,
     val documentationSummary: String = "",
     val updateCard: AboutUpdateCardState? = null,
+    val downloadLinks: AboutDownloadLinks? = null,
 )
 
 /** One-shot callbacks consumed by `AboutContent`. */

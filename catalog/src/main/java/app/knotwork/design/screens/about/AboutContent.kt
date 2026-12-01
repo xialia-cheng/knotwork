@@ -74,9 +74,12 @@ fun AboutContent(
         ) {
             item(key = "hero") { Hero(state = state) }
             item(key = "version") { VersionCard(state = state, strings = strings) }
-            state.updateCard?.let { updateCard ->
-                item(key = "updates") {
-                    UpdateCard(update = updateCard, callbacks = callbacks)
+            val downloadLinks = state.downloadLinks
+            if (downloadLinks != null) {
+                item(key = "updates") { DownloadCard(links = downloadLinks, callbacks = callbacks) }
+            } else {
+                state.updateCard?.let { updateCard ->
+                    item(key = "updates") { UpdateCard(update = updateCard, callbacks = callbacks) }
                 }
             }
             // Above the licence and the credits on purpose. For a user who
@@ -249,20 +252,27 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
                 )
             }
         }
-        update.mirrorActionLabel?.let { mirrorLabel ->
-            KnotworkSecondaryButton(
-                text = mirrorLabel,
-                onClick = callbacks.onOpenUpdateMirror,
-                enabled = update.mirrorStatusText == null,
-                size = KnotworkButtonSize.Sm,
-            )
-            update.mirrorStatusText?.let { message ->
-                Text(
-                    text = message,
-                    style = KnotworkTextStyles.BodySm,
-                    color = KnotworkTheme.extended.onSurfaceMuted,
-                )
-            }
+    }
+}
+
+@Composable
+private fun DownloadCard(links: AboutDownloadLinks, callbacks: AboutCallbacks) {
+    AboutCard {
+        SectionLabel(text = links.title)
+        Text(links.explanation, style = KnotworkTextStyles.BodyBase)
+        KnotworkPrimaryButton(
+            text = links.releasePageActionLabel,
+            onClick = callbacks.onOpenUpdateReleasePage,
+            size = KnotworkButtonSize.Sm,
+        )
+        KnotworkSecondaryButton(
+            text = links.mirrorActionLabel,
+            onClick = callbacks.onOpenUpdateMirror,
+            enabled = links.mirrorStatusText == null,
+            size = KnotworkButtonSize.Sm,
+        )
+        links.mirrorStatusText?.let { message ->
+            Text(message, style = KnotworkTextStyles.BodySm, color = KnotworkTheme.extended.onSurfaceMuted)
         }
     }
 }

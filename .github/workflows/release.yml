@@ -43,6 +43,11 @@ on:
         required: false
         default: false
         type: boolean
+      replace_draft_from:
+        description: 'Previous source SHA of an unpublished draft to rebuild'
+        required: false
+        default: ''
+        type: string
 
 # Deliberately NOT `${{ github.workflow }}-${{ github.ref }}`: the reusable
 # `check.yml` called below evaluates its own concurrency group in THIS
@@ -390,6 +395,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          REPLACE_DRAFT_FROM: ${{ inputs.replace_draft_from }}
         # Leaves releases as drafts by default so publishing stays deliberate,
         # or publishes automatically when repository variable
         # `AUTO_PUBLISH_RELEASE=true` (or `workflow_dispatch` `publish=true`).
@@ -413,8 +419,19 @@ jobs:
           else
             tag_sha="$(awk -v ref="$ref" '$2 == ref {tag = $1} $2 == ref "^{}" {peeled = $1} END {print peeled ? peeled : tag}' <<< "$refs")"
             if [[ "$tag_sha" != "$source_sha" ]]; then
-              echo "::error::$RELEASE_TAG already marks a different commit."
-              exit 1
+              if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$is_draft" != true ||
+                    "$REPLACE_DRAFT_FROM" != "$tag_sha" ]] ||
+                 [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" != true ]]; then
+                echo "::error::$RELEASE_TAG already marks a different commit."
+                exit 1
+              fi
+              # A maintainer may replace an unpublished draft after its new build passes verification.
+              # Match the exact old tag object so a simultaneous ref change causes the push to fail.
+              previous_tag="$(awk -v ref="$ref" '$2 == ref { print $1 }' <<< "$refs")"
+              test -n "$previous_tag"
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                tag -f -a "$RELEASE_TAG" "$source_sha" -m "Zhiwen $VERSION"
+              git push --force-with-lease="$ref:$previous_tag" origin "$ref"
             fi
           fi
 

@@ -18,7 +18,7 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ### Added
 
-- The stable update card can open a maintainer-hosted mirror website. A release preparation script verifies the official APK and generates the website and checksum files.
+- The About screen opens download pages for manual APK updates, with GitHub Releases and an optional configured mirror link.
 
 ## [1.0.0] - 2026-11-30
 

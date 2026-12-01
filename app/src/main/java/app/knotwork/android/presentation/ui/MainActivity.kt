@@ -33,7 +33,6 @@ import app.knotwork.android.data.services.AgentForegroundService
 import app.knotwork.android.domain.repositories.AppStateSettings
 import app.knotwork.android.domain.repositories.AppearanceSettings
 import app.knotwork.android.domain.repositories.AppearanceSettingsRepository
-import app.knotwork.android.domain.services.AppUpdateCoordinator
 import app.knotwork.android.presentation.startup.StartupMaintenance
 import app.knotwork.android.presentation.state.AppRestartRequest
 import app.knotwork.android.presentation.state.ChatEntryRequestRelay
@@ -41,7 +40,6 @@ import app.knotwork.android.presentation.state.TransientMessageRelay
 import app.knotwork.android.presentation.theme.KnotworkAppTheme
 import app.knotwork.android.presentation.theme.resolveDarkTheme
 import app.knotwork.android.presentation.theme.setStatusBarAppearanceFor
-import app.knotwork.android.presentation.ui.about.AppUpdatePromptDialog
 import app.knotwork.android.presentation.ui.navigation.AppNavGraph
 import app.knotwork.android.presentation.ui.navigation.AppShellScaffold
 import app.knotwork.android.presentation.ui.navigation.NavRoutes
@@ -75,8 +73,6 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var chatEntryRequestRelay: ChatEntryRequestRelay
 
     @Inject lateinit var appRestartRequest: AppRestartRequest
-
-    @Inject lateinit var appUpdateCoordinator: AppUpdateCoordinator
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -230,19 +226,6 @@ class MainActivity : ComponentActivity() {
                 }
 
                 ReportDrawnWhen { currentRoute != null && currentRoute != NavRoutes.SPLASH }
-
-                val settledPastGate = hasCompletedOnboarding &&
-                    currentRoute != null &&
-                    currentRoute != NavRoutes.SPLASH &&
-                    currentRoute != NavRoutes.ONBOARDING
-                LaunchedEffect(settledPastGate) {
-                    if (settledPastGate) {
-                        appUpdateCoordinator.checkOnAppLaunchIfDue()
-                    }
-                }
-                if (settledPastGate) {
-                    AppUpdatePromptDialog(coordinator = appUpdateCoordinator)
-                }
 
                 AppShellScaffold(
                     navController = navController,

@@ -340,7 +340,9 @@
     <string name="app_update_status_ready_to_install">Файл %1$s проверен по SHA-256 и готов к установке.</string>
     <string name="app_update_cta_mirror">Сайт-зеркало в Китае</string>
     <string name="app_update_mirror_unconfigured">Сайт-зеркало ещё не настроен.</string>
-    <string name="app_update_mirror_open_failed">Не удалось открыть сайт-зеркало.</string>
+    <string name="app_update_manual_hint">Скачайте подписанный APK в браузере и установите его вручную.</string>
+    <string name="app_update_cta_github_download">Загрузки на GitHub</string>
+    <string name="app_update_open_failed">Не удалось открыть страницу загрузки.</string>
     <string name="app_update_cta_check">Проверить обновления</string>
     <string name="app_update_cta_download">Скачать и проверить APK</string>
     <string name="app_update_cta_install">Установить обновление</string>

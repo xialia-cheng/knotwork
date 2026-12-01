@@ -325,7 +325,9 @@
     <string name="app_update_status_ready_to_install">%1$s 已通过 SHA-256 校验，可立即安装。</string>
     <string name="app_update_cta_mirror">国内镜像网站</string>
     <string name="app_update_mirror_unconfigured">此版本尚未配置国内镜像网站。</string>
-    <string name="app_update_mirror_open_failed">无法打开国内镜像网站。</string>
+    <string name="app_update_manual_hint">请在浏览器下载正式签名 APK，再手动安装。</string>
+    <string name="app_update_cta_github_download">GitHub 下载页</string>
+    <string name="app_update_open_failed">无法打开下载页。</string>
     <string name="app_update_cta_check">检查更新</string>
     <string name="app_update_cta_download">下载并校验 APK</string>
     <string name="app_update_cta_install">安装更新</string>

@@ -1,1 +1,1 @@
-La interfaz usa la fuente del sistema por defecto. Selecciona las fuentes originales en Ajustes → Apariencia. Las actualizaciones estables admiten un sitio espejo configurado.
+La interfaz usa la fuente del sistema por defecto. Las fuentes originales están en Ajustes → Apariencia. Descarga manualmente el APK firmado desde los enlaces de Acerca de.
