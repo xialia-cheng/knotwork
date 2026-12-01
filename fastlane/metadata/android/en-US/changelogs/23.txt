@@ -1,0 +1,1 @@
+The interface uses the Android system font by default. Original fonts are available in Settings > Appearance. Download signed APK updates manually from the About screen's download links.

@@ -1,0 +1,1 @@
+Primera versión estable de Zhiwen. Incluye chino simplificado, un arranque más ágil y mejoras al importar archivos y restaurar copias.

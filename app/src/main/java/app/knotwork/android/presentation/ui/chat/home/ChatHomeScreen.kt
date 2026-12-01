@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,6 +64,8 @@ import app.knotwork.android.domain.constants.RepositoryLinks
 import app.knotwork.android.domain.report.ContentReport
 import app.knotwork.android.domain.report.ContentReportComposer
 import app.knotwork.android.domain.report.ContentReportReason
+import app.knotwork.android.presentation.common.BoundedText
+import app.knotwork.android.presentation.common.readTextWithin
 import app.knotwork.android.presentation.common.rememberByteUnits
 import app.knotwork.android.presentation.ui.chat.CHAT_EXPORT_MIME_JSON
 import app.knotwork.android.presentation.ui.chat.ChatExportEffects
@@ -95,6 +98,7 @@ import app.knotwork.design.screens.chat.ChatHomeRunCallbacks
 import app.knotwork.design.theme.KnotworkTheme
 import app.knotwork.design.tokens.KnotworkTextStyles
 import com.mikepenz.markdown.m3.Markdown
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -234,6 +238,7 @@ fun ChatHomeScreen(
     val copyTooLargeMessage = stringResource(app.knotwork.design.R.string.knotwork_copy_too_long)
     val importFailedTemplate = stringResource(R.string.chat_import_failed)
     val importUnreadableMessage = stringResource(R.string.chat_import_unreadable)
+    val importTooLargeTemplate = stringResource(R.string.common_import_too_large)
     val reportCopiedMessage = stringResource(R.string.chat_report_snackbar_copied)
     val reportNoBrowserMessage = stringResource(R.string.chat_report_snackbar_no_browser)
     val savedToMemoryMessage = stringResource(R.string.chat_snackbar_saved_to_memory)
@@ -349,15 +354,23 @@ fun ChatHomeScreen(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
-            val json = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                }.getOrNull()
+            val limitBytes = Runtime.getRuntime().maxMemory() / CHAT_IMPORT_HEAP_DIVISOR
+            val read = withContext(Dispatchers.IO) {
+                try {
+                    context.contentResolver.openInputStream(uri)?.use { it.readTextWithin(limitBytes) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
             }
-            if (json.isNullOrBlank()) {
-                snackbarHostState.showSnackbar(message = importUnreadableMessage)
-            } else {
-                viewModel.transfer.importChatFromJson(json)
+            when {
+                read is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
+                    importTooLargeTemplate.format(Formatter.formatShortFileSize(context, limitBytes)),
+                )
+                read !is BoundedText.Read || read.text.isBlank() ->
+                    snackbarHostState.showSnackbar(message = importUnreadableMessage)
+                else -> viewModel.transfer.importChatFromJson(read.text)
             }
         }
     }
@@ -1107,3 +1120,6 @@ internal fun visibleConsoleLogs(
 
 /** MIME filter for the voice-input audio file picker (OpenDocument). */
 private const val AUDIO_MIME_FILTER: String = "audio/*"
+
+// Parsing builds objects for each message as well as retaining the UTF-8 document.
+private const val CHAT_IMPORT_HEAP_DIVISOR = 8L

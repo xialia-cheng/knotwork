@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 1d2ded76924f062439ef831d379405238e43a5c95e72e0cfc4ef0afb803c158c -->
+<!-- translation of docs/faq.md, sha256 851f00ffcc44a85e45aa0b33cd932d55360511bb4cb53922959114510428130b -->
 <!-- en: frequently-asked-questions -->
 # Preguntas frecuentes
 
@@ -119,7 +119,7 @@ Face](user-guide.md#discovering-models-from-hugging-face).
 <!-- en: what-is-the-foss-build-and-how-does-it-differ -->
 ### ¿Qué es la versión FOSS y en qué se diferencia?
 
-Es la variante que distribuye F-Droid: sin informes de fallos, sin analítica y
+Es la variante que Zhiwen distribuye en GitHub. No incluye informes de fallos, analítica ni
 sin el interruptor de consentimiento para ellos. Todo lo demás (modelos locales,
 proveedores en la nube, MCP, activadores) es idéntico. Consulta [README §
 Install](../README.md#install).
@@ -571,10 +571,10 @@ Lo que la app no hace hoy. Cada punto dice qué lo cambiaría.
   multilingüe según su fabricante (no se ha medido aquí) y envía a OpenAI el
   texto de tus recuerdos. Cambiar el modelo local significa incluir uno
   multilingüe, y eso no está decidido.
-- **Los archivos de pipeline no son un contrato de compatibilidad antes de la
-  1.0.** La marca de versión es una señal, no una promesa, y no existe ninguna
-  migración al importar. Consulta [README § Pre-release
-  notice](../README.md#pre-release-notice).
+- **Conserva el JSON original del pipeline.** Al importar, la app avisa
+  cuando la versión es distinta o hay ajustes que no puede leer. Consulta
+  [la compatibilidad de versiones](../README.md#release-and-compatibility)
+  al mover tus datos entre versiones.
 - **Las cifras de fiabilidad son de un dispositivo y una persona.** Un pipeline
   programado funcionó 7,14 días sin abrir la app y completó 55 de 55 disparos sin ningún disparo perdido sin explicación. Es una medición real, y no es una validación externa.
 - **No hay un modo sencillo, ni lo habrá.** La app está hecha para quien quiere

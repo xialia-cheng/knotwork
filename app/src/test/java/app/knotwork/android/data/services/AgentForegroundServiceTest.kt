@@ -37,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowLooper
+import javax.inject.Provider
 
 /**
  * Robolectric coverage for [AgentForegroundService] — the foreground service that
@@ -101,10 +102,11 @@ class AgentForegroundServiceTest {
         val injectedField = service.javaClass.superclass!!.getDeclaredField("injected")
         injectedField.isAccessible = true
         injectedField.setBoolean(service, true)
-        service.agentOrchestratorUseCase = orchestrator
-        service.llmEngine = engine
-        service.powerStateRepository = powerStateRepository
-        service.memoryReembedScheduler = memoryReembedScheduler
+        service.agentOrchestratorUseCase = Provider { orchestrator }
+        service.llmEngine = Provider { engine }
+        service.powerStateRepository = Provider { powerStateRepository }
+        service.memoryReembedScheduler = Provider { memoryReembedScheduler }
+        service.dependencyDispatcher = testDispatcher
         return controller
     }
 
@@ -148,6 +150,24 @@ class AgentForegroundServiceTest {
             NotificationChannels.AGENT_FOREGROUND,
             notification.channelId,
         )
+    }
+
+    @Test
+    fun `given service creation then dependency resolution waits until after foreground promotion`() {
+        val controller = newController()
+        var resolved = false
+        controller.get().llmEngine = Provider {
+            resolved = true
+            engine
+        }
+
+        controller.create()
+
+        assertFalse(resolved)
+        assertNotNull(Shadows.shadowOf(controller.get()).lastForegroundNotification)
+        flushAll()
+        assertTrue(resolved)
+        controller.destroy()
     }
 
     @Test

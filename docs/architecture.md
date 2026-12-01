@@ -1,6 +1,6 @@
 # Architecture
 
-This document is a developer-facing overview of Knotwork, an on-device AI
+This document is a developer-facing overview of Zhiwen, an on-device AI
 agent for Android. It is intended for contributors and external readers who want to
 understand the shape of the codebase without reading every file. For
 end-user guidance, see [`docs/user-guide.md`](user-guide.md); for recipes
@@ -17,7 +17,7 @@ The codebase is split into three Gradle modules:
 
 ```
 :app        — Android application; hosts presentation / domain / data layers
-:catalog    — Knotwork design-system Android library (theme, tokens, components)
+:catalog    — Design-system Android library inherited from Knotwork (theme, tokens, components)
 :tools-probe — Debug-only companion app for the AppFunctions end-to-end test
 ```
 
@@ -1586,7 +1586,7 @@ between them:
 | Flavour | `CrashReportingRepository` impl | Firebase on classpath | Channel  |
 |---------|---------------------------------|-----------------------|----------|
 | `full`  | `FirebaseCrashReportingRepositoryImpl` (`src/full`) | yes (`fullImplementation`) | Play / direct APK |
-| `foss`  | `NoOpCrashReportingRepository` (`src/foss`) — records nothing | **none** | F-Droid |
+| `foss`  | `NoOpCrashReportingRepository` (`src/foss`) — records nothing | **none** | Zhiwen FOSS APK |
 
 Each flavour source set ships its own `di/CrashReportingModule` (same FQN,
 exactly one compiled per build) that binds the interface to the flavour's impl;

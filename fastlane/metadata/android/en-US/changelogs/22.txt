@@ -1,0 +1,1 @@
+First stable Zhiwen release. Simplified Chinese, faster startup, browser workflow editing, and fixes for file import and backup restore.

@@ -110,18 +110,22 @@ internal class RestoreStager(
             parsed.verify(keys.headerKey)
             if (header.schemaVersion > AppDatabase.SCHEMA_VERSION) throw newerVersion(header)
             layout.staging.mkdirs()
-            val needed = header.contentBytes + header.contentBytes / SPACE_MARGIN_DIVISOR + SPACE_MARGIN_BYTES
+            // Files can grow between listing and export. Bound actual unpacked bytes by
+            // the declared content plus the existing growth allowance, while reserving
+            // the fixed margin for staging overhead. Compare before adding to avoid overflow.
+            val growth = header.contentBytes / SPACE_MARGIN_DIVISOR
             val free = usableBytes(layout.staging)
-            if (free < needed) {
+            if (free - SPACE_MARGIN_BYTES - growth < header.contentBytes) {
                 throw BackupRestoreException(
                     RestoreFailure.NO_SPACE,
                     "not enough room to stage",
-                    neededBytes = needed,
+                    neededBytes = header.contentBytes
+                        .coerceAtMost(Long.MAX_VALUE - growth - SPACE_MARGIN_BYTES) + growth + SPACE_MARGIN_BYTES,
                     freeBytes = free,
                 )
             }
             val unpacked = BackupArchiveReader(input, parsed, keys).use { reader ->
-                unpack(reader, Progress(header.contentBytes, onProgress, ensureActive))
+                unpack(reader, Progress(header.contentBytes + growth, onProgress, ensureActive))
             }
             onProgress(RestoreProgress(RestoreStep.DATABASE, bytesDone = 0, bytesTotal = 0))
             prepareDatabase(unpacked.databaseKey)
@@ -270,13 +274,14 @@ internal class RestoreStager(
         while (true) {
             val read = content.read(buffer)
             if (read < 0) break
-            target.write(buffer, 0, read)
             progress.advance(read)
+            target.write(buffer, 0, read)
         }
     }
 
     private fun bytes(content: InputStream, progress: Progress): ByteArray {
-        val bytes = content.readNBytes(MAX_TEXT_ENTRY_BYTES + 1)
+        val textLimit = minOf(MAX_TEXT_ENTRY_BYTES.toLong(), progress.remaining).toInt()
+        val bytes = content.readNBytes(textLimit + 1)
         if (bytes.size > MAX_TEXT_ENTRY_BYTES) damaged("a settings entry is larger than any this app writes")
         progress.advance(bytes.size)
         return bytes
@@ -305,8 +310,13 @@ internal class RestoreStager(
         private var done = 0L
         private var reported = -REPORT_EVERY_BYTES
 
+        val remaining: Long get() = total - done
+
         fun advance(bytes: Int) {
             ensureActive()
+            if (bytes > remaining) {
+                throw BackupFormatException(BackupReadFailure.DAMAGED, "the archive exceeds its unpacked size budget")
+            }
             done += bytes
             if (done - reported >= REPORT_EVERY_BYTES) {
                 reported = done

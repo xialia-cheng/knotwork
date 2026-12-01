@@ -118,6 +118,7 @@ class PreferencesBackupJsonTest {
             booleanPreferencesKey("appearance_vivid") to true,
             stringPreferencesKey("appearance_mode") to "dark",
             booleanPreferencesKey("appearance_pure_black") to true,
+            booleanPreferencesKey("appearance_classic_fonts") to true,
         )
         assertEquals(prefs.asMap(), PreferencesBackupJson.decode(PreferencesBackupJson.encode(prefs)))
     }

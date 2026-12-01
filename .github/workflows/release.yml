@@ -43,6 +43,11 @@ on:
         required: false
         default: false
         type: boolean
+      replace_draft_from:
+        description: 'Previous source SHA of an unpublished draft to rebuild'
+        required: false
+        default: ''
+        type: string
 
 # Deliberately NOT `${{ github.workflow }}-${{ github.ref }}`: the reusable
 # `check.yml` called below evaluates its own concurrency group in THIS
@@ -72,11 +77,12 @@ jobs:
     permissions:
       contents: write
     env:
+      ZHIWEN_STABLE_UPDATE_MIRROR_URL: ${{ vars.STABLE_UPDATE_MIRROR_URL }}
       # Resolved once here so every later step (and the failure messages) agree
       # on what is being built.
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
       IS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && !inputs.create_release }}
-      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH_RELEASE == 'true' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
+      AUTO_PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && vars.AUTO_PUBLISH_RELEASE == 'true') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -333,23 +339,20 @@ jobs:
           set -euo pipefail
           rm -rf release-assets
           mkdir -p release-assets
-          asset_name="knotwork-$VERSION-foss-release.apk"
+          asset_name="zhiwen-$VERSION-foss-release.apk"
           cp app/build/outputs/apk/foss/release/app-foss-release.apk "release-assets/$asset_name"
-          # Checksums travel with the artefacts: the direct-APK channel has no
-          # store to vouch for a download, so a published digest is the only way
-          # a user can tell a mirrored copy from a modified one. Globbed by the
-          # artefact prefix rather than `*`, so a re-run cannot checksum a
-          # SHA256SUMS.txt left behind by the previous one.
-          ( cd release-assets && sha256sum knotwork-* > SHA256SUMS.txt )
+          cp LICENSE NOTICE release-assets/
+          ( cd release-assets && sha256sum "$asset_name" > SHA256SUMS.txt )
 
-          short_sha="$(git rev-parse --short=7 HEAD)"
+          source_sha="$(git rev-parse HEAD)"
+          short_sha="${source_sha:0:7}"
           asset_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${asset_name}"
           python3 .github/scripts/write-update-manifest.py \
             --channel stable \
             --tag "$RELEASE_TAG" \
             --version-name "$VERSION" \
             --version-code "$VERSION_CODE" \
-            --git-sha "$GITHUB_SHA" \
+            --git-sha "$source_sha" \
             --short-sha "$short_sha" \
             --package-id "me.lcfuns.zhiwen" \
             --signing release \
@@ -392,6 +395,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          REPLACE_DRAFT_FROM: ${{ inputs.replace_draft_from }}
         # Leaves releases as drafts by default so publishing stays deliberate,
         # or publishes automatically when repository variable
         # `AUTO_PUBLISH_RELEASE=true` (or `workflow_dispatch` `publish=true`).
@@ -400,6 +404,35 @@ jobs:
           is_draft="true"
           if [[ "${AUTO_PUBLISH:-false}" == "true" ]]; then
             is_draft="false"
+          fi
+
+          # Create a tag only after verification, on the exact commit read by this job.
+          # GITHUB_TOKEN avoids enqueueing a second tag-triggered release run.
+          ref="refs/tags/$RELEASE_TAG"
+          refs="$(git ls-remote --tags origin "$ref" "$ref^{}")"
+          source_sha="$(git rev-parse HEAD)"
+          if [[ -z "$refs" ]]; then
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              tag -a "$RELEASE_TAG" "$source_sha" -m "Zhiwen $VERSION"
+            git push origin "$ref"
+          else
+            tag_sha="$(awk -v ref="$ref" '$2 == ref {tag = $1} $2 == ref "^{}" {peeled = $1} END {print peeled ? peeled : tag}' <<< "$refs")"
+            if [[ "$tag_sha" != "$source_sha" ]]; then
+              if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$is_draft" != true ||
+                    "$REPLACE_DRAFT_FROM" != "$tag_sha" ]] ||
+                 [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" != true ]]; then
+                echo "::error::$RELEASE_TAG already marks a different commit."
+                exit 1
+              fi
+              # A maintainer may replace an unpublished draft after its new build passes verification.
+              # Match the exact old tag object so a simultaneous ref change causes the push to fail.
+              previous_tag="$(awk -v ref="$ref" '$2 == ref { print $1 }' <<< "$refs")"
+              test -n "$previous_tag"
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                tag -f -a "$RELEASE_TAG" "$source_sha" -m "Zhiwen $VERSION"
+              git push --force-with-lease="$ref:$previous_tag" origin "$ref"
+            fi
           fi
 
           # Idempotent on purpose. Re-running the workflow for a tag whose
@@ -428,7 +461,7 @@ jobs:
           echo "Release $RELEASE_TAG ready (draft=$is_draft): $release_url"
 
       - name: Send release webhook notification
-        if: env.IS_DRY_RUN != 'true'
+        if: env.IS_DRY_RUN != 'true' && steps.github_release.outputs.is_draft == 'false'
         env:
           RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
           RELEASE_URL: ${{ steps.github_release.outputs.release_url }}

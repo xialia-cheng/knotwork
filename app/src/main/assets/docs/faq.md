@@ -99,7 +99,7 @@ Yes, including gated repositories once you have stored an access token. See
 
 ### What is the FOSS build and how does it differ?
 
-The flavour F-Droid distributes: no crash reporting, no analytics, and no
+The flavour packaged for Zhiwen's GitHub releases. It has no crash reporting, no analytics, and no
 consent toggle for them. Everything else —
 local models, cloud providers, MCP, triggers — is identical. See
 [README § Install](../README.md#install).
@@ -487,9 +487,9 @@ What the app does not do today. Each item says what would change it.
   not measured here — and sends the text of your memories to OpenAI. Changing
   the on-device model means shipping a multilingual one, which has not been
   decided.
-- **Pipeline files are not a compatibility contract before 1.0.** The version
-  stamp is a marker, not a promise, and no import-time migration exists. See
-  [README § Pre-release notice](../README.md#pre-release-notice).
+- **Keep the original pipeline JSON.** Imports report a version mismatch and
+  unreadable settings. To check the format policy or moving between packages,
+  see [release and compatibility](../README.md#release-and-compatibility).
 - **The reliability numbers are one device and one operator.** A scheduled
   pipeline ran 7.14 days unopened and completed 55 of 55 firings with no
   unexplained misses. That is a real measurement, and it is not external

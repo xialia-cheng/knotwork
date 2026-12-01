@@ -61,11 +61,11 @@ object VersionSourcesChecker {
         RegexOption.MULTILINE,
     )
 
-    /** The pre-release sentence in `README.md`, which names the version in prose. */
+    /** The version sentence in `README.md`, which names the version in prose. */
     private val README_PROSE = Regex("""currently at \*\*version ([0-9][0-9A-Za-z.\-]*)\*\*""")
 
-    /** The pre-release line named at the top of `docs/roadmap.md`. */
-    private val ROADMAP_LINE = Regex("""current pre-release line \(`(\d+\.\d+\.x)`\)""")
+    /** The release line named at the top of `docs/roadmap.md`. */
+    private val ROADMAP_LINE = Regex("""current (?:pre-release|stable) line \(`(\d+\.\d+\.x)`\)""")
 
     /**
      * Any version-like token: `1.2.3`, `1.2.x`, with an optional suffix.
@@ -207,16 +207,16 @@ object VersionSourcesChecker {
         "Move `[Unreleased]` under a heading for the shipping version, or bump `versionName`.",
     )
 
-    /** The pre-release sentence in the README, which names the version in prose. */
+    /** The current version sentence in the README, which names the version in prose. */
     private val PROSE_SOURCE = Source(
-        "The pre-release sentence in `README.md`",
-        "Update \"currently at **version …**\" in the *Pre-release notice*; see `docs/release.md`.",
+        "The version sentence in `README.md`",
+        "Update \"currently at **version …**\" in the compatibility section; see `docs/release.md`.",
     )
 
-    /** The pre-release line the roadmap says it is describing. */
+    /** The release line the roadmap says it is describing. */
     private val ROADMAP_SOURCE = Source(
-        "The pre-release line in `docs/roadmap.md`",
-        "Update \"The current pre-release line (`X.Y.x`)\" to the shipping line.",
+        "The release line in `docs/roadmap.md`",
+        "Update \"The current stable line (`X.Y.x`)\" to the shipping line.",
     )
 
     /** The compare link that says which tag the unreleased range starts from. */

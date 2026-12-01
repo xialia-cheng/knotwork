@@ -8585,22 +8585,33 @@
     /* -------------------------------------------------------------------- *
      *  Import
      * -------------------------------------------------------------------- */
+    // Match the Android pipeline library's import limit.
+    const MAX_IMPORT_FILE_BYTES = 8_000_000;
+
+    function readImportFile(file, onRead) {
+        if (file.size > MAX_IMPORT_FILE_BYTES) {
+            alert('文件过大。最多可导入 8 MB。');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => onRead(reader.result);
+        reader.onerror = () => alert('读取文件失败。');
+        reader.readAsText(file);
+    }
+
     importBtn.addEventListener('click', () => fileImportInput.click());
     fileImportInput.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         // Reset so re-selecting the same file fires `change` again
         fileImportInput.value = '';
-        const reader = new FileReader();
-        reader.onload = () => {
+        readImportFile(file, text => {
             try {
-                importFromJson(JSON.parse(reader.result));
+                importFromJson(JSON.parse(text));
             } catch (err) {
                 alert('解析 JSON 失败：' + err.message);
             }
-        };
-        reader.onerror = () => alert('读取文件失败。');
-        reader.readAsText(file);
+        });
     });
 
     /**
@@ -9143,9 +9154,8 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         fileImportPresetInput.value = '';
-        const reader = new FileReader();
-        reader.onload = () => {
-            const res = parsePresetDoc(reader.result);
+        readImportFile(file, text => {
+            const res = parsePresetDoc(text);
             if (res.error) {
                 alert('导入预设失败：' + res.error);
                 return;
@@ -9159,9 +9169,7 @@
             saveUserPipelinePresets(list);
             presetActiveTab = 'mine';
             renderPresetList();
-        };
-        reader.onerror = () => alert('读取文件失败。');
-        reader.readAsText(file);
+        });
     });
 
     /* ---- Save canvas as preset ---- */
@@ -9386,9 +9394,8 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         fileImportBundleInput.value = '';
-        const reader = new FileReader();
-        reader.onload = () => {
-            const res = parseBundleDoc(reader.result);
+        readImportFile(file, text => {
+            const res = parseBundleDoc(text);
             if (res.error) { alert('导入整包失败：' + res.error); return; }
             // Only a real, numeric, older/newer schemaVersion counts as a
             // mismatch — a missing schemaVersion is treated as current (avoids a
@@ -9409,9 +9416,7 @@
             saveUserPipelinePresets(list);
             presetActiveTab = 'mine';
             openPresetLibrary();
-        };
-        reader.onerror = () => alert('读取文件失败。');
-        reader.readAsText(file);
+        });
     });
 
     // Re-validation on dialog save and on undo/redo lives inside the

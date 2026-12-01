@@ -23,6 +23,15 @@ class AboutAcknowledgmentsTest {
     }
 
     @Test
+    fun `credits Knotwork and its creator first`() {
+        val credit = "Knotwork · Aleksei Volodin"
+        val entries = AboutAcknowledgments.withUpstreamCredit(credit)
+        assertEquals(credit, entries.first().name)
+        assertEquals("Apache 2.0", entries.first().license)
+        assertEquals(AboutAcknowledgments.ENTRIES, entries.drop(1))
+    }
+
+    @Test
     fun `given acknowledgments when read then every entry has a non-blank name and license`() {
         AboutAcknowledgments.ENTRIES.forEach { entry ->
             assertTrue("Entry name must not be blank", entry.name.isNotBlank())
