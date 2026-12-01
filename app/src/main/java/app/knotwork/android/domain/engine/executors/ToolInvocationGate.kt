@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.engine.executors
 
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.models.AgentOrchestratorState
 import app.knotwork.android.domain.models.ApprovalRequestContext
 import app.knotwork.android.domain.models.ChatMessage
@@ -287,7 +288,10 @@ class ToolInvocationGate @Inject constructor(
         }
         val askAgain = parkedAnswer != null && appliedDecision == null
         val needsApproval =
-            askAgain || alwaysConfirm || toolSettings.toolApprovalPolicy.first().requiresApproval(risk)
+            askAgain ||
+                alwaysConfirm ||
+                resolvedToolName == WebSearchTool.TOOL_NAME ||
+                toolSettings.toolApprovalPolicy.first().requiresApproval(risk)
         var isApproved = true
 
         if (appliedDecision != null) {

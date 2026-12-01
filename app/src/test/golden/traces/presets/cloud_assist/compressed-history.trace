@@ -12,7 +12,7 @@ prompt:
 run.create golden pipeline=cloud_assist parent=null status=QUEUED origin=CHAT hadImage=false
     userPrompt:
       | What should I pack for my trip?
-run.running golden pipeline=cloud_assist graphHash=e283d1eba5037d2b8f933f5083048b6aa3a45857c440dfca072a44dfd457011d
+run.running golden pipeline=cloud_assist graphHash=d0644c1d13f8cf05901684f0c69072da33030a56021867f3db770056e23fba9c
 driver start
 crash.key active_pipeline_id=cloud_assist
 crash.key active_model=Golden Model
@@ -54,9 +54,9 @@ network.outbound
 model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud call=1 temperature=default image=none
     prompt:
       | [User] [golden prefix] Answer in plain words.
-      | You are a knowledgeable cloud assistant available to the user on their Android device. The current date is 15 September 2026 and the local time is 09:30. Use the conversation history above to keep continuity across turns. Reply in well-structured prose; cite concrete facts and explain reasoning when it helps the user.
+      | You are a cloud assistant in Zhiwen. Today is 15 September 2026 and the local time is 09:30. Use the conversation so far to pick up where you left off. Answer in the user's language (en-US). Sound like a helpful person and get to the point. Give a concrete example or a short explanation when it makes the answer easier to use. If an important detail is missing, say what you are unsure about or ask one clear question.
       |
-      | Reply in the user's language (en-US). Do not restate, quote or summarise the material you were given — the conversation history, the remembered entries, or your own reasoning. Reply with the answer only.
+      | Use provided context when it helps answer the question. Keep background notes and private reasoning out of the reply. Give the user the answer directly.
       |
       |
       | --- Original Task ---

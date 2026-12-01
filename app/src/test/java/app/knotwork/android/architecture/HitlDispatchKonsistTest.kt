@@ -45,7 +45,7 @@ import org.junit.Test
 class HitlDispatchKonsistTest {
 
     @Test
-    fun `every executeTool call site is one of the two known ones`() {
+    fun `every executeTool call site is accounted for`() {
         assertEquals(
             "executeTool is called from an unlisted place. Every tool call must pass the HITL gate: route it " +
                 "through ToolInvocationGate.dispatch, or — if this is a new transport behind the repository — add " +
@@ -163,9 +163,11 @@ class HitlDispatchKonsistTest {
         const val TOOL_REPOSITORY_IMPL = "$JAVA/data/repositories/ToolRepositoryImpl.kt"
         const val LOCAL_TOOL_EXECUTOR_FILE = "$JAVA/domain/repositories/LocalToolExecutor.kt"
 
-        /** The gate's one call, and the repository's dispatch to a connected MCP server. */
+        /** The gate's dispatch and the MCP transports it can reach. */
         val EXECUTE_TOOL_CALLS = listOf(
             CallSite(TOOL_REPOSITORY_IMPL, "client"),
+            // Only the registered executor can invoke this fixed SerpApi transport.
+            CallSite("$JAVA/data/tools/local/executors/SerpApiSearchExecutor.kt", "transport"),
             CallSite(GATE, "toolRepository"),
         ).sortedWith(compareBy(CallSite::file, CallSite::receiver))
 

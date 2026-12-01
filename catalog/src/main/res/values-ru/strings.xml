@@ -47,6 +47,7 @@
     <string name="knotwork_mcp_url_scheme_required">Адрес должен начинаться с http://, https:// или mcp://.</string>
     <string name="knotwork_mcp_url_host_required">В адресе нет имени хоста.</string>
     <string name="knotwork_mcp_url_cleartext_unapproved">Перед сохранением разрешите незашифрованное соединение выше.</string>
+    <string name="knotwork_mcp_url_embedded_credentials">Уберите ключи и токены из URL и укажите их ниже в разделе аутентификации.</string>
     <string name="knotwork_mcp_url_collision">Сервер с этим адресом уже есть: «%1$s».</string>
     <!-- Tools screen: error state, server rows, tool detail. -->
     <string name="knotwork_tools_error_title">Не удалось загрузить инструменты</string>
@@ -295,7 +296,7 @@
     <string name="knotwork_node_provider_picker_note">Провайдеры, не настроенные здесь, всё равно сохраняются: пайплайн может выполняться на другом устройстве.</string>
     <string name="knotwork_node_provider_hint_cloud">Если %1$s не настроен на устройстве, где идёт прогон, узел завершится ошибкой и назовёт причину.</string>
     <string name="knotwork_node_provider_hint_engine">Если %1$s не настроен на устройстве, где идёт прогон, узел выполнится на локальной модели и запишет строку в консоль.</string>
-    <string name="knotwork_node_provider_hint_auto">Использует первый настроенный из Google, Anthropic, OpenAI, DeepSeek — но не OpenRouter, не Groq и не ваш собственный сервер. Если ни один не настроен, узел завершится ошибкой и назовёт причину.</string>
+    <string name="knotwork_node_provider_hint_auto">Использует первый настроенный из Google, Anthropic, OpenAI, DeepSeek — но не OpenRouter, не Groq, не GLM, не Qwen, не Kimi и не ваш собственный сервер. Если ни один не настроен, узел завершится ошибкой и назовёт причину.</string>
     <string name="knotwork_node_provider_group_hosted">Облачные сервисы</string>
     <string name="knotwork_node_provider_group_own">Ваш собственный сервер</string>
     <string name="knotwork_editor_unsaved_changes">Не сохранено</string>

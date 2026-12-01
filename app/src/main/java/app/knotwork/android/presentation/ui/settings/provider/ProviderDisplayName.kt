@@ -24,6 +24,9 @@ fun ProviderId.displayName(context: Context): String = when (this) {
     ProviderId.DeepSeek -> "DeepSeek"
     ProviderId.OpenRouter -> "OpenRouter"
     ProviderId.Groq -> "Groq"
+    ProviderId.Zhipu -> "GLM"
+    ProviderId.Qwen -> "Qwen"
+    ProviderId.Kimi -> "Kimi"
     ProviderId.Ollama -> "Ollama"
     ProviderId.OpenAiCompatible -> context.getString(R.string.settings_provider_openai_compatible)
 }

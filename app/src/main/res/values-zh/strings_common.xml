@@ -42,6 +42,7 @@
     <string name="journal_export_chooser_title">分享日志</string>
     <string name="journal_export_share_failed">手机上没有应用可以接收此文件</string>
     <string name="journal_export_save_failed">无法保存日志</string>
+    <string name="export_empty_file_left">未保存。请手动删除空文件 %1$s。</string>
     <string name="journal_export_render_failed">无法读取日志</string>
     <plurals name="journal_export_saved">
         <item quantity="other">已保存 %1$d 条记录</item>

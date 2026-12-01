@@ -78,6 +78,8 @@ class BrowserEditorConstantsGeneratorTest {
             abstract fun bindDelegateTaskExecutor(executor: DelegateTaskExecutor): LocalToolExecutor
             @Binds @IntoMap @StringKey(SearchTool.TOOL_NAME)
             abstract fun bindSearchToolExecutor(executor: SearchToolExecutor): LocalToolExecutor
+            @Binds @IntoMap @StringKey(WebSearchTool.TOOL_NAME)
+            abstract fun bindWebSearchExecutor(executor: WebSearchExecutor): LocalToolExecutor
             @Binds @IntoMap @StringKey(ReadFileExecutor.TOOL_NAME)
             abstract fun bindReadFileExecutor(executor: ReadFileExecutor): LocalToolExecutor
             @Binds @IntoMap @StringKey(ListFilesExecutor.TOOL_NAME)
@@ -125,6 +127,7 @@ class BrowserEditorConstantsGeneratorTest {
         "ScheduleTaskExecutor" to toolSource("schedule_task"),
         "DelegateTaskExecutor" to toolSource("delegate_task"),
         "SearchTool" to toolSource("search_tool"),
+        "WebSearchTool" to toolSource("serpapi_web_search"),
         "ReadFileExecutor" to toolSource("read_file"),
         "ListFilesExecutor" to toolSource("list_files"),
         "FindFilesExecutor" to toolSource("find_files"),
@@ -187,6 +190,7 @@ class BrowserEditorConstantsGeneratorTest {
                 "ScheduleTaskExecutor",
                 "DelegateTaskExecutor",
                 "SearchTool",
+                "WebSearchTool",
                 "ReadFileExecutor",
                 "ListFilesExecutor",
                 "FindFilesExecutor",
@@ -313,7 +317,7 @@ class BrowserEditorConstantsGeneratorTest {
     fun `emitAvailableTools emits display order`() {
         val js = BrowserEditorConstantsGenerator.emitAvailableTools(
             listOf(
-                "schedule_task", "search_tool", "delegate_task",
+                "schedule_task", "search_tool", "serpapi_web_search", "delegate_task",
                 "read_file", "list_files", "find_files",
                 "write_file", "edit_file", "append_file", "delete_file", "http_request",
             ),

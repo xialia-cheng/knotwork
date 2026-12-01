@@ -51,6 +51,7 @@ Only Kotlin files appear inside the generated blocks.
   - `OutboundBroadcastCensusTest.kt` - Census of the places the app sends a broadcast.
   - `PathContainmentGuardTest.kt` - A path prefix test lives in exactly one production file: `PathContainment`.
   - `PersistentStorageInventoryGuardTest.kt` - Every place the app keeps data between runs is in `StorageRoot`, with two decisions written down: nothing of it leaves the device through Android backup or device transfer, and whether the recovery wipe (*Erase data*) erases it.
+  - `PickedDocumentCensusTest.kt` - Census of every production file that launches the system's create-document picker: each answers the pick through a `PickedDocument`, or is named here with why it does not.
   - `PipelineBindingCensusTest.kt` - Census of every place the domain stores a pipeline id, each with a decision: is it a binding the Replace confirmation must list, or not, and why.
   - `PolicyDocumentClaimsTest.kt` - Sentences of the privacy policy, the threat model and the bundled FAQ that the code once contradicted, pinned to what the code does now.
   - `PreferenceKeyCensus.kt` - Every preference key the production code declares, read from the sources: the name and value type of each `<type>PreferencesKey("name")` call (`ProductionSources`, comments removed).
@@ -284,6 +285,7 @@ Only Kotlin files appear inside the generated blocks.
         - `ReadFileExecutorTest.kt` - Unit tests for `ReadFileExecutor`.
         - `ScheduleTaskExecutorTest.kt` - Unit tests for `ScheduleTaskExecutor`.
         - `SearchToolExecutorTest.kt` - Unit tests for `SearchToolExecutor`.
+        - `SerpApiSearchExecutorTest.kt` - Exercises fixed-endpoint dispatch and citation normalization with offline MCP fixtures.
         - `WriteFileExecutorTest.kt` - Unit tests for `WriteFileExecutor`.
       - `LocalAppFunctionManagerTest.kt` - Unit tests for `LocalAppFunctionManager`.
       - `SearchToolTest.kt` - Unit tests for `SearchTool`.
@@ -368,6 +370,7 @@ Only Kotlin files appear inside the generated blocks.
     - `RunHeadersTest.kt` - `RunHeaders`: a fresh header takes the seed source's seed, the settings' sampler widened through its decimal form, and the environment's versions and device.
     - `RunRecordWriterTest.kt` - Unit coverage for `RunRecordWriter`.
     - `RunSeedsTest.kt` - `RunSeeds`: one run seed reproduces every call's seed, and every coordinate of a call — tree path, node, visit, call — changes it.
+    - `SerpApiWorkflowTest.kt` - End-to-end engine verification for the SerpApi search workflow (`docs/examples/serpapi-web-search.json`) covering direct root chat output formatting, nested sub-pipeline structured JSON preservation, approval confirmation without model inference, and legacy `search_tool` flow regression.
     - `structured/` - Tests for the structured-output validate-and-repair layer.
       - `CloudCallNotingClientTest.kt` - `CloudCallNotingClient`: each call a cloud-backed structured node makes is noted with the node's inference, then made unchanged.
       - `CollectingRepairListenerTest.kt` - Unit tests for `CollectingRepairListener`.
@@ -416,6 +419,7 @@ Only Kotlin files appear inside the generated blocks.
     - `PipelinePresetCatalogValidationTest.kt` - Catalogue-level validation for the bundled pipeline-preset JSON files that ship under `app/src/main/assets/presets/pipelines/`.
     - `PipelinePresetJsonSerializerTest.kt` - Tests for `PipelinePresetJsonSerializer`.
     - `PipelineSamplePromptJsonTest.kt` - `PipelineSamplePromptJson` — the wire shape of a pipeline's sample prompts, including the ceilings that keep a file from filling the new-chat screen.
+    - `SerpApiExampleBidirectionalImportTest.kt` - Verifies bidirectional import/export parity for `docs/examples/serpapi-web-search.json` and compatibility with legacy flat TOOL/OUTPUT pipeline documents.
   - `preset/` - Integration tests over the bundled pipeline and prompt presets, the showcase compositions, skill report writing and nested-pipeline resume.
     - `NestedResumeIntegrationTest.kt` - End-to-end integration test for **resume across a sub-pipeline boundary** — the nested human-in-the-loop scenario the composition feature has to get right (the scenario behind the nested-HITL fix).
     - `PipelinePresetIntegrationTest.kt` - End-to-end integration test for the **pipeline-preset** path
@@ -477,6 +481,7 @@ Only Kotlin files appear inside the generated blocks.
     - `ImportedTextTest.kt` - `toDisplaySafe` — the one rule every importer uses to quote a file back into the app's own sentence: every kind of line break, control and bidi character out, whitespace collapsed, length clamped without splitting a character.
     - `ImportMessageSafetyTest.kt` - Every way an importer can refuse a file, fed a value written to take over the error message.
     - `JsonNestingTest.kt` - Unit tests for `JsonNesting` — the bracket count that runs before an import is parsed.
+    - `SearchCitationMarkdownFormatterTest.kt` - Tests for `SearchCitationMarkdownFormatter` covering citation links, escaping, HTTP(S) validation, deduplication, and empty/error states.
     - `TitleTextTest.kt` - Unit tests for the shared single-line-title helpers.
   - `triggerio/` - Tests for the trigger export/import gateway.
     - `TriggerConditionCodecTest.kt` - Unit tests for `TriggerConditionCodec` — the single source of truth for the `TriggerCondition` ↔ JSON wire shape persisted in `triggers.conditionJson`.
@@ -687,12 +692,15 @@ Only Kotlin files appear inside the generated blocks.
         - `LoadFailureTextTest.kt` - The chat banner's words for a failure: the two load failures a person can act on are the app's sentences in the interface language, everything else is the engine's own text, and a failure with no text reads as unknown.
         - `MessageReaderStateTest.kt` - What the message reader shows for a chat row.
         - `RunDisplayTest.kt` - The run strip's projection of a run: numbers written for reading, the line and fields per case, the promise's wording, the actions' reasons, and when a check asks first.
+        - `SearchCitationRenderingTest.kt` - Verifies how Android's Compose Markdown renderer (`com.mikepenz.markdown.m3.Markdown` with `knotworkMarkdownComponents`) resolves links for SearchCitationMarkdownFormatter output inside `ChatMessage`, inspecting actual rendered `LinkAnnotation.Url` targets and `UriHandler` opens.
         - `VerificationProgressTest.kt` - `VerificationProgress`: the check's sheet frame by frame — the first repeated visit checking, calls advancing within a visit, a settled visit handing over to the next, the time left shrinking, and each ending leaving the visits it never reached as "not checked".
     - `common/` - Tests for the shared presentation helpers.
       - `ConnectionTestTest.kt` - Unit tests for `ConnectionTest`, the state of a Test connection row.
+      - `FakePickedDocument.kt` - A `PickedDocument` for tests of the save-to-file points: it records what was written into it, whether its stream was closed, and whether it was asked to delete itself.
       - `JournalExportDelegateTest.kt` - Behaviour of the shared journal-export half of the two journal ViewModels.
       - `JournalExportShareTest.kt` - The share half of the journal export — the part that touches the platform and therefore cannot be reached from the delegate's own tests.
       - `NodeTypeNameTest.kt` - A node type is named in the interface language: a run reports the type's code, and the task monitor and the metrics screen used to show the code itself.
+      - `PickedDocumentTest.kt` - `ContentResolverPickedDocument` and `discardUnwritten`: a provider's refusal to open or to delete is an answer, never a crash; a document already gone counts as removed; and a document the provider will not delete is named, so the user can find the empty file.
       - `RunTerminationCopyMapperTest.kt` - Guards the single vocabulary of a stopped run.
       - `TestSubjectTest.kt` - Every state of a test row resolved into its words — the copy the design hand-off fixed, per subject: a hosted provider, a server the user runs, an MCP server.
       - `UiTextTest.kt` - Unit tests for `UiText`.
@@ -734,6 +742,7 @@ Only Kotlin files appear inside the generated blocks.
       - `components/` - Tests for the pipeline-library components.
         - `NodeContextConfigSnapshotTest.kt` - Production form plus the app-provided input-data group, including larger translated text.
         - `PromptPresetPickerDialogTest.kt` - Pure-logic tests for the filter helper backing `PromptPresetPickerDialog`.
+      - `OrchestratorTransferDelegateTest.kt` - How the library's "Export bundle" answers the document the user picked.
       - `OrchestratorViewModelTest.kt` - Tests for OrchestratorViewModel.
       - `PipelineBindingsTextTest.kt` - The Replace confirmation's lines for what is bound to a pipeline.
       - `PipelineGenerationViewModelTest.kt` - The dialog's ViewModel: the preview is positioned by `AutoLayout` and not saved, a blank demand is refused before any call, saving happens only on *Add to canvas*, a failed save keeps the draft, and dismissing cancels the in-flight generation without writing.

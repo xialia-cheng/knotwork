@@ -8,8 +8,12 @@ import app.knotwork.android.data.mcp.McpConnectionPool
 import app.knotwork.android.data.repositories.ToolRepositoryImpl
 import app.knotwork.android.data.tools.local.LocalAppFunctionManager
 import app.knotwork.android.data.tools.local.SearchTool
+import app.knotwork.android.data.tools.local.executors.SerpApiSearchExecutor
 import app.knotwork.android.domain.models.AgentTool
 import app.knotwork.android.domain.models.CloudProvider
+import app.knotwork.android.domain.models.McpAuth
+import app.knotwork.android.domain.models.McpServerConfig
+import app.knotwork.android.domain.models.McpTransport
 import app.knotwork.android.domain.repositories.ApiKeyRepository
 import app.knotwork.android.domain.repositories.SettingsRepository
 import io.mockk.coEvery
@@ -57,12 +61,20 @@ class BuiltInToolDescriptionsTest {
     /** The real built-in catalogue with every conditional tool switched on and nothing discovered. */
     private suspend fun catalogue(): List<AgentTool> {
         val settings = mockk<SettingsRepository>()
-        every { settings.mcpServers } returns flowOf(emptyList())
+        every { settings.mcpServers } returns flowOf(
+            listOf(
+                McpServerConfig(
+                    url = SerpApiSearchExecutor.ENDPOINT,
+                    transport = McpTransport.STREAMABLE_HTTP,
+                    auth = McpAuth.Bearer("test-fixture"),
+                ),
+            ),
+        )
         every { settings.disabledAppFunctions } returns flowOf(emptySet())
         every { settings.disabledMcpTools } returns flowOf(emptySet())
         every { settings.toolRiskOverrides } returns flowOf(emptyMap())
         every { settings.approvedCleartextOrigins } returns flowOf(emptySet())
-        // `http_request` is offered only with a domain allowed, `delegate_task` only with a provider.
+        // `http_request` needs an allowed domain, `serpapi_web_search` needs SerpApi MCP, `delegate_task` a provider.
         every { settings.allowedHttpDomains } returns flowOf(listOf("example.org"))
         every { settings.blockNetworkFromLocalModel } returns flowOf(false)
 

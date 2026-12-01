@@ -454,4 +454,22 @@ class McpServerConfigViewModelTest {
             assertTrue("$afterRename", afterRename is ConnectionTestState.Finished)
             assertEquals(ConnectionTestState.Idle, viewModel.connectionTestState.value)
         }
+
+    @Test
+    fun `given URL with embedded credentials when validated or submitted then rejected without saving`() = runTest {
+        val viewModel = vm()
+        advanceUntilIdle()
+
+        listOf(
+            "https://mcp.serpapi.com/mcp?api_key=secret",
+            "https://open.bigmodel.cn/api/mcp/web_search/sse?Authorization=secret",
+            "https://user:pass@mcp.example.com/mcp",
+        ).forEach { unsafeUrl ->
+            viewModel.onUrlChange(unsafeUrl)
+            viewModel.onSubmit()
+            advanceUntilIdle()
+            assertEquals(McpUrlProblem.EmbeddedCredentials, viewModel.form.value.urlError)
+        }
+        coVerify(exactly = 0) { settings.addMcpServer(any()) }
+    }
 }

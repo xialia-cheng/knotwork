@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
 
 ## 功能亮点
 
-- **端侧推理与云端模型**。LiteRT-LM 支持在手机上用 CPU 运行兼容模型，也可以使用 GPU 加速。云端可选 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter 和 Groq，也可连接自己运行的 Ollama 或 OpenAI 兼容服务，例如 vLLM、LM Studio 和 llama.cpp。**测试连接**可以检查模型或 MCP 服务的连接状态，无需发送提示词。
+- **端侧推理与云端模型**。LiteRT-LM 支持在手机上用 CPU 运行兼容模型，也可以使用 GPU 加速。云端可选 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Groq、GLM（智谱）、Qwen 和 Kimi，也可连接自己运行的 Ollama 或 OpenAI 兼容服务，例如 vLLM、LM Studio 和 llama.cpp。**测试连接**可以检查模型或 MCP 服务的连接状态，无需发送提示词。
 - **可视化流程编辑**。编辑器提供 14 种节点、节点搜索、自动排版和内联校验。[浏览器版](pipeline-editor.html)是可以在本地打开的独立 HTML 文件。流程每次运行时会重新填充 `$DATE`、`$TOOLS`、`$MEMORY_SUMMARY` 等变量。提示词支持以 Markdown 导入和导出，流程节点和工具权限由流程本身管理。
 - **工具与审批**。内置工具可以查询维基百科、操作应用工作区的文件、安排任务或向你允许的地址发送 HTTP 请求。连接 MCP 服务可以扩充工具，**技能**可以把指令与允许使用的工具组合起来。敏感或破坏性调用默认等待确认，审批卡同时展示你的请求和拟执行的操作。工具白名单在执行时生效。
 - **系统入口与触发器**。通过系统分享、桌面快捷方式或快捷设置磁贴运行已绑定的流程。触发器可以在指定时间、设备充电或网络状态变化时启动绑定的流程，通过通知报告结果。

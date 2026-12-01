@@ -198,7 +198,9 @@ class KoogClientFactory @Inject constructor(
             baseUrl = granted.requireBaseUrl(),
             timeoutConfig = CloudClientTimeouts.CONFIG,
         )
-        CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE ->
+        CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE,
+        CloudProvider.ZHIPU, CloudProvider.QWEN, CloudProvider.KIMI,
+        ->
             OpenAiCompatibleClients.client(provider, granted.apiKey, granted.baseUrl, http)
     }
 

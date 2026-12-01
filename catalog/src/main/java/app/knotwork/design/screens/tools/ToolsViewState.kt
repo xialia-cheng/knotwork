@@ -182,6 +182,9 @@ sealed interface McpUrlProblem {
     /** An unencrypted address to a private host, not yet approved by the user. */
     data object CleartextUnapproved : McpUrlProblem
 
+    /** The URL embeds a password or query credential that belongs in the auth section instead. */
+    data object EmbeddedCredentials : McpUrlProblem
+
     /**
      * Another saved server has this URL.
      *

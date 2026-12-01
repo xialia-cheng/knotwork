@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 851f00ffcc44a85e45aa0b33cd932d55360511bb4cb53922959114510428130b -->
+<!-- translation of docs/faq.md, sha256 38ee44dc86f80576ad69d80e2ad2ffbc3ea785462bad967e573227a5acf9ec14 -->
 <!-- en: frequently-asked-questions -->
 # Preguntas frecuentes
 
@@ -62,19 +62,26 @@ necesita y descarga exactamente ese. Si eliges a mano, los dos modelos de la lis
 <!-- en: which-cloud-providers-are-supported -->
 ### ¿Qué proveedores en la nube se admiten?
 
-En la nube: OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter y Groq, cada
-uno con tu propia clave. Tu propio servidor: **Ollama** o cualquier servidor
-compatible con la API de OpenAI. Todos se usan solo si tú los activas. Están en
-**Configuración → Modelos → Proveedores externos**, y **Probar la conexión**, en
-la pantalla de cada proveedor, comprueba la clave y la dirección sin enviar
-ningún prompt.
+En la nube: OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, Groq, GLM
+(Zhipu), Qwen y Kimi, cada uno con tu propia clave. Tu propio servidor: **Ollama**
+o cualquier servidor compatible con la API de OpenAI. Todos se usan solo si tú
+los activas. Están en **Configuración → Modelos → Proveedores externos**, y
+**Probar la conexión**, en la pantalla de cada proveedor, comprueba la clave y la
+dirección sin enviar ningún prompt.
+
+GLM, Qwen y Kimi usan sus endpoints fijos en China continental
+(`open.bigmodel.cn`, `dashscope.aliyuncs.com`, `api.moonshot.cn`). Si tu clave
+pertenece a un endpoint internacional, regional o de plan de programación
+(como `api.z.ai`, `dashscope-intl.aliyuncs.com` o `api.moonshot.ai`), usa
+**Servidor compatible con OpenAI** e introduce su URL base.
 
 <!-- en: can-i-point-it-at-my-own-openai-compatible-endpoint -->
 ### ¿Puedo conectarla a mi propio endpoint compatible con OpenAI?
 
 Sí: agrega un **Servidor compatible con OpenAI** y escribe su dirección tal como
 la indica la documentación del servidor, incluido `/v1` (vLLM, LM Studio y
-llama.cpp ofrecen la API ahí). La clave es opcional; sin clave no se envía
+llama.cpp ofrecen la API ahí, igual que los endpoints internacionales o
+regionales de GLM, Qwen y Kimi). La clave es opcional; sin clave no se envía
 ningún encabezado `Authorization`. Elige el modelo cuando **Probar la conexión**
 traiga la lista del servidor, o escribe su ID.
 

@@ -219,7 +219,7 @@ interface Tool {
 
 ---
 
-## Cloud LLM APIs (OpenAI / Anthropic / Google / DeepSeek / OpenRouter / Groq / Ollama / OpenAI-compatible server)
+## Cloud LLM APIs (OpenAI / Anthropic / Google / DeepSeek / OpenRouter / Groq / GLM / Qwen / Kimi / Ollama / OpenAI-compatible server)
 
 - All cloud providers implement the domain interface
   `CloudLlmClientFactory` (data-layer impl: `KoogClientFactory`).
@@ -239,9 +239,15 @@ interface Tool {
   `http` factory `KoogClientFactory` passes in, never on a Ktor client of its own:
   the gate judges only the address the user entered, and a server can redirect.
 - **A provider reached through the OpenAI API is Koog's own OpenAI client**, built
-  in `OpenAiCompatibleClients` — OpenRouter and Groq at fixed addresses, a server
-  the user runs at the address they enter (with `/v1`; paths relative to it) and
-  with no `Authorization` header when it has no key. No further Koog module.
+  in `OpenAiCompatibleClients` — OpenRouter, Groq, GLM (`open.bigmodel.cn`),
+  Qwen (`dashscope.aliyuncs.com`), and Kimi (`api.moonshot.cn`) at fixed mainland
+  addresses, a server the user runs at the address they enter (with `/v1`; paths
+  relative to it; also used for international or regional keys such as `api.z.ai`,
+  `dashscope-intl.aliyuncs.com`, `*.maas.aliyuncs.com`, `api.moonshot.ai`), and
+  with no `Authorization` header when it has no key. `KoogCloudLlmModelResolver`
+  omits `LLMCapability.Temperature` for `KIMI` because Kimi K3 models lock
+  sampling parameters and reject explicit `temperature` with HTTP 400. No
+  further Koog module.
 - **A connection check is a run's request without the run.**
   `KoogProviderConnectionChecker` asks for the model list once, on the transport
   and deadlines a run uses — no retry policy, no prompt. OpenAI, Anthropic, Google
