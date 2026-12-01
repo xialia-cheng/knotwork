@@ -10,6 +10,11 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+### Fixed
+
+- Approval card: long lines in expanded tool arguments now wrap under their own indentation instead of snapping back to column 0.
+- Save-to-file exports (chat, journal, workspace Save as, pipeline bundle, preset, and prompt export) now hold the payload in the view model across the system picker and delete the empty file if writing cannot proceed.
+
 ## [1.0.1] - 2026-12-01
 
 ### Changed
