@@ -360,6 +360,33 @@ jobs:
           cat release-assets/SHA256SUMS.txt
           cat release-assets/update-manifest.json
 
+      - name: Prepare the stable mirror website
+        if: steps.version.outputs.prerelease == 'false'
+        env:
+          EXPECTED_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -1)"
+          test -x "$apksigner"
+          aapt="$(dirname "$apksigner")/aapt"
+          test -x "$aapt"
+          args=(--assets release-assets --output "$RUNNER_TEMP/zhiwen-mirror-site"
+            --cert-sha256 "$EXPECTED_CERT_SHA256" --apksigner "$apksigner" --aapt "$aapt")
+          if [[ -n "$ZHIWEN_STABLE_UPDATE_MIRROR_URL" ]]; then
+            args+=(--base-url "$ZHIWEN_STABLE_UPDATE_MIRROR_URL")
+          fi
+          python3 .github/scripts/prepare-stable-mirror.py "${args[@]}"
+
+      - name: Archive the mirror website
+        if: steps.version.outputs.prerelease == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zhiwen-mirror-site-${{ steps.version.outputs.version }}
+          path: ${{ runner.temp }}/zhiwen-mirror-site/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+
       - name: Upload the R8 mapping files
         # A workflow artefact, not a release asset: the mapping deobfuscates
         # crash reports and belongs with the maintainer, not on the download page.

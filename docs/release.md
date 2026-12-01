@@ -833,7 +833,12 @@ site directory before building a release. For a local build, pass
 `-PstableUpdateMirrorUrl=https://downloads.example.org/zhiwen/`. Leaving the URL
 empty shows that the mirror is awaiting configuration.
 
-Prepare each mirror update from the published stable release. This requires Python
+Each stable Release run adds a `zhiwen-mirror-site-<version>` ZIP to its Actions
+artifacts. Its download page uses relative links. When the site URL is configured,
+the update metadata links to the mirror. A portable ZIP keeps the original GitHub
+metadata and can be prepared before a public host is available.
+
+To rebuild the website from a published stable release, use Python
 3.11 or newer, GitHub CLI, and Android SDK Build Tools on the path. Set
 `MIRROR_BASE_URL` to the public HTTPS directory and `RELEASE_CERT_SHA256` to the
 official public signing certificate fingerprint already used by the release workflow.

@@ -1,4 +1,4 @@
-"""Stage a static update site from an already published Zhiwen release."""
+"""Stage a static update site from verified Zhiwen release assets."""
 
 import argparse
 import hashlib
@@ -140,8 +140,11 @@ def stage_site(assets, output, base_url, manifest):
     require(not output.exists(), "Output directory already exists.")
     output.parent.mkdir(parents=True, exist_ok=True)
     release_path = f"releases/{manifest['tag']}"
-    mirror_manifest = {**manifest, "assetUrl": f"{base_url}{release_path}/{manifest['assetName']}"}
-    metadata = json.dumps(mirror_manifest, ensure_ascii=False, indent=2) + "\n"
+    if base_url is None:
+        metadata = (assets / METADATA).read_text(encoding="utf-8")
+    else:
+        mirror_manifest = {**manifest, "assetUrl": f"{base_url}{release_path}/{manifest['assetName']}"}
+        metadata = json.dumps(mirror_manifest, ensure_ascii=False, indent=2) + "\n"
     with tempfile.TemporaryDirectory(prefix=".zhiwen-mirror-", dir=output.parent) as work:
         site = Path(work) / "site"
         versioned = site / release_path
@@ -158,9 +161,9 @@ def stage_site(assets, output, base_url, manifest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--assets", type=Path, required=True, help="Published GitHub Release assets directory")
+    parser.add_argument("--assets", type=Path, required=True, help="Verified GitHub Release assets directory")
     parser.add_argument("--output", type=Path, required=True, help="New staging directory")
-    parser.add_argument("--base-url", required=True, help="Public HTTPS URL of the static site directory")
+    parser.add_argument("--base-url", help="Public HTTPS site directory. Omit for a portable website.")
     parser.add_argument("--cert-sha256", required=True, help="Official release-signing certificate SHA-256")
     parser.add_argument("--apksigner", default="apksigner")
     parser.add_argument("--aapt", default="aapt")
@@ -168,7 +171,7 @@ def main():
     try:
         cert = args.cert_sha256.replace(":", "").strip().lower()
         require(HEX_DIGEST.fullmatch(cert), "Expected a 64-character certificate SHA-256.")
-        base = mirror_base(args.base_url)
+        base = mirror_base(args.base_url) if args.base_url else None
         manifest = read_release(args.assets, cert, args.apksigner, args.aapt)
         stage_site(args.assets, args.output, base, manifest)
     except (KeyError, OSError, ValueError, StopIteration, subprocess.CalledProcessError) as error:
