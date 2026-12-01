@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -35,6 +36,8 @@ import androidx.navigation.navArgument
 import app.knotwork.android.presentation.state.ChatEntryRequest
 import app.knotwork.android.presentation.state.ChatEntryRequestRelay
 import app.knotwork.android.presentation.state.TransientMessageRelay
+import app.knotwork.design.a11y.FixedKnotworkA11y
+import app.knotwork.design.a11y.LocalKnotworkA11y
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -153,16 +156,18 @@ class NavigationContractTest {
         composeTestRule.setContent {
             val nav = rememberNavController()
             navController = nav
-            AppNavHost(
-                navController = nav,
-                startDestination = parentRoute,
-                modifier = Modifier.fillMaxSize().background(Color.Black).testTag(NAV_HOST_TAG),
-            ) {
-                composable(parentRoute) {
-                    Box(Modifier.fillMaxSize().background(Color.Green).clickable { listTaps++ })
-                }
-                composable(route = detailRoute, arguments = detailArguments) {
-                    Box(Modifier.fillMaxSize().background(Color.Blue).clickable { detailTaps++ })
+            CompositionLocalProvider(LocalKnotworkA11y provides FixedKnotworkA11y(reducedMotion = false)) {
+                AppNavHost(
+                    navController = nav,
+                    startDestination = parentRoute,
+                    modifier = Modifier.fillMaxSize().background(Color.Black).testTag(NAV_HOST_TAG),
+                ) {
+                    composable(parentRoute) {
+                        Box(Modifier.fillMaxSize().background(Color.Green).clickable { listTaps++ })
+                    }
+                    composable(route = detailRoute, arguments = detailArguments) {
+                        Box(Modifier.fillMaxSize().background(Color.Blue).clickable { detailTaps++ })
+                    }
                 }
             }
         }

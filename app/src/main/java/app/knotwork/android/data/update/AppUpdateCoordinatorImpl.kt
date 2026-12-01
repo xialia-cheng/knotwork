@@ -14,7 +14,6 @@ import app.knotwork.android.domain.repositories.AppUpdateRepository
 import app.knotwork.android.domain.services.AppUpdateCoordinator
 import app.knotwork.android.domain.services.AppUpdateCoordinatorState
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -143,6 +142,7 @@ class AppUpdateCoordinatorImpl internal constructor(
         if (activeDownloadJob?.isActive == true) return
         activeDownloadJob = scope.launch {
             if (!downloadMutex.tryLock()) return@launch
+            var completedWithApk = false
             try {
                 statusFlow.value = AppUpdateStatus.Downloading(
                     release = release,
@@ -161,18 +161,15 @@ class AppUpdateCoordinatorImpl internal constructor(
                 }
                 statusFlow.value = when (result) {
                     is AppUpdateDownloadResult.VerifiedApk -> {
+                        completedWithApk = true
                         downloadNotifier.showCompleted(result.release.displayVersionLabel(), result.filePath)
                         AppUpdateStatus.ReadyToInstall(release = result.release, filePath = result.filePath)
                     }
-                    is AppUpdateDownloadResult.Failure -> {
-                        downloadNotifier.cancel()
+                    is AppUpdateDownloadResult.Failure ->
                         AppUpdateStatus.Failed(reason = result.error, detail = result.message)
-                    }
                 }
-            } catch (e: CancellationException) {
-                downloadNotifier.cancel()
-                throw e
             } finally {
+                if (!completedWithApk) downloadNotifier.cancel()
                 downloadMutex.unlock()
             }
         }
