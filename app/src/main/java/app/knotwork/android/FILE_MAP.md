@@ -371,6 +371,7 @@ Only Kotlin files appear inside the generated blocks.
       - `SearchTool.kt` - Local web search tool.
   - `update/` - Application-scoped coordinator managing scheduled update checks, background APK verification, and startup prompts.
     - `AppUpdateCoordinatorImpl.kt` - Application-lifetime coordinator managing throttled startup checks, manual update checks, background APK verification, and dialog dismissal state.
+    - `AppUpdateDownloadNotifier.kt` - Posts native Android system download progress notifications for in-app APK updates.
 - `di/` - Dependency Injection configurations (Hilt).
   - `ApplicationScope.kt` - `@Qualifier` for the application-lifetime `CoroutineScope` provided by `CoroutinesModule`.
   - `AppModule.kt` - General app-level DI module.
@@ -905,6 +906,7 @@ Only Kotlin files appear inside the generated blocks.
   - `common/` - Cross-feature presentation utilities.
     - `AgeUnits.kt` - How a short age is written in one language — "now", "5 m", "3 h", "2 d", "1 w" in English.
     - `ApprovalArguments.kt` - The arguments of a tool call waiting for approval, as each approval surface shows them.
+    - `AppUpdateInstaller.kt` - Launches Android's system package installer for a SHA-256 verified APK inside the app cache directory, gating on `canRequestPackageInstalls()` first.
     - `BoundedText.kt` - What reading a picked file within a size limit produced.
     - `ByteUnits.kt` - The words and number style a byte size is written in, for one language: "14.2 MB" in English, "14,2 МБ" in Russian.
     - `ChatSystemRowsImpl.kt` - `ChatSystemRows` read from string resources in the interface language — the application context's configuration, which follows the per-app language without a restart (decisions §113.4), as `DefaultNamesImpl` does.

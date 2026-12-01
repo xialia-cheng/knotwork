@@ -2,40 +2,98 @@ package app.knotwork.android.presentation.ui.about
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.knotwork.android.BuildConfig
 import app.knotwork.android.R
 import app.knotwork.android.domain.constants.DocumentationLinks
 import app.knotwork.android.domain.constants.RepositoryLinks
+import app.knotwork.android.domain.models.AppUpdateChannel
+import app.knotwork.android.domain.models.AppUpdateFailure
+import app.knotwork.android.domain.models.AppUpdateStatus
+import app.knotwork.android.domain.repositories.AppUpdatePreferences
+import app.knotwork.android.domain.services.AppUpdateCoordinatorState
+import app.knotwork.android.presentation.common.AppUpdateInstaller
+import app.knotwork.android.presentation.common.InstallLaunchResult
 import app.knotwork.design.screens.about.AboutCallbacks
 import app.knotwork.design.screens.about.AboutContent
-import app.knotwork.design.screens.about.AboutDownloadLinks
 import app.knotwork.design.screens.about.AboutStrings
+import app.knotwork.design.screens.about.AboutUpdateCardState
+import app.knotwork.design.screens.about.AboutUpdateChannelOption
 import app.knotwork.design.screens.about.AboutViewState
 import app.knotwork.design.screens.about.AcknowledgmentEntry
+import java.text.DateFormat
+import java.util.Date
+import app.knotwork.design.R as DesignR
 
 /**
  * App-side About surface. Renders the Knotwork [AboutContent] with brand
- * metadata pulled from [BuildConfig], browser download links, and a
+ * metadata pulled from [BuildConfig], live in-app updater controls, and a
  * hand-maintained acknowledgments list (the auto-discovery alternative would
  * pull in a heavy dependency and is deferred to a follow-up).
  */
 @Composable
-fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modifier = Modifier) {
+fun AboutScreen(
+    onBack: () -> Unit,
+    onNavigateToHelp: () -> Unit,
+    modifier: Modifier = Modifier,
+    updateViewModel: AppUpdateViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
-    val mirrorUrl = BuildConfig.STABLE_UPDATE_MIRROR_URL
-    val openDownloadPage: (String) -> Unit = { url ->
-        runCatching {
-            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        }.onFailure {
-            Toast.makeText(context, R.string.app_update_open_failed, Toast.LENGTH_SHORT).show()
+    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
+    var mirrorPrefixDraft by remember(updateState.preferences.mirrorProxyPrefix) {
+        mutableStateOf(updateState.preferences.mirrorProxyPrefix)
+    }
+    var launchInstallOnReady by remember { mutableStateOf(false) }
+
+    val launchVerifiedInstall: (String) -> Unit = { filePath ->
+        when (AppUpdateInstaller.launchInstall(context, filePath)) {
+            InstallLaunchResult.LAUNCHED -> Unit
+            InstallLaunchResult.PERMISSION_SETTINGS_OPENED -> Toast.makeText(
+                context,
+                R.string.app_update_toast_permission_needed,
+                Toast.LENGTH_LONG,
+            ).show()
+            InstallLaunchResult.FAILED ->
+                updateViewModel.reportInstallFailure(AppUpdateFailure.INSTALL_LAUNCH_FAILED)
         }
     }
+
+    LaunchedEffect(updateState.status, launchInstallOnReady) {
+        val ready = updateState.status as? AppUpdateStatus.ReadyToInstall ?: return@LaunchedEffect
+        if (launchInstallOnReady) {
+            launchInstallOnReady = false
+            launchVerifiedInstall(ready.filePath)
+        }
+    }
+
+    val updateCard = buildAboutUpdateCardState(
+        updateState = updateState,
+        mirrorPrefixDraft = mirrorPrefixDraft,
+    )
     val state = AboutViewState(
         appName = stringResource(R.string.app_name),
         tagline = stringResource(R.string.about_tagline),
@@ -51,17 +109,7 @@ fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modi
             DocumentationLinks.DOCUMENTS.size,
             DocumentationLinks.DOCUMENTS.count { it.delivery == DocumentationLinks.Delivery.BUNDLED },
         ),
-        downloadLinks = AboutDownloadLinks(
-            title = stringResource(R.string.app_update_section_title),
-            explanation = stringResource(R.string.app_update_manual_hint),
-            releasePageActionLabel = stringResource(R.string.app_update_cta_github_download),
-            mirrorActionLabel = stringResource(R.string.app_update_cta_mirror),
-            mirrorStatusText = if (mirrorUrl.isEmpty()) {
-                stringResource(R.string.app_update_mirror_unconfigured)
-            } else {
-                null
-            },
-        ),
+        updateCard = updateCard,
     )
     val strings = AboutStrings(
         title = stringResource(R.string.about_title),
@@ -80,6 +128,7 @@ fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modi
         state = state,
         modifier = modifier,
         strings = strings,
+        brandIcon = { ZhiwenAboutAppIconTile() },
         callbacks = AboutCallbacks(
             onBack = onBack,
             onOpenLicense = {
@@ -93,11 +142,173 @@ fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modi
                 }
             },
             onOpenDocumentation = onNavigateToHelp,
-            onOpenUpdateReleasePage = { openDownloadPage(AboutLinks.DOWNLOAD_URL) },
-            onOpenUpdateMirror = { if (mirrorUrl.isNotEmpty()) openDownloadPage(mirrorUrl) },
+            onSelectUpdateChannel = { chosen ->
+                val channel = if (chosen == AboutUpdateChannelOption.NIGHTLY) {
+                    AppUpdateChannel.NIGHTLY
+                } else {
+                    AppUpdateChannel.STABLE
+                }
+                updateViewModel.selectChannel(channel)
+            },
+            onToggleAutoCheckUpdates = updateViewModel::setAutoCheckEnabled,
+            onToggleMirrorProxy = updateViewModel::setUseMirrorProxy,
+            onMirrorProxyPrefixChange = { value ->
+                mirrorPrefixDraft = value
+                updateViewModel.setMirrorProxyPrefix(value)
+            },
+            onTriggerUpdateAction = {
+                when (val current = updateState.status) {
+                    is AppUpdateStatus.UpdateAvailable -> {
+                        launchInstallOnReady = true
+                        updateViewModel.downloadUpdate(current.release)
+                    }
+                    is AppUpdateStatus.ReadyToInstall -> launchVerifiedInstall(current.filePath)
+                    is AppUpdateStatus.Checking, is AppUpdateStatus.Downloading -> Unit
+                    is AppUpdateStatus.Idle, is AppUpdateStatus.UpToDate, is AppUpdateStatus.Failed ->
+                        updateViewModel.checkForUpdatesNow()
+                }
+            },
+            onOpenUpdateReleasePage = {
+                val releasePageUrl = when (val current = updateState.status) {
+                    is AppUpdateStatus.UpdateAvailable -> current.release.releasePageUrl
+                    is AppUpdateStatus.ReadyToInstall -> current.release.releasePageUrl
+                    is AppUpdateStatus.Downloading -> current.release.releasePageUrl
+                    else -> AboutLinks.DOWNLOAD_URL
+                }
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, releasePageUrl.toUri()))
+                }
+            },
         ),
     )
 }
+
+@Composable
+private fun ZhiwenAboutAppIconTile() {
+    val dark = isSystemInDarkTheme()
+    val tint = if (dark) ColorFilter.tint(colorResource(DesignR.color.brand_startup_ink)) else null
+    Box(
+        modifier = Modifier
+            .size(ABOUT_ICON_SIZE)
+            .clip(RoundedCornerShape(ABOUT_ICON_CORNER_RADIUS))
+            .background(colorResource(DesignR.color.brand_startup_background)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.launcher_mark),
+            contentDescription = null,
+            colorFilter = tint,
+            modifier = Modifier.size(ABOUT_ICON_GLYPH_SIZE),
+        )
+    }
+}
+
+@Composable
+private fun buildAboutUpdateCardState(
+    updateState: AppUpdateCoordinatorState,
+    mirrorPrefixDraft: String,
+): AboutUpdateCardState {
+    val status = updateState.status
+    val selectedOption = if (updateState.preferences.channel == AppUpdateChannel.NIGHTLY) {
+        AboutUpdateChannelOption.NIGHTLY
+    } else {
+        AboutUpdateChannelOption.STABLE
+    }
+    val statusText = resolveUpdateStatusText(updateState)
+    val detailText = when (status) {
+        is AppUpdateStatus.UpdateAvailable -> status.release.releaseNotes.takeIf { it.isNotBlank() }
+        is AppUpdateStatus.ReadyToInstall -> status.release.releaseNotes.takeIf { it.isNotBlank() }
+        is AppUpdateStatus.Failed -> resolveUpdateErrorText(status.reason)
+        else -> null
+    }
+    val primaryActionLabel = when (status) {
+        is AppUpdateStatus.UpdateAvailable -> stringResource(R.string.app_update_cta_download)
+        is AppUpdateStatus.ReadyToInstall -> stringResource(R.string.app_update_cta_install)
+        is AppUpdateStatus.Failed -> stringResource(R.string.app_update_cta_retry)
+        is AppUpdateStatus.Checking,
+        is AppUpdateStatus.Downloading,
+        is AppUpdateStatus.Idle,
+        is AppUpdateStatus.UpToDate,
+        -> stringResource(R.string.app_update_cta_check)
+    }
+    val inProgress = status is AppUpdateStatus.Checking || status is AppUpdateStatus.Downloading
+    val progressFraction = (status as? AppUpdateStatus.Downloading)?.let { dl ->
+        if (dl.totalBytes > 0L) (dl.downloadedBytes.toFloat() / dl.totalBytes.toFloat()).coerceIn(0f, 1f) else null
+    }
+    val hasReleasePage = status is AppUpdateStatus.UpdateAvailable ||
+        status is AppUpdateStatus.Downloading ||
+        status is AppUpdateStatus.ReadyToInstall
+
+    return AboutUpdateCardState(
+        sectionTitle = stringResource(R.string.app_update_section_title),
+        statusText = statusText,
+        detailText = detailText,
+        channelLabel = stringResource(R.string.app_update_channel_label),
+        stableChannelLabel = stringResource(R.string.app_update_channel_stable),
+        nightlyChannelLabel = stringResource(R.string.app_update_channel_nightly),
+        selectedChannel = selectedOption,
+        autoCheckLabel = stringResource(R.string.app_update_auto_check_label),
+        autoCheckDescription = stringResource(R.string.app_update_auto_check_description),
+        autoCheckEnabled = updateState.preferences.autoCheckEnabled,
+        primaryActionLabel = primaryActionLabel,
+        primaryActionEnabled = !inProgress,
+        isActionInProgress = inProgress,
+        progressFraction = progressFraction,
+        releasePageActionLabel = if (hasReleasePage) stringResource(R.string.app_update_cta_release_page) else null,
+        mirrorProxyLabel = stringResource(R.string.app_update_mirror_proxy_label),
+        mirrorProxyDescription = stringResource(R.string.app_update_mirror_proxy_description),
+        mirrorProxyEnabled = updateState.preferences.useMirrorProxy,
+        mirrorProxyPrefix = mirrorPrefixDraft,
+        mirrorProxyPlaceholder = AppUpdatePreferences.DEFAULT_MIRROR_PROXY_PREFIX,
+    )
+}
+
+@Composable
+private fun resolveUpdateStatusText(updateState: AppUpdateCoordinatorState): String =
+    when (val s = updateState.status) {
+        AppUpdateStatus.Idle -> {
+            val lastChecked = updateState.preferences.lastCheckedAtEpochMs
+            if (lastChecked > 0L) {
+                val formatted = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                    .format(Date(lastChecked))
+                stringResource(R.string.app_update_status_idle_last_checked, formatted)
+            } else {
+                stringResource(R.string.app_update_status_idle)
+            }
+        }
+        AppUpdateStatus.Checking -> stringResource(R.string.app_update_status_checking)
+        is AppUpdateStatus.UpToDate -> stringResource(R.string.app_update_status_up_to_date)
+        is AppUpdateStatus.UpdateAvailable ->
+            stringResource(R.string.app_update_status_available, s.release.displayVersionLabel())
+        is AppUpdateStatus.Downloading -> {
+            val label = s.release.displayVersionLabel()
+            if (s.totalBytes > 0L) {
+                val percent = ((s.downloadedBytes * PERCENT_SCALE) / s.totalBytes).toInt().coerceIn(0, PERCENT_SCALE)
+                stringResource(R.string.app_update_status_downloading, label, percent)
+            } else {
+                stringResource(R.string.app_update_status_downloading_indeterminate, label)
+            }
+        }
+        is AppUpdateStatus.ReadyToInstall ->
+            stringResource(R.string.app_update_status_ready_to_install, s.release.displayVersionLabel())
+        is AppUpdateStatus.Failed -> resolveUpdateErrorText(s.reason)
+    }
+
+@Composable
+private fun resolveUpdateErrorText(reason: AppUpdateFailure): String = when (reason) {
+    AppUpdateFailure.NETWORK_ERROR -> stringResource(R.string.app_update_error_network)
+    AppUpdateFailure.INVALID_MANIFEST -> stringResource(R.string.app_update_error_manifest)
+    AppUpdateFailure.CHECKSUM_MISMATCH -> stringResource(R.string.app_update_error_checksum)
+    AppUpdateFailure.INCOMPATIBLE_PACKAGE -> stringResource(R.string.app_update_error_incompatible)
+    AppUpdateFailure.STORAGE_ERROR -> stringResource(R.string.app_update_error_storage)
+    AppUpdateFailure.INSTALL_PERMISSION_REQUIRED -> stringResource(R.string.app_update_error_permission)
+    AppUpdateFailure.INSTALL_LAUNCH_FAILED -> stringResource(R.string.app_update_error_install_launch)
+}
+
+private val ABOUT_ICON_SIZE = 64.dp
+private val ABOUT_ICON_CORNER_RADIUS = 16.dp
+private val ABOUT_ICON_GLYPH_SIZE = 44.dp
+private const val PERCENT_SCALE = 100
 
 /**
  * Outbound web links opened from the About screen.

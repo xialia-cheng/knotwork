@@ -14,10 +14,12 @@ import app.knotwork.android.domain.models.AppUpdateVersionComparator
 import app.knotwork.android.domain.models.InstalledAppBuild
 import app.knotwork.android.domain.repositories.AppUpdateDownloadResult
 import app.knotwork.android.domain.repositories.AppUpdateFetchResult
+import app.knotwork.android.domain.repositories.AppUpdatePreferencesRepository
 import app.knotwork.android.domain.repositories.AppUpdateRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
@@ -38,6 +40,7 @@ class AppUpdateRepositoryImpl internal constructor(
     private val endpoints: UpdateEndpoints,
     private val allowLoopbackHttp: Boolean,
     private val nowMillis: () -> Long,
+    private val preferencesRepository: AppUpdatePreferencesRepository? = null,
 ) : AppUpdateRepository {
 
     /** Production Hilt constructor reading build identity from [BuildConfig] and [RepositoryLinks]. */
@@ -45,6 +48,7 @@ class AppUpdateRepositoryImpl internal constructor(
     constructor(
         @ApplicationContext context: Context,
         networkClient: AppUpdateNetworkClient,
+        preferencesRepository: AppUpdatePreferencesRepository,
     ) : this(
         context = context,
         networkClient = networkClient,
@@ -64,6 +68,7 @@ class AppUpdateRepositoryImpl internal constructor(
         ),
         allowLoopbackHttp = false,
         nowMillis = System::currentTimeMillis,
+        preferencesRepository = preferencesRepository,
     )
 
     internal data class UpdateEndpoints(
@@ -75,10 +80,15 @@ class AppUpdateRepositoryImpl internal constructor(
 
     override suspend fun checkForUpdate(channel: AppUpdateChannel): AppUpdateFetchResult {
         val checkedAt = nowMillis()
-        val manifestUrl = when (channel) {
+        val rawManifestUrl = when (channel) {
             AppUpdateChannel.STABLE -> endpoints.stableManifestUrl
             AppUpdateChannel.NIGHTLY -> endpoints.nightlyManifestUrl
         }
+        val manifestUrl = UpdateManifestParser.applyMirrorProxy(
+            url = rawManifestUrl,
+            mirrorPrefix = activeMirrorPrefix(),
+            allowLoopbackHttp = allowLoopbackHttp,
+        )
         return when (val manifestResult = networkClient.fetchText(manifestUrl)) {
             is AppUpdateNetworkClient.TextResponse.Success -> {
                 val parsed = UpdateManifestParser.parseManifestJson(
@@ -159,9 +169,14 @@ class AppUpdateRepositoryImpl internal constructor(
         cleanupPreviousApks(updatesDir = updatesDir, keepFile = finalFile)
         partFile.delete()
 
+        val downloadUrl = UpdateManifestParser.applyMirrorProxy(
+            url = release.assetUrl,
+            mirrorPrefix = activeMirrorPrefix(),
+            allowLoopbackHttp = allowLoopbackHttp,
+        )
         return when (
             val download = networkClient.downloadAndVerify(
-                url = release.assetUrl,
+                url = downloadUrl,
                 partFile = partFile,
                 expectedSha256 = expectedSha,
                 onProgress = onProgress,
@@ -181,6 +196,15 @@ class AppUpdateRepositoryImpl internal constructor(
                 AppUpdateDownloadResult.Failure(error = download.reason, message = download.detail)
             }
         }
+    }
+
+    private suspend fun activeMirrorPrefix(): String? {
+        val prefs = preferencesRepository?.preferences?.first() ?: return null
+        if (!prefs.useMirrorProxy) return null
+        return UpdateManifestParser.normalizeMirrorPrefix(
+            rawPrefix = prefs.mirrorProxyPrefix,
+            allowLoopbackHttp = allowLoopbackHttp,
+        )
     }
 
     override fun findCachedApk(release: AppUpdateRelease): String? {

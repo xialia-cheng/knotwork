@@ -1,5 +1,6 @@
 package app.knotwork.android.data.update
 
+import android.content.Context
 import app.knotwork.android.di.ApplicationScope
 import app.knotwork.android.domain.models.AppUpdateChannel
 import app.knotwork.android.domain.models.AppUpdateFailure
@@ -12,6 +13,8 @@ import app.knotwork.android.domain.repositories.AppUpdatePreferencesRepository
 import app.knotwork.android.domain.repositories.AppUpdateRepository
 import app.knotwork.android.domain.services.AppUpdateCoordinator
 import app.knotwork.android.domain.services.AppUpdateCoordinatorState
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,10 +39,12 @@ class AppUpdateCoordinatorImpl internal constructor(
     private val preferencesRepository: AppUpdatePreferencesRepository,
     private val scope: CoroutineScope,
     private val nowMillis: () -> Long,
+    private val downloadNotifier: AppUpdateDownloadNotifier = NoOpAppUpdateDownloadNotifier,
 ) : AppUpdateCoordinator {
 
     @Inject
     constructor(
+        @ApplicationContext context: Context,
         updateRepository: AppUpdateRepository,
         preferencesRepository: AppUpdatePreferencesRepository,
         @ApplicationScope scope: CoroutineScope,
@@ -48,6 +53,7 @@ class AppUpdateCoordinatorImpl internal constructor(
         preferencesRepository = preferencesRepository,
         scope = scope,
         nowMillis = System::currentTimeMillis,
+        downloadNotifier = AndroidAppUpdateDownloadNotifier(context),
     )
 
     private val checkMutex = Mutex()
@@ -106,12 +112,25 @@ class AppUpdateCoordinatorImpl internal constructor(
         }
     }
 
+    override fun setUseMirrorProxy(enabled: Boolean) {
+        scope.launch {
+            preferencesRepository.setUseMirrorProxy(enabled)
+        }
+    }
+
+    override fun setMirrorProxyPrefix(prefix: String) {
+        scope.launch {
+            preferencesRepository.setMirrorProxyPrefix(prefix)
+        }
+    }
+
     override fun setChannel(channel: AppUpdateChannel) {
         scope.launch {
             channelMutex.withLock {
                 channelRevision++
                 activeDownloadJob?.cancel()
                 activeDownloadJob = null
+                downloadNotifier.cancel()
                 preferencesRepository.setChannel(channel)
                 preferencesRepository.setDismissedVersionKey(null)
                 showStartupPromptFlow.value = false
@@ -130,6 +149,7 @@ class AppUpdateCoordinatorImpl internal constructor(
                     downloadedBytes = 0L,
                     totalBytes = release.assetSizeBytes,
                 )
+                downloadNotifier.showProgress(release.displayVersionLabel(), 0L, release.assetSizeBytes)
                 val result = updateRepository.downloadAndVerifyApk(release) { downloaded, total ->
                     val effectiveTotal = if (total > 0L) total else release.assetSizeBytes
                     statusFlow.value = AppUpdateStatus.Downloading(
@@ -137,13 +157,21 @@ class AppUpdateCoordinatorImpl internal constructor(
                         downloadedBytes = downloaded,
                         totalBytes = effectiveTotal,
                     )
+                    downloadNotifier.showProgress(release.displayVersionLabel(), downloaded, effectiveTotal)
                 }
                 statusFlow.value = when (result) {
-                    is AppUpdateDownloadResult.VerifiedApk ->
+                    is AppUpdateDownloadResult.VerifiedApk -> {
+                        downloadNotifier.showCompleted(result.release.displayVersionLabel(), result.filePath)
                         AppUpdateStatus.ReadyToInstall(release = result.release, filePath = result.filePath)
-                    is AppUpdateDownloadResult.Failure ->
+                    }
+                    is AppUpdateDownloadResult.Failure -> {
+                        downloadNotifier.cancel()
                         AppUpdateStatus.Failed(reason = result.error, detail = result.message)
+                    }
                 }
+            } catch (e: CancellationException) {
+                downloadNotifier.cancel()
+                throw e
             } finally {
                 downloadMutex.unlock()
             }

@@ -2,6 +2,8 @@
 
 package app.knotwork.design.screens.about
 
+import android.content.res.ColorStateList
+import android.widget.ProgressBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
@@ -26,13 +27,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import app.knotwork.design.components.brand.KnotworkAppIconTile
 import app.knotwork.design.components.brand.KnotworkLogoSize
 import app.knotwork.design.components.buttons.KnotworkButtonSize
 import app.knotwork.design.components.buttons.KnotworkPrimaryButton
 import app.knotwork.design.components.buttons.KnotworkSecondaryButton
 import app.knotwork.design.components.controls.KnotworkSegmentedControl
+import app.knotwork.design.components.controls.KnotworkTextField
 import app.knotwork.design.components.controls.LabeledSwitchRow
 import app.knotwork.design.components.text.Text
 import app.knotwork.design.icons.AppIcons
@@ -50,6 +54,7 @@ fun AboutContent(
     modifier: Modifier = Modifier,
     strings: AboutStrings = AboutStrings(),
     callbacks: AboutCallbacks = noopAboutCallbacks(),
+    brandIcon: (@Composable () -> Unit)? = null,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -72,7 +77,7 @@ fun AboutContent(
             ),
             verticalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp4),
         ) {
-            item(key = "hero") { Hero(state = state) }
+            item(key = "hero") { Hero(state = state, brandIcon = brandIcon) }
             item(key = "version") { VersionCard(state = state, strings = strings) }
             val downloadLinks = state.downloadLinks
             if (downloadLinks != null) {
@@ -132,7 +137,7 @@ private fun TopBar(strings: AboutStrings, callbacks: AboutCallbacks) {
 }
 
 @Composable
-private fun Hero(state: AboutViewState) {
+private fun Hero(state: AboutViewState, brandIcon: (@Composable () -> Unit)? = null) {
     // Consistent typography hierarchy across the whole About surface:
     //  - hero name uses `TitleXl` (24 sp SemiBold) — Display2xl was
     //    overpowering on a phone-width screen,
@@ -142,7 +147,11 @@ private fun Hero(state: AboutViewState) {
         verticalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2),
         modifier = Modifier.fillMaxWidth().padding(vertical = KnotworkTheme.spacing.sp3),
     ) {
-        KnotworkAppIconTile(size = KnotworkLogoSize.Md)
+        if (brandIcon != null) {
+            brandIcon()
+        } else {
+            KnotworkAppIconTile(size = KnotworkLogoSize.Md)
+        }
         Text(
             text = state.appName,
             style = KnotworkTextStyles.TitleXl,
@@ -201,14 +210,28 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
             )
         }
         if (update.isActionInProgress) {
-            val reducedMotion = KnotworkTheme.a11y.reducedMotion()
             val progress = update.progressFraction
-            val barModifier = Modifier.fillMaxWidth().height(UPDATE_PROGRESS_HEIGHT)
-            if (progress != null) {
-                LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = barModifier)
-            } else if (!reducedMotion) {
-                LinearProgressIndicator(modifier = barModifier)
-            }
+            val tintArgb = MaterialTheme.colorScheme.primary.toArgb()
+            AndroidView(
+                factory = { ctx ->
+                    ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
+                        max = NATIVE_PROGRESS_MAX
+                        progressTintList = ColorStateList.valueOf(tintArgb)
+                        indeterminateTintList = ColorStateList.valueOf(tintArgb)
+                    }
+                },
+                update = { bar ->
+                    bar.progressTintList = ColorStateList.valueOf(tintArgb)
+                    bar.indeterminateTintList = ColorStateList.valueOf(tintArgb)
+                    if (progress != null) {
+                        bar.isIndeterminate = false
+                        bar.setProgress((progress.coerceIn(0f, 1f) * NATIVE_PROGRESS_MAX).toInt(), true)
+                    } else {
+                        bar.isIndeterminate = true
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(UPDATE_PROGRESS_HEIGHT),
+            )
         }
         Spacer(modifier = Modifier.height(KnotworkTheme.spacing.sp1))
         Text(
@@ -232,6 +255,23 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
             checked = update.autoCheckEnabled,
             onToggle = { callbacks.onToggleAutoCheckUpdates(!update.autoCheckEnabled) },
         )
+        update.mirrorProxyLabel?.let { mirrorLabel ->
+            LabeledSwitchRow(
+                label = mirrorLabel,
+                description = update.mirrorProxyDescription.orEmpty(),
+                checked = update.mirrorProxyEnabled,
+                onToggle = { callbacks.onToggleMirrorProxy(!update.mirrorProxyEnabled) },
+            )
+            if (update.mirrorProxyEnabled) {
+                KnotworkTextField(
+                    value = update.mirrorProxyPrefix,
+                    onValueChange = callbacks.onMirrorProxyPrefixChange,
+                    placeholder = update.mirrorProxyPlaceholder,
+                    monospace = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2),
@@ -277,7 +317,8 @@ private fun DownloadCard(links: AboutDownloadLinks, callbacks: AboutCallbacks) {
     }
 }
 
-private val UPDATE_PROGRESS_HEIGHT = 4.dp
+private val UPDATE_PROGRESS_HEIGHT = 12.dp
+private const val NATIVE_PROGRESS_MAX = 1000
 
 @Composable
 private fun LicenseCard(state: AboutViewState, strings: AboutStrings, onOpen: () -> Unit) {

@@ -29,15 +29,20 @@ class AppUpdatePreferencesStore @Inject constructor(private val dataStore: DataS
         val CHANNEL = stringPreferencesKey("app_update_channel")
         val DISMISSED_VERSION = stringPreferencesKey("app_update_dismissed_version")
         val LAST_CHECKED_AT = longPreferencesKey("app_update_last_checked_at")
+        val USE_MIRROR_PROXY = booleanPreferencesKey("app_update_use_mirror_proxy")
+        val MIRROR_PROXY_PREFIX = stringPreferencesKey("app_update_mirror_proxy_prefix")
     }
 
     override val preferences: Flow<AppUpdatePreferences> = dataStore.preferencesOrEmpty().map { prefs ->
         val defaultChannel = AppUpdateChannel.defaultForBuild(isDebugBuild = BuildConfig.DEBUG)
+        val savedPrefix = prefs[Keys.MIRROR_PROXY_PREFIX]?.trim().orEmpty()
         AppUpdatePreferences(
             autoCheckEnabled = prefs[Keys.AUTO_CHECK_ENABLED] ?: true,
             channel = AppUpdateChannel.fromWireName(prefs[Keys.CHANNEL], fallback = defaultChannel),
             lastCheckedAtEpochMs = prefs[Keys.LAST_CHECKED_AT] ?: 0L,
             dismissedVersionKey = prefs[Keys.DISMISSED_VERSION],
+            useMirrorProxy = prefs[Keys.USE_MIRROR_PROXY] ?: false,
+            mirrorProxyPrefix = savedPrefix.ifBlank { AppUpdatePreferences.DEFAULT_MIRROR_PROXY_PREFIX },
         )
     }
 
@@ -69,11 +74,30 @@ class AppUpdatePreferencesStore @Inject constructor(private val dataStore: DataS
         }
     }
 
+    override suspend fun setUseMirrorProxy(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.USE_MIRROR_PROXY] = enabled
+        }
+    }
+
+    override suspend fun setMirrorProxyPrefix(prefix: String) {
+        dataStore.edit { prefs ->
+            val trimmed = prefix.trim()
+            if (trimmed.isEmpty()) {
+                prefs.remove(Keys.MIRROR_PROXY_PREFIX)
+            } else {
+                prefs[Keys.MIRROR_PROXY_PREFIX] = trimmed
+            }
+        }
+    }
+
     companion object {
         /** Resets user-tunable update preferences while keeping transient check timestamps. */
         internal fun reset(preferences: MutablePreferences) {
             preferences[Keys.AUTO_CHECK_ENABLED] = true
             preferences[Keys.CHANNEL] = AppUpdateChannel.defaultForBuild(isDebugBuild = BuildConfig.DEBUG).wireName
+            preferences[Keys.USE_MIRROR_PROXY] = false
+            preferences.remove(Keys.MIRROR_PROXY_PREFIX)
         }
     }
 }

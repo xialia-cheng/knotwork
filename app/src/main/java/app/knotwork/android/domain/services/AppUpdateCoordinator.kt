@@ -57,4 +57,10 @@ interface AppUpdateCoordinator {
 
     /** Surfaces an install launch failure or permission requirement to the UI state. */
     fun reportInstallFailure(failure: AppUpdateFailure)
+
+    /** Enables or disables China mirror acceleration for update downloads. */
+    fun setUseMirrorProxy(enabled: Boolean) = Unit
+
+    /** Saves a custom HTTPS mirror acceleration prefix (blank resets to default). */
+    fun setMirrorProxyPrefix(prefix: String) = Unit
 }

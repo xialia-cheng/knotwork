@@ -168,8 +168,12 @@ class MainActivity : ComponentActivity() {
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
                 // Before the graph is attached, the window still uses the platform launch style.
+                // On process death / Activity recreation the NavHost restores a non-splash route
+                // directly, so release the platform splash overlay immediately instead of waiting
+                // for NavRoutes.SPLASH (which will never compose).
                 SideEffect {
                     if (currentRoute != null && currentRoute != NavRoutes.SPLASH) {
+                        splashExitCoordinator.onContentReady()
                         insetsController.isAppearanceLightStatusBars = !darkTheme
                     }
                 }

@@ -56,6 +56,11 @@ data class AboutUpdateCardState(
     val isActionInProgress: Boolean = false,
     val progressFraction: Float? = null,
     val releasePageActionLabel: String? = null,
+    val mirrorProxyLabel: String? = null,
+    val mirrorProxyDescription: String? = null,
+    val mirrorProxyEnabled: Boolean = false,
+    val mirrorProxyPrefix: String = "",
+    val mirrorProxyPlaceholder: String = "",
 )
 
 /** Browser download links for a build that uses manual APK installation. */
@@ -106,6 +111,8 @@ class AboutCallbacks(
     val onOpenDocumentation: () -> Unit = {},
     val onSelectUpdateChannel: (AboutUpdateChannelOption) -> Unit = {},
     val onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
+    val onToggleMirrorProxy: (Boolean) -> Unit = {},
+    val onMirrorProxyPrefixChange: (String) -> Unit = {},
     val onTriggerUpdateAction: () -> Unit = {},
     val onOpenUpdateReleasePage: () -> Unit = {},
     val onOpenUpdateMirror: () -> Unit = {},

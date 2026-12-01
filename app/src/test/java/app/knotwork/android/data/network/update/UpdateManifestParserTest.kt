@@ -142,4 +142,28 @@ class UpdateManifestParserTest {
         assertEquals(sampleSha, UpdateManifestParser.parseSha256ForAsset(sums, "knotwork-0.15.0-foss-release.apk"))
         assertNull(UpdateManifestParser.parseSha256ForAsset(sums, "missing.apk"))
     }
+
+    @Test
+    fun `applies normalized https mirror prefix only to github web urls`() {
+        assertEquals(
+            "https://ghfast.top/",
+            UpdateManifestParser.normalizeMirrorPrefix("https://ghfast.top"),
+        )
+        assertNull(UpdateManifestParser.normalizeMirrorPrefix("http://insecure.example.com/"))
+
+        val releaseUrl = "https://github.com/xialia-cheng/zhiwen/releases/download/v1.1.2/zhiwen.apk"
+        assertEquals(
+            "https://ghfast.top/$releaseUrl",
+            UpdateManifestParser.applyMirrorProxy(releaseUrl, "https://ghfast.top"),
+        )
+        assertEquals(
+            releaseUrl,
+            UpdateManifestParser.applyMirrorProxy(releaseUrl, null),
+        )
+        val nonGitHubUrl = "https://example.com/app.apk"
+        assertEquals(
+            nonGitHubUrl,
+            UpdateManifestParser.applyMirrorProxy(nonGitHubUrl, "https://ghfast.top/"),
+        )
+    }
 }

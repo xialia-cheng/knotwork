@@ -166,6 +166,38 @@ internal object UpdateManifestParser {
         return allowLoopbackHttp && LOOPBACK_HTTP_URL_REGEX.matches(trimmed)
     }
 
+    /**
+     * Normalizes a user-configured mirror acceleration prefix to a safe HTTPS URL
+     * ending with `/` (unless it uses a query parameter), or `null` if invalid.
+     */
+    fun normalizeMirrorPrefix(rawPrefix: String, allowLoopbackHttp: Boolean = false): String? {
+        val trimmed = rawPrefix.trim()
+        if (trimmed.isEmpty() || !isSafeDownloadUrl(trimmed, allowLoopbackHttp = allowLoopbackHttp)) {
+            return null
+        }
+        return if (trimmed.endsWith("/") || trimmed.endsWith("=")) trimmed else "$trimmed/"
+    }
+
+    /**
+     * Prepends [mirrorPrefix] to GitHub release asset URLs when acceleration is enabled,
+     * leaving non-GitHub or already-proxied URLs untouched.
+     */
+    fun applyMirrorProxy(
+        url: String,
+        mirrorPrefix: String?,
+        allowLoopbackHttp: Boolean = false,
+    ): String {
+        val normalizedPrefix = mirrorPrefix?.let { normalizeMirrorPrefix(it, allowLoopbackHttp) } ?: return url
+        val trimmedUrl = url.trim()
+        val isGitHubWebUrl = trimmedUrl.startsWith("https://github.com/") ||
+            trimmedUrl.startsWith("https://raw.githubusercontent.com/")
+        return if (isGitHubWebUrl && !trimmedUrl.startsWith(normalizedPrefix)) {
+            "$normalizedPrefix$trimmedUrl"
+        } else {
+            trimmedUrl
+        }
+    }
+
     private fun pickBestApkAsset(assets: JSONArray, allowLoopbackHttp: Boolean): JSONObject? {
         var fallback: JSONObject? = null
         for (index in 0 until assets.length()) {

@@ -43,4 +43,14 @@ class AppUpdateViewModel @Inject constructor(private val coordinator: AppUpdateC
     fun reportInstallFailure(failure: AppUpdateFailure) {
         coordinator.reportInstallFailure(failure)
     }
+
+    /** Enables or disables China mirror acceleration for update downloads. */
+    fun setUseMirrorProxy(enabled: Boolean) {
+        coordinator.setUseMirrorProxy(enabled)
+    }
+
+    /** Updates the custom HTTPS mirror acceleration prefix. */
+    fun setMirrorProxyPrefix(prefix: String) {
+        coordinator.setMirrorProxyPrefix(prefix)
+    }
 }
