@@ -76,22 +76,36 @@ class StoreMetadataTest {
 
     @Test
     fun `given the phone screenshots when measured then Play accepts their geometry`() {
-        val screenshots = localeDir("en-US").resolve("images/phoneScreenshots")
-            .listFiles { file -> file.extension.lowercase() in setOf("png", "jpg", "jpeg") }
-            ?.sortedBy { it.name }
-            .orEmpty()
+        val localesWithShots = LOCALES.filter {
+            localeDir(it).resolve("images/phoneScreenshots").isDirectory || it in REQUIRED_SCREENSHOT_LOCALES
+        }
+        localesWithShots.forEach { locale ->
+            val screenshots = localeDir(locale).resolve("images/phoneScreenshots")
+                .listFiles { file -> file.extension.lowercase() in setOf("png", "jpg", "jpeg") }
+                ?.sortedBy { it.name }
+                .orEmpty()
 
-        assertTrue("Play requires at least two phone screenshots", screenshots.size >= MIN_SCREENSHOTS)
-        screenshots.forEach { file ->
-            val (width, height) = imageSize(file)
-            val shorter = minOf(width, height)
-            val longer = maxOf(width, height)
-            assertTrue("${file.name} is ${width}x$height — under the 320 px floor", shorter >= MIN_SCREENSHOT_PX)
-            assertTrue("${file.name} is ${width}x$height — over the 3840 px ceiling", longer <= MAX_SCREENSHOT_PX)
             assertTrue(
-                "${file.name} is ${width}x$height — Play rejects a longer side over twice the shorter one",
-                longer <= shorter * 2,
+                "$locale: Play requires at least $MIN_SCREENSHOTS phone screenshots",
+                screenshots.size >= MIN_SCREENSHOTS,
             )
+            screenshots.forEach { file ->
+                val (width, height) = imageSize(file)
+                val shorter = minOf(width, height)
+                val longer = maxOf(width, height)
+                assertTrue(
+                    "$locale/${file.name} is ${width}x$height — under the 320 px floor",
+                    shorter >= MIN_SCREENSHOT_PX,
+                )
+                assertTrue(
+                    "$locale/${file.name} is ${width}x$height — over the 3840 px ceiling",
+                    longer <= MAX_SCREENSHOT_PX,
+                )
+                assertTrue(
+                    "$locale/${file.name} is ${width}x$height — Play rejects a longer side over twice the shorter one",
+                    longer <= shorter * 2,
+                )
+            }
         }
     }
 
@@ -224,6 +238,7 @@ class StoreMetadataTest {
     private companion object {
         const val METADATA_ROOT = "fastlane/metadata/android"
         val LOCALES = listOf("en-US", "ru-RU", "es-ES", "zh-CN")
+        val REQUIRED_SCREENSHOT_LOCALES = setOf("en-US", "zh-CN")
         val REQUIRED_FILES = listOf("title.txt", "short_description.txt", "full_description.txt")
 
         const val MAX_TITLE_CHARS = 30

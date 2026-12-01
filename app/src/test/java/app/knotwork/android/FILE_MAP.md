@@ -279,6 +279,8 @@ Only Kotlin files appear inside the generated blocks.
         - `FindFilesExecutorTest.kt` - Unit tests for `FindFilesExecutor`: glob filtering over the workspace listing, the no-match and missing-argument paths, the result cap, and error mapping.
         - `HttpRequestExecutorTest.kt` - Unit tests for `HttpRequestExecutor`, the outbound HTTP tool.
         - `ListFilesExecutorTest.kt` - Unit tests for `ListFilesExecutor`: formatting and stable order, the optional sub-directory filter (validated through the containment gate), empty states, the result cap, and error mapping.
+        - `OoxmlTextExtractorTest.kt` - Unit tests for `OoxmlTextExtractor` covering `.docx`, `.xlsx`, and `.pptx` streaming plain-text extraction as well as Zip-Bomb, XXE, and corruption guards.
+        - `ReadFileExecutorOoxmlTest.kt` - Integration tests verifying `ReadFileExecutor` falls back to `OoxmlTextExtractor` on `WorkspaceError.NotAText` for `.docx`/`.xlsx`/`.pptx` while preserving byte-offset paging, size caps, binary refusals, and corrupt-file error handling.
         - `ReadFileExecutorTest.kt` - Unit tests for `ReadFileExecutor`.
         - `ScheduleTaskExecutorTest.kt` - Unit tests for `ScheduleTaskExecutor`.
         - `SearchToolExecutorTest.kt` - Unit tests for `SearchToolExecutor`.

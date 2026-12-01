@@ -2145,7 +2145,10 @@ queue behind it.
 
 The agent has a small private **workspace** — a sandboxed directory it
 can read from and write to via the file tools (`read_file`,
-`write_file`, `list_files`, …). The **Files** screen, reached from
+`write_file`, `list_files`, …). Imported `.docx`, `.xlsx`, and `.pptx` Office
+documents can also be extracted as plain text offline via `read_file` (see
+[Document, Presentation & Media Workflows](mcp-documents-and-media.md) for
+limits and self-hosted MCP options). The **Files** screen, reached from
 **More → Files**, is your window into it: it is where the reports and
 exports the agent produces show up, and where you can hand it a file to
 read.
