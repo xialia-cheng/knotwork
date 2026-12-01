@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.engine
 
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.models.ChatHistorySummary
 import app.knotwork.android.domain.models.ConsoleEventType
 import app.knotwork.android.domain.models.MemoryChunk
@@ -89,7 +90,9 @@ class NodeInputComposer private constructor(
      */
     suspend fun prepare(node: NodeModel, carriedInput: String): PreparedNode {
         val rendered = renderSystemPrompt(node)
-        val input = if (node.usesContextConfig()) compose(node, carriedInput) else carriedInput
+        // This fixed search sends just the upstream query to the provider.
+        val fixedSearch = node.type == NodeType.TOOL && node.toolName == WebSearchTool.TOOL_NAME
+        val input = if (!fixedSearch && node.usesContextConfig()) compose(node, carriedInput) else carriedInput
         return PreparedNode(rendered, input)
     }
 

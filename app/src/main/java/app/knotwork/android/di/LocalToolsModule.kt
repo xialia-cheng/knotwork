@@ -15,7 +15,9 @@ import app.knotwork.android.data.tools.local.executors.ListFilesExecutor
 import app.knotwork.android.data.tools.local.executors.ReadFileExecutor
 import app.knotwork.android.data.tools.local.executors.ScheduleTaskExecutor
 import app.knotwork.android.data.tools.local.executors.SearchToolExecutor
+import app.knotwork.android.data.tools.local.executors.SerpApiSearchExecutor
 import app.knotwork.android.data.tools.local.executors.WriteFileExecutor
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.engine.CloudLlmClientFactory
 import app.knotwork.android.domain.engine.CloudLlmModelResolver
 import app.knotwork.android.domain.engine.CloudModelCatalog
@@ -59,6 +61,12 @@ abstract class LocalToolsModule {
     @IntoMap
     @StringKey(SearchTool.TOOL_NAME)
     abstract fun bindSearchToolExecutor(executor: SearchToolExecutor): LocalToolExecutor
+
+    /** Binds the optional SerpApi search adapter. */
+    @Binds
+    @IntoMap
+    @StringKey(WebSearchTool.TOOL_NAME)
+    abstract fun bindSerpApiSearchExecutor(executor: SerpApiSearchExecutor): LocalToolExecutor
 
     @Binds
     @IntoMap

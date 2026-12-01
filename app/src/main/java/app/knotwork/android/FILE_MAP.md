@@ -358,6 +358,7 @@ Only Kotlin files appear inside the generated blocks.
         - `ReadFileExecutor.kt` - `LocalToolExecutor` for the READ_ONLY `read_file` tool; reads a workspace text file with byte `offset`/`limit` paging, caps the served window to the per-read token budget (UTF-8-boundary-aligned so pages stitch without splitting a multi-byte char), and maps every `WorkspaceError` to a readable observation.
         - `ScheduleTaskExecutor.kt` - `LocalToolExecutor` bridging the `schedule_task` tool to `ScheduleTaskUseCase`.
         - `SearchToolExecutor.kt` - `LocalToolExecutor` bridging the `search_tool` tool to `SearchTool`.
+        - `SerpApiSearchExecutor.kt` - Calls the SerpApi MCP search tool on the configured account and returns bounded citations.
         - `WorkspaceListingFormat.kt` - Shared, capped line-per-file rendering (path with control characters escaped + size + ISO-8601 UTC mtime) used by `list_files` and `find_files`.
         - `WorkspaceToolMessages.kt` - Observation text shared by the workspace file tools where the wording must not drift between them.
         - `WriteFileExecutor.kt` - `LocalToolExecutor` for the SENSITIVE `write_file` tool; writes UTF-8 content via `AgentWorkspace.writeText`, refusing an implicit overwrite (without `overwrite: true`) so existing content is never clobbered; maps every `WorkspaceError` to a readable observation.
@@ -417,6 +418,7 @@ Only Kotlin files appear inside the generated blocks.
     - `SettingsDefaults.kt` - Default values for every user-tunable preference (sampling params, timeouts, pipeline-step bounds, Ollama context window). Single source of truth shared by `SettingsManager`, `SettingsViewModel`, and the visual orchestrator.
     - `TimeAndIdConstants.kt` - Cross-module numeric constants for time-unit conversion (`MS_PER_SECOND`, `MS_PER_MINUTE`) and the notification-id partition range shared by approval-publish/receive paths.
     - `TransientCacheDirectory.kt` - Every directory the app creates under its cache to pass a file to another app, or to take one from it — and the one retention rule all of them share.
+    - `WebSearchTool.kt` - Stable tool identifier shared by the workflow engine, picker and browser editor.
   - `engine/` - Engine interfaces and abstractions.
     - `AutoProvider.kt` - What a node set to `"auto"` runs on: the first provider of `ORDER` with a saved API key.
     - `ChatHistoryWindowPlanner.kt` - Pure, clock-free planner that decides, per node execution, how a session's chat history splits into a summarised prefix (`ChatHistoryView.earlierSummary`) and a verbatim live window; bounds the over-budget history to the last N messages and flags graceful truncation when no summary is ready. Hosts the shared `CHARS_PER_TOKEN` token estimate.
@@ -755,6 +757,7 @@ Only Kotlin files appear inside the generated blocks.
     - `ApprovalRequestText.kt` - Ceilings for the request an approval shows next to the tool call: the text a run was asked to do, and the name of the trigger that asked it.
     - `ImportedText.kt` - Ceilings for text the app quotes back from a file the user picked — an import error, a dialog line.
     - `JsonNesting.kt` - Bounds how deeply an imported JSON document may nest before it reaches the parser.
+    - `SearchCitationMarkdownFormatter.kt` - Formats structured search citation payloads (such as SerpApi tool output) into readable Markdown with standalone, verified HTTP(S) links at the chat output boundary.
     - `TitleText.kt` - `String.collapseWhitespace()` + `String.toSingleLineTitle(maxLength, ellipsis)`, shared by chat auto-rename and share-session naming so their single-line-title logic cannot drift.
   - `triggerio/` - JSON serialisation gateway for automation-trigger conditions.
     - `TriggerConditionCodec.kt` - Single source of truth for the `TriggerCondition` ↔ JSON wire shape stored in `triggers.conditionJson` (org.json, discriminator under `type`). Total decode: null/blank/malformed/unknown-type/missing-payload all return `null` (the repository skips such rows).

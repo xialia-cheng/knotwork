@@ -449,5 +449,6 @@ private fun urlProblemText(problem: McpUrlProblem): String = when (problem) {
     McpUrlProblem.MissingScheme -> stringResource(R.string.knotwork_mcp_url_scheme_required)
     McpUrlProblem.MissingHost -> stringResource(R.string.knotwork_mcp_url_host_required)
     McpUrlProblem.CleartextUnapproved -> stringResource(R.string.knotwork_mcp_url_cleartext_unapproved)
+    McpUrlProblem.EmbeddedCredentials -> stringResource(R.string.knotwork_mcp_url_embedded_credentials)
     is McpUrlProblem.Collision -> stringResource(R.string.knotwork_mcp_url_collision, problem.label)
 }

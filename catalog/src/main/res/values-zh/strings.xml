@@ -776,6 +776,7 @@
     <string name="knotwork_mcp_url_scheme_required">URL 必须以 http://、https:// 或 mcp:// 开头。</string>
     <string name="knotwork_mcp_url_host_required">URL 需要包含主机名。</string>
     <string name="knotwork_mcp_url_cleartext_unapproved">保存前请先在上方批准未加密连接。</string>
+    <string name="knotwork_mcp_url_embedded_credentials">请勿把密钥或令牌放在 URL 中，改到下方身份验证中填写。</string>
     <string name="knotwork_mcp_url_collision">已存在使用该 URL 的服务器：“%1$s”。</string>
     <string name="knotwork_tools_error_title">无法加载工具</string>
     <string name="knotwork_tools_error_retry">重试</string>

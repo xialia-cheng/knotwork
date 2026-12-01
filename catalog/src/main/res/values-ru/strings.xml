@@ -47,6 +47,7 @@
     <string name="knotwork_mcp_url_scheme_required">Адрес должен начинаться с http://, https:// или mcp://.</string>
     <string name="knotwork_mcp_url_host_required">В адресе нет имени хоста.</string>
     <string name="knotwork_mcp_url_cleartext_unapproved">Перед сохранением разрешите незашифрованное соединение выше.</string>
+    <string name="knotwork_mcp_url_embedded_credentials">Уберите ключи и токены из URL и укажите их ниже в разделе аутентификации.</string>
     <string name="knotwork_mcp_url_collision">Сервер с этим адресом уже есть: «%1$s».</string>
     <!-- Tools screen: error state, server rows, tool detail. -->
     <string name="knotwork_tools_error_title">Не удалось загрузить инструменты</string>

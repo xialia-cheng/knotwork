@@ -10,5 +10,6 @@
     <string name="tool_description_read_file" tools:ignore="TypographyEllipsis">从智能体的私有工作区读取 UTF-8 文本文件。返回文件内容，并截断在 token 预算内，以防止长文件超出上下文窗口。使用字节“offset”和“limit”参数对长文件进行分页读取：当结果以“[... truncated, N bytes remain — use offset M to continue]”标记结尾时，再次调用并将“offset”设为该标记中的具体值 M 即可读取下一页。</string>
     <string name="tool_description_schedule_task">计划由智能体在后台执行的任务。intervalHours：大于 0 表示周期性任务，0 表示单次任务。delayMinutes：大于 0 表示延迟执行。</string>
     <string name="tool_description_search_tool">在 Wikipedia 上搜索有关某个主题的最新信息。当需要事实或数据来回答用户的问题时使用此工具。</string>
+    <string name="tool_description_serpapi_web_search">向已配置的 SerpApi 账号发送搜索词并返回 Google 搜索引用来源。</string>
     <string name="tool_description_write_file">将 UTF-8 文本写入智能体私有工作区的文件中，并按需创建父目录。默认行为是创建新文件；若要替换现有文件，必须传入“overwrite”: true（若未传入，覆写现有文件的操作将被拒绝，以防意外覆盖内容）。对现有文件进行少量更改时请使用 edit_file。</string>
 </resources>

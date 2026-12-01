@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.engine
 
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.models.AgentOrchestratorState
 import app.knotwork.android.domain.models.ChatMessage
 import app.knotwork.android.domain.models.ConsoleEventType
@@ -143,6 +144,16 @@ class NodeInputComposerTest {
             coVerify(exactly = 0) { retrieve.retrieveScored(any()) }
             verify(exactly = 0) { chat.getMessagesForSession(any()) }
         }
+
+    @Test
+    fun `fixed web search gets just the upstream query`() = runTest {
+        val config = memoryOnly.copy(chatHistory = true, originalTask = true, toolResults = true)
+        val search = node(NodeType.TOOL, config).copy(toolName = WebSearchTool.TOOL_NAME)
+
+        assertEquals("weather", composer().prepare(search, "weather").input)
+        coVerify(exactly = 0) { retrieve.retrieveScored(any()) }
+        verify(exactly = 0) { chat.getMessagesForSession(any()) }
+    }
 
     // --- memory -----------------------------------------------------------------
 

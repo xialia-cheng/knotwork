@@ -1,6 +1,7 @@
 package app.knotwork.android.domain.engine.executors
 
 import app.knotwork.android.domain.constants.DefaultPrompts
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.engine.CloudErrorSanitizer
 import app.knotwork.android.domain.engine.LlmInferenceEngine
 import app.knotwork.android.domain.engine.NodeInference
@@ -104,6 +105,31 @@ class ToolNodeExecutor @Inject constructor(
         runId: String?,
         scope: ExecutionScope,
     ): Flow<NodeOutput> = flow {
+        val resolved = if (node.toolName == WebSearchTool.TOOL_NAME) {
+            // The user reviews the exact query in the shared approval gate. A
+            // dedicated search workflow needs no model to reformulate its input.
+            WebSearchTool.TOOL_NAME to JsonObject(mapOf("query" to JsonPrimitive(inputText))).toString()
+        } else {
+            resolveGeneratedCall(node, inputText, scope) ?: return@flow
+        }
+
+        toolInvocationGate.dispatch(
+            collector = this,
+            nodeType = node.type.name,
+            nodeId = node.id,
+            sessionId = sessionId,
+            runId = runId,
+            resolvedToolName = resolved.first,
+            resolvedToolArgs = resolved.second,
+            alwaysConfirm = node.alwaysConfirm == true,
+        )
+    }
+
+    private suspend fun FlowCollector<NodeOutput>.resolveGeneratedCall(
+        node: NodeModel,
+        inputText: String,
+        scope: ExecutionScope,
+    ): Pair<String, String>? {
         val toolNameConfig = node.toolName
         // A blank / null tool name is the "Auto" selection — the editor's empty
         // tool option is persisted as `null` (see `NodeConfigCodec.apply`), and
@@ -120,14 +146,14 @@ class ToolNodeExecutor @Inject constructor(
         // local LiteRT engine backs it. Either way the configured repair budget
         // applies: the request switches no provider JSON mode on, so a cloud
         // answer can be prose like a local one.
-        val inference = resolveInference(node, scope.inference) ?: return@flow
+        val inference = resolveInference(node, scope.inference) ?: return null
 
-        val resolved: Pair<String, String> = try {
+        return try {
             resolveToolCall(isAutoSelect, toolNameConfig, node, inputText, maxRepairs, inference)
         } catch (e: ResolutionFailed) {
             // A handled resolution failure (no tools, unknown tool, gate exhausted on
             // auto-select): the diagnostics were already emitted; end the node here.
-            return@flow
+            null
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -139,19 +165,8 @@ class ToolNodeExecutor @Inject constructor(
             Timber.tag("PipelineDebug").e("Tool argument generation failed (%s): %s", e::class.simpleName, errorMsg)
             emit(NodeOutput.State(AgentOrchestratorState.Error(errorMsg)))
             emit(NodeOutput.Result(NodeExecutionResult(error = errorMsg)))
-            return@flow
+            null
         }
-
-        toolInvocationGate.dispatch(
-            collector = this,
-            nodeType = node.type.name,
-            nodeId = node.id,
-            sessionId = sessionId,
-            runId = runId,
-            resolvedToolName = resolved.first,
-            resolvedToolArgs = resolved.second,
-            alwaysConfirm = node.alwaysConfirm == true,
-        )
     }
 
     /**

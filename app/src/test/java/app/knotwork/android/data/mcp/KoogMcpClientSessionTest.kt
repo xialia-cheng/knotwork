@@ -1,6 +1,7 @@
 package app.knotwork.android.data.mcp
 
 import android.util.Log
+import app.knotwork.android.data.tools.local.executors.SerpApiSearchExecutor
 import app.knotwork.android.domain.constants.SettingsDefaults
 import app.knotwork.android.domain.models.McpAuth
 import app.knotwork.android.domain.models.McpServerConfig
@@ -63,6 +64,12 @@ class KoogMcpClientSessionTest {
      * empty result, which is all the session tests need.
      */
     private var callResultText: String? = null
+
+    /** Raw JSON `result` object the stub returns from `tools/call` when set. */
+    private var callRawResult: String? = null
+
+    /** Sends `tools/call` responses with `Content-Type: application/json` instead of SSE when true. */
+    private var callAsJson: Boolean = false
 
     /**
      * Message of a JSON-RPC error the stub returns from `tools/call` instead of a
@@ -146,21 +153,33 @@ class KoogMcpClientSessionTest {
                             } + "]}}",
                     )
                     "tools/call" -> callErrorMessage?.let { message ->
-                        sse(
+                        jsonRpcCallResponse(
                             """{"jsonrpc":"2.0","id":$id,"error":{"code":-32603,"message":""" +
                                 JSONObject.quote(message) + "}}",
                         )
+                    } ?: callRawResult?.let { rawResult ->
+                        jsonRpcCallResponse("""{"jsonrpc":"2.0","id":$id,"result":$rawResult}""")
                     } ?: callResultText?.let { text ->
-                        sse(
+                        jsonRpcCallResponse(
                             """{"jsonrpc":"2.0","id":$id,"result":{"content":[{"type":"text","text":""" +
                                 JSONObject.quote(text) + "}]}}",
                         )
-                    } ?: sse("""{"jsonrpc":"2.0","id":$id,"result":{}}""")
+                    } ?: jsonRpcCallResponse("""{"jsonrpc":"2.0","id":$id,"result":{}}""")
                     else -> sse("""{"jsonrpc":"2.0","id":$id,"result":{}}""")
                 }
             }
         }
         server.start()
+    }
+
+    private fun jsonRpcCallResponse(payload: String): MockResponse = if (callAsJson) {
+        MockResponse.Builder()
+            .code(200)
+            .headers(Headers.headersOf("Content-Type", "application/json"))
+            .body(payload.replace("\n", ""))
+            .build()
+    } else {
+        sse(payload)
     }
 
     private fun sse(payload: String, sessionId: String? = null): MockResponse {
@@ -349,6 +368,65 @@ class KoogMcpClientSessionTest {
      * the app — the same way `http_request` cuts a response body — instead of being
      * handed on whole.
      */
+    @Test
+    fun `SerpApi text content survives the real MCP transport encoding`() = runTest {
+        callResultText = """
+            {"organic_results":[{"title":"Source","link":"https://example.org/report","snippet":"Summary"}]}
+        """.trimIndent()
+        start()
+        val client = KoogMcpClient()
+        client.connect(McpServerConfig(url = server.url("/mcp").toString(), transport = McpTransport.STREAMABLE_HTTP))
+
+        try {
+            val raw = client.executeTool("echo", """{"message":"query"}""")
+            val normalized = JSONObject(SerpApiSearchExecutor.normalize(raw))
+            val citation = normalized.getJSONArray("results").getJSONObject(0)
+            assertEquals("https://example.org/report", citation.getString("url"))
+        } finally {
+            client.disconnect()
+        }
+    }
+
+    @Test
+    fun `SerpApi structured, null-fallback, JSON, and isError envelopes normalize safely`() = runTest {
+        val searchPayload =
+            """{"organic_results":[{"title":"Source","link":"https://example.org/json","snippet":"Ok"}]}"""
+        callAsJson = true
+        callRawResult =
+            """{"content":[{"type":"text","text":${JSONObject.quote(searchPayload)}}],"structuredContent":null}"""
+        start()
+        val client = KoogMcpClient()
+        client.connect(
+            McpServerConfig(url = server.url("/mcp").toString(), transport = McpTransport.STREAMABLE_HTTP),
+        )
+
+        try {
+            val jsonNullFallback =
+                JSONObject(SerpApiSearchExecutor.normalize(client.executeTool("echo", """{"message":"a"}""")))
+            assertFalse(jsonNullFallback.has("error"))
+            assertEquals(
+                "https://example.org/json",
+                jsonNullFallback.getJSONArray("results").getJSONObject(0).getString("url"),
+            )
+
+            callRawResult = """{"content":[],"structuredContent":{"result":${JSONObject.quote(searchPayload)}}}"""
+            val structured =
+                JSONObject(SerpApiSearchExecutor.normalize(client.executeTool("echo", """{"message":"b"}""")))
+            assertFalse(structured.has("error"))
+            assertEquals(
+                "https://example.org/json",
+                structured.getJSONArray("results").getJSONObject(0).getString("url"),
+            )
+
+            callRawResult = """{"isError":true,"content":[{"type":"text","text":"Bearer secret-leak"}]}"""
+            val errorReply = SerpApiSearchExecutor.normalize(client.executeTool("echo", """{"message":"c"}"""))
+            assertTrue(JSONObject(errorReply).has("error"))
+            assertFalse(errorReply.contains("secret-leak"))
+        } finally {
+            client.disconnect()
+        }
+    }
+
     @Test
     fun `given a tool result longer than the budget when executeTool then the result is cut with a marker`() = runTest {
         callResultText = "x".repeat(OVERSIZED_RESULT_CHARS)

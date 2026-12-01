@@ -37,13 +37,17 @@ class CloudErrorSanitizerTest {
     @Test
     fun `given assorted secret parameter names when sanitized then each value is masked`() {
         val sanitized = CloudErrorSanitizer.sanitize(
-            "failed url=https://x/y?api_key=one&access_token=two&token=three&password=four&page=7",
+            "failed url=https://user:topsecret@x/y?api_key=one&access_token=two&token=three" +
+                "&password=four&Authorization=five&bearer=six&secret=seven&page=7",
         )
 
-        listOf("one", "two", "three", "four").forEach {
+        listOf("topsecret", "one", "two", "three", "four", "five", "six", "seven").forEach {
             assertFalse("leaked $it", sanitized.contains(it))
         }
         assertTrue("non-secret params must survive", sanitized.contains("page=7"))
+        assertTrue(CloudErrorSanitizer.hasEmbeddedUrlCredentials("https://h/mcp?Authorization=tok"))
+        assertTrue(CloudErrorSanitizer.hasEmbeddedUrlCredentials("https://u:p@h/mcp"))
+        assertFalse(CloudErrorSanitizer.hasEmbeddedUrlCredentials("https://mcp.serpapi.com/mcp?engine=google"))
     }
 
     @Test
