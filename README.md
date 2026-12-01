@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 license"></a>
-  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.0.1-4d669a.svg?label=Source" alt="Source version 1.0.1"></a>
+  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.1.0-4d669a.svg?label=Source" alt="Source version 1.1.0"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="Android 14 or newer"></a>
 </p>
 
@@ -41,8 +41,8 @@
 
 ## Downloads and updates
 
-Download the [signed FOSS APK for Android 14+ (arm64)](https://github.com/xialia-cheng/knotwork/releases/download/v1.0.1/zhiwen-1.0.1-foss-release.apk).
-The [v1.0.1 release](https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.1) includes the SHA-256 checksum and license files.
+Download the [signed FOSS APK for Android 14+ (arm64)](https://github.com/xialia-cheng/knotwork/releases/download/v1.1.0/zhiwen-1.1.0-foss-release.apk).
+The [v1.1.0 release](https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.0) includes the SHA-256 checksum and license files.
 See [installation and migration](#from-a-release-build) if you use a preview or Debug build.
 Questions and feedback go to [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
 
@@ -369,7 +369,7 @@ open in a browser.
 
 ## Release and compatibility
 
-Zhiwen is currently at **version 1.0.1**. Stable releases are distributed
+Zhiwen is currently at **version 1.1.0**. Stable releases are distributed
 as signed FOSS APKs through GitHub Releases.
 
 - **Pipeline files.** Keep the original JSON. Exports use `schemaVersion: 1`

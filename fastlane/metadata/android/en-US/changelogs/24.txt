@@ -1,0 +1,1 @@
+Added GLM, Qwen, and Kimi cloud providers, an opt-in SerpApi web search workflow with approval, and offline .docx/.xlsx/.pptx reading in workspace tools. Updated Cloud Assist default prompt, approval card wrapping, file-export cleanup, and zh-CN screenshots.

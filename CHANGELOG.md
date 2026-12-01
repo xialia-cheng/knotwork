@@ -10,10 +10,25 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+### Added
+
+- Hosted cloud providers: added explicit **GLM** (Zhipu, `open.bigmodel.cn`), **Qwen** (Alibaba DashScope, `dashscope.aliyuncs.com`), and **Kimi** (Moonshot, `api.moonshot.cn`) providers in Settings, model resolution, and the standalone browser pipeline editor, including omitting custom temperature for Kimi and documenting endpoint limits.
+- Opt-in **SerpApi web search** workflow (`serpapi_web_search`): routes queries through a configured SerpApi MCP server behind the confirmation gate, blocks embedded URL credentials, respects "Block network from local model", and formats Google search citations as Markdown links.
+- **Offline OOXML document reading** in `read_file`: extracts bounded plain text from imported `.docx`, `.xlsx`, and `.pptx` workspace files without external dependencies (preserving UTF-8 byte `offset`/`limit` paging), plus the [Document, Presentation & Media Workflows](docs/mcp-documents-and-media.md) guide for self-hosted MCP tools.
+- Simplified Chinese (`zh-CN`) Play and F-Droid phone screenshots (`1080×2160`) verified by `StoreMetadataTest`.
+
+### Changed
+
+- Updated the `cloud_assist` preset's default system prompt to a concise conversational tone in both the app and browser editor, with refreshed golden traces.
+- Grouped `MoreScreen` parameters cleanly and removed stale `LongParameterList` size suppressions.
+
 ### Fixed
 
 - Approval card: long lines in expanded tool arguments now wrap under their own indentation instead of snapping back to column 0.
 - Save-to-file exports (chat, journal, workspace Save as, pipeline bundle, preset, and prompt export) now hold the payload in the view model across the system picker and delete the empty file if writing cannot proceed.
+- Sped up `TopBarInsetGuardTest` and `KotlinStringLiterals` static-analysis scans.
 
 ## [1.0.1] - 2026-12-01
 
@@ -7246,7 +7261,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.0
 [1.0.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.1
 [1.0.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.0
 [0.14.0]: https://github.com/alexeyw/knotwork/compare/v0.13.0...v0.14.0

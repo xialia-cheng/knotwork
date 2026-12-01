@@ -5,7 +5,7 @@ agent for Android: what data the app handles, how it is protected, what is sent
 off-device when the user opts in to crash reporting, and how to report a
 vulnerability you discover.
 
-The current stable release is **1.0.1**. For an in-place upgrade, keep the
+The current stable release is **1.1.0**. For an in-place upgrade, keep the
 same application package and signing key. Use encrypted backup and restore
 to move data between the historical preview, Debug and stable packages.
 
@@ -15,11 +15,11 @@ to move data between the historical preview, Debug and stable packages.
 
 Only the latest release line is supported. The project maintains the current stable line and there
 are no maintained back-release branches or long-term-support tags; fixes land on
-the current `1.0.x` line and on the latest commit on `main`.
+the current `1.1.x` line and on the latest commit on `main`.
 
 | Version            | Supported          |
 |--------------------|--------------------|
-| `1.0.x` (latest)  | :white_check_mark: |
+| `1.1.x` (latest)  | :white_check_mark: |
 | Earlier release lines | :x:                |
 
 ---
