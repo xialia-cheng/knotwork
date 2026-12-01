@@ -10,6 +10,22 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-01
+
+### Added
+
+- In-app APK updater with SHA-256 verification, Android native progress bars (in-card horizontal `ProgressBar` and system download progress notification), automatic system installer launch, and an optional China mirror acceleration toggle with custom HTTPS prefix (default `https://ghfast.top/`).
+
+### Changed
+
+- Replaced Compose Navigation's default shrink-and-fade predictive back transitions with opaque horizontal push/pull parallax across all child routes (supporting left/right swipe edges and 0 ms cut on tab switches / reduced motion), eliminating semi-transparent ghosting frames on release.
+- Updated the About screen hero icon to display the Zhiwen launcher mark.
+
+### Fixed
+
+- Fixed a splash-screen deadlock after background process death or Activity recreation when `NavHost` restored directly onto a non-splash destination.
+- Removed exit fade ghosting on full-screen reader dialogs (`KnotworkFullScreenDialog`) and backup sub-step transitions.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed
@@ -7267,7 +7283,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.2
 [1.1.1]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.1
 [1.1.0]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.0
 [1.0.1]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.0.1

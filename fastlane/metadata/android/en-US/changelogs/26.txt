@@ -1,0 +1,1 @@
+Redesigned back navigation with opaque horizontal slide-and-parallax transitions to eliminate predictive-back shrink ghosting. Fixed background resume splash deadlock, updated the About screen icon, and restored in-app APK updates with native progress bars and optional China mirror acceleration.

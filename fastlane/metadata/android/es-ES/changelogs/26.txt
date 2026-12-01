@@ -1,0 +1,1 @@
+Rediseña el gesto de volver atrás con desplazamiento horizontal opaco y paralaje para eliminar el efecto fantasma. Corrige el bloqueo en la pantalla de carga tras volver desde segundo plano, actualiza el icono en Acerca de y añade actualizaciones integradas con barras nativas y espejo acelerado.
