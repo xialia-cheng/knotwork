@@ -839,7 +839,7 @@ the update metadata links to the mirror. A portable ZIP keeps the original GitHu
 metadata and can be prepared before a public host is available.
 
 To rebuild the website from a published stable release, use Python
-3.11 or newer, GitHub CLI, and Android SDK Build Tools on the path. Set
+3.11 or newer, GitHub CLI, and Android SDK Build Tools 36.0.0 on the path. Set
 `MIRROR_BASE_URL` to the public HTTPS directory and `RELEASE_CERT_SHA256` to the
 official public signing certificate fingerprint already used by the release workflow.
 
