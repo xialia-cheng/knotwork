@@ -139,9 +139,13 @@ tap(await_node("系统字体"))
 await_node(SYSTEM)
 shell("input", "keyevent", "4")
 tap(scroll_to("关于"))
+scroll_to("GitHub 下载页")
 scroll_to("此版本尚未配置国内镜像网站。")
-capture("05-stable-mirror-unconfigured")
+tree = dump()
+assert tree is not None
+assert visible_node(tree, "自动检查更新") is None
+capture("05-manual-download-links")
 crash = adb("logcat", "-d", "-b", "crash")
 (output / "crash.log").write_bytes(crash)
 assert not crash.strip(), crash
-print("Signed in-place upgrade preserved onboarding and appearance; both font choices and the mirror card passed.", flush=True)
+print("Signed in-place upgrade preserved onboarding and appearance. Both font choices and manual download links passed.", flush=True)

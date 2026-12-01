@@ -54,9 +54,21 @@ jobs:
           [[ "$(jq -r .gitSha "$new/update-manifest.json")" == "$TARGET_SHA" ]]
           [[ "$(jq -r .versionCode "$new/update-manifest.json")" == 23 ]]
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          python3 .github/scripts/prepare-stable-mirror.py --assets "$new" --output "$RUNNER_TEMP/staged-mirror" \
-            --base-url https://downloads.example.invalid/zhiwen/ --cert-sha256 "$CERT_SHA256" \
-            --apksigner "$tools/apksigner" --aapt "$tools/aapt"
+          apk="$new/zhiwen-1.0.1-foss-release.apk"
+          (cd "$new" && sha256sum --check SHA256SUMS.txt)
+          "$tools/apksigner" verify --verbose --print-certs --min-sdk-version 24 "$apk" > "$out/signature.txt"
+          expected="$(printf '%s' "$CERT_SHA256" | tr -d ':[:space:]' | tr 'A-Z' 'a-z' | sed 's/^sha256//')"
+          actual="$(grep -m1 'certificate SHA-256 digest' "$out/signature.txt" | awk '{print $NF}' | tr 'A-F' 'a-f')"
+          [[ "$actual" == "$expected" && "$actual" =~ ^[a-f0-9]{64}$ ]]
+          "$tools/aapt" dump badging "$apk" > "$out/badging.txt"
+          grep -Eq '^package: name=.me.lcfuns.zhiwen. versionCode=.23. versionName=.1.0.1.' "$out/badging.txt"
+          grep -Eq '^sdkVersion:.34.' "$out/badging.txt"
+          grep -Eq '^native-code: .arm64-v8a.' "$out/badging.txt"
+          "$tools/aapt" dump permissions "$apk" > "$out/permissions.txt"
+          if grep -F 'android.permission.REQUEST_INSTALL_PACKAGES' "$out/permissions.txt"; then
+            echo "::error::The manual-download version should leave installation permission to the browser."
+            exit 1
+          fi
           cp "$new/SHA256SUMS.txt" "$new/update-manifest.json" "$out/"
           echo "PREVIOUS_APK=$old/zhiwen-1.0.0-foss-release.apk" >> "$GITHUB_ENV"
           echo "UPDATE_APK=$new/zhiwen-1.0.1-foss-release.apk" >> "$GITHUB_ENV"
