@@ -38,6 +38,15 @@ object CloudErrorSanitizer {
         RegexOption.IGNORE_CASE,
     )
 
+    /** Additional secret query-parameter names (authorization/bearer/secret) scrubbed from URLs. */
+    private val AUTH_QUERY_PARAM = Regex(
+        """\b(authorization|bearer|secret)=([^&\s\]\)"']+)""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** URL userinfo `scheme://user:secret@host` fragments. */
+    private val URL_USERINFO = Regex("""([a-z][a-z0-9+.-]*://)([^:/\s@]+):([^/\s@]+)@""", RegexOption.IGNORE_CASE)
+
     /** `Authorization: Bearer <token>` and bare `Bearer <token>` fragments. */
     private val BEARER_TOKEN = Regex("""\bBearer\s+\S+""", RegexOption.IGNORE_CASE)
 
@@ -99,8 +108,18 @@ object CloudErrorSanitizer {
      *   replaced by the mask; identical to [text] when there was nothing to mask.
      */
     fun redactSecrets(text: String): String = text
+        .replace(URL_USERINFO) { match -> "${match.groupValues[1]}${match.groupValues[2]}:$MASK@" }
         .replace(SECRET_QUERY_PARAM) { match -> "${match.groupValues[1]}=$MASK" }
+        .replace(AUTH_QUERY_PARAM) { match -> "${match.groupValues[1]}=$MASK" }
         .replace(BEARER_TOKEN, "Bearer $MASK")
+
+    /**
+     * Reports whether [url] carries an inline `user:secret@` authority or a secret-named query
+     * parameter so configuration forms can keep credentials out of plain persisted server URLs.
+     */
+    fun hasEmbeddedUrlCredentials(url: String): Boolean = URL_USERINFO.containsMatchIn(url) ||
+        SECRET_QUERY_PARAM.containsMatchIn(url) ||
+        AUTH_QUERY_PARAM.containsMatchIn(url)
 
     /**
      * Replaces a message that trails off into the literal word `null`.

@@ -100,7 +100,7 @@ object BrowserEditorConstantsGenerator {
      */
     val TOOL_META: List<Pair<String, String>> = listOf(
         "search_tool" to "Search (Wikipedia)",
-        "serpapi_web_search" to "联网搜索（SerpApi）",
+        "serpapi_web_search" to "Web Search (SerpApi)",
         "delegate_task" to "Delegate Task",
         "schedule_task" to "Schedule Task",
         "read_file" to "Read File",

@@ -1,5 +1,6 @@
 package app.knotwork.android.data.mcp
 
+import app.knotwork.android.domain.engine.CloudErrorSanitizer
 import app.knotwork.android.domain.models.McpServerConfig
 import app.knotwork.android.domain.repositories.NetworkSettings
 import app.knotwork.android.domain.services.CleartextPolicy
@@ -217,7 +218,12 @@ class McpConnectionPool @Inject constructor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Timber.w(e, "MCP connect to %s failed; will retry on next sync", config.url)
+                    Timber.w(
+                        "MCP connect to %s failed (%s): %s; will retry on next sync",
+                        CloudErrorSanitizer.redactSecrets(config.url),
+                        e::class.simpleName,
+                        CloudErrorSanitizer.sanitize(e),
+                    )
                 }
             }
         }
@@ -288,7 +294,13 @@ class McpConnectionPool @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                Timber.w(e, "MCP disconnect (%s) for %s failed; dropping the entry anyway", reason, serverUrl)
+                Timber.w(
+                    "MCP disconnect (%s) for %s failed (%s): %s; dropping the entry anyway",
+                    reason,
+                    CloudErrorSanitizer.redactSecrets(serverUrl),
+                    e::class.simpleName,
+                    CloudErrorSanitizer.sanitize(e),
+                )
             }
         }
     }

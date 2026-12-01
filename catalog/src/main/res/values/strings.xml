@@ -1273,6 +1273,7 @@
     <string name="knotwork_mcp_url_scheme_required">URL must start with http://, https:// or mcp://.</string>
     <string name="knotwork_mcp_url_host_required">URL needs a host name.</string>
     <string name="knotwork_mcp_url_cleartext_unapproved">Approve the unencrypted connection above before saving.</string>
+    <string name="knotwork_mcp_url_embedded_credentials">Remove keys or tokens from the URL and configure them in Authentication below.</string>
     <string name="knotwork_mcp_url_collision">A server with this URL already exists: \"%1$s\".</string>
     <!-- Tools screen: error state, server rows, tool detail. -->
     <string name="knotwork_tools_error_title">Couldn\'t load tools</string>

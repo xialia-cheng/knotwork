@@ -6,6 +6,7 @@ import app.knotwork.android.data.engine.ModelNetworkGate
 import app.knotwork.android.data.mcp.McpClient
 import app.knotwork.android.data.mcp.McpClientFactory
 import app.knotwork.android.data.mcp.McpConnectionPool
+import app.knotwork.android.data.repositories.McpServerRepositoryImpl
 import app.knotwork.android.data.repositories.ToolRepositoryImpl
 import app.knotwork.android.data.tools.local.LocalAppFunctionManager
 import app.knotwork.android.data.tools.local.SearchTool
@@ -42,6 +43,7 @@ import app.knotwork.android.domain.models.PipelineGraph
 import app.knotwork.android.domain.models.PipelineImportOutcome
 import app.knotwork.android.domain.models.Result
 import app.knotwork.android.domain.models.ToolApprovalPolicy
+import app.knotwork.android.domain.models.ToolRisk
 import app.knotwork.android.domain.pipelineio.PipelineJsonSerializer
 import app.knotwork.android.domain.prompt.PromptTemplateEngine
 import app.knotwork.android.domain.repositories.ApiKeyRepository
@@ -104,6 +106,8 @@ class SerpApiWorkflowTest {
     private lateinit var pipelineRepository: PipelineRepository
     private lateinit var engine: GraphExecutionEngine
     private val savedMessages = mutableListOf<ChatMessage>()
+    private val toolRiskOverridesFlow = MutableStateFlow<Map<String, ToolRisk>>(emptyMap())
+    private val blockDestructiveToolsFlow = MutableStateFlow(false)
     private val serverConfig = McpServerConfig(
         url = SerpApiSearchExecutor.ENDPOINT,
         auth = McpAuth.Bearer("test-token"),
@@ -113,6 +117,8 @@ class SerpApiWorkflowTest {
     @Before
     fun setup() {
         savedMessages.clear()
+        toolRiskOverridesFlow.value = emptyMap()
+        blockDestructiveToolsFlow.value = false
         llmEngine = mockk(relaxed = true)
         loadModelUseCase = mockk()
         coEvery { loadModelUseCase(any()) } returns Result.Success(Unit)
@@ -129,8 +135,8 @@ class SerpApiWorkflowTest {
             every { mcpServers } returns MutableStateFlow(listOf(serverConfig))
             every { disabledMcpTools } returns MutableStateFlow(emptySet())
             every { disabledAppFunctions } returns MutableStateFlow(emptySet())
-            every { toolRiskOverrides } returns MutableStateFlow(emptyMap())
-            every { blockDestructiveTools } returns MutableStateFlow(false)
+            every { toolRiskOverrides } returns toolRiskOverridesFlow
+            every { blockDestructiveTools } returns blockDestructiveToolsFlow
             every { blockNetworkFromLocalModel } returns MutableStateFlow(false)
             every { approvedCleartextOrigins } returns MutableStateFlow(emptySet())
             every { allowedHttpDomains } returns MutableStateFlow(emptyList())
@@ -397,6 +403,21 @@ class SerpApiWorkflowTest {
         coVerify(exactly = 1) { searchTool.executeSearch("Kotlin", "en") }
         coVerify(exactly = 0) { mcpClient.executeTool(any(), any()) }
         coVerify(atLeast = 1) { loadModelUseCase(any()) }
+    }
+
+    @Test
+    fun `destructive risk override on SerpApi MCP key blocks execution before staging approval`() = runTest {
+        blockDestructiveToolsFlow.value = true
+        toolRiskOverridesFlow.value = mapOf(
+            McpServerRepositoryImpl.mcpToolId(SerpApiSearchExecutor.ENDPOINT, "search") to ToolRisk.DESTRUCTIVE,
+        )
+        val exampleGraph = loadExampleGraph()
+
+        val states = engine("session-blocked", "climate report", exampleGraph).toList()
+
+        assertTrue(states.none { it is AgentOrchestratorState.WaitingForApproval })
+        assertTrue(states.any { it is AgentOrchestratorState.Error })
+        coVerify(exactly = 0) { mcpClient.executeTool(any(), any()) }
     }
 
     private fun loadExampleGraph(): PipelineGraph {

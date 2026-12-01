@@ -25,5 +25,6 @@ internal val BUILT_IN_TOOL_DESCRIPTIONS: Map<String, Int> = mapOf(
     "read_file" to R.string.tool_description_read_file,
     "schedule_task" to R.string.tool_description_schedule_task,
     "search_tool" to R.string.tool_description_search_tool,
+    "serpapi_web_search" to R.string.tool_description_serpapi_web_search,
     "write_file" to R.string.tool_description_write_file,
 )

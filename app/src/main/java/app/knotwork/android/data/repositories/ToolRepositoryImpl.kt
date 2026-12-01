@@ -450,6 +450,21 @@ class ToolRepositoryImpl @Inject constructor(
             return httpRequestRisk(arguments)
         }
 
+        if (toolName == WebSearchTool.TOOL_NAME) {
+            val overrides = toolSettings.toolRiskOverrides.first()
+            val serverKey = SerpApiSearchExecutor.configuredServer(distinctMcpConfigs())?.let {
+                McpServerRepositoryImpl.mcpToolId(it.url, SerpApiSearchExecutor.REMOTE_TOOL)
+            }
+            val canonicalKey = McpServerRepositoryImpl.mcpToolId(
+                SerpApiSearchExecutor.ENDPOINT,
+                SerpApiSearchExecutor.REMOTE_TOOL,
+            )
+            val destructiveOverride = overrides[toolName] == ToolRisk.DESTRUCTIVE ||
+                overrides[canonicalKey] == ToolRisk.DESTRUCTIVE ||
+                (serverKey != null && overrides[serverKey] == ToolRisk.DESTRUCTIVE)
+            return if (destructiveOverride) ToolRisk.DESTRUCTIVE else ToolRisk.SENSITIVE
+        }
+
         val builtinRisk = getBuiltinTools().firstOrNull { it.name == toolName }?.risk
         if (builtinRisk != null) {
             return builtinRisk

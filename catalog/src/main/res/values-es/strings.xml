@@ -825,6 +825,7 @@
     <string name="knotwork_mcp_url_scheme_required">La URL debe empezar con http://, https:// o mcp://.</string>
     <string name="knotwork_mcp_url_host_required">La URL necesita un nombre de host.</string>
     <string name="knotwork_mcp_url_cleartext_unapproved">Aprueba arriba la conexión sin cifrar antes de guardar.</string>
+    <string name="knotwork_mcp_url_embedded_credentials">Quita las claves o tokens de la URL y configúralos abajo en Autenticación.</string>
     <string name="knotwork_mcp_url_collision">Ya existe un servidor con esta URL: «%1$s».</string>
     <string name="knotwork_tools_error_title">No se pudieron cargar las herramientas</string>
     <string name="knotwork_tools_error_retry">Reintentar</string>

@@ -32,28 +32,20 @@ class SerpApiSearchExecutor @Inject constructor(
     override val toolName: String = WebSearchTool.TOOL_NAME
 
     override suspend fun execute(arguments: String, context: ToolExecutionContext): String {
-        networkGate.networkToolRefusal(toolName)?.let { return failure(it) }
+        preconditionFailure()?.let { return failure(it) }
         val query = parseObject(arguments)?.string("query")?.trim().orEmpty()
         if (query.isEmpty() || query.length > MAX_QUERY_CHARS) {
             return failure("Enter a search query of 1 to $MAX_QUERY_CHARS characters.")
         }
         val config = configuredServer(settings.mcpServers.first())
             ?: return failure("Configure SerpApi MCP at $ENDPOINT with Streamable HTTP and Bearer authentication.")
-        val toolKey = McpServerRepositoryImpl.mcpToolId(config.url, REMOTE_TOOL)
-        val toolRefusal = when {
-            toolKey in settings.disabledMcpTools.first() ->
-                "Enable SerpApi's search tool in the MCP server settings."
-            settings.toolRiskOverrides.first()[toolKey] == ToolRisk.DESTRUCTIVE &&
-                settings.blockDestructiveTools.first() -> "SerpApi search is blocked by the destructive-tools setting."
-            else -> null
-        }
-        toolRefusal?.let { return failure(it) }
+        serverRefusal(config)?.let { return failure(it) }
 
         return try {
             val client = pool.withServer(config.url) { client(config) }
             val args = JSONObject().put("params", JSONObject().put("engine", "google").put("q", query))
             pool.withSessionRecovery(config.url, client) { transport ->
-                val refusal = networkGate.networkToolRefusal(toolName)
+                val refusal = preconditionFailure()
                 if (refusal != null) {
                     failure(refusal)
                 } else {
@@ -62,20 +54,45 @@ class SerpApiSearchExecutor @Inject constructor(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             // The remote exception can include request details or credentials.
-            failure("SerpApi search is unavailable. Check the server connection and account quota.")
+            failure(classifyFailure(e))
+        }
+    }
+
+    private suspend fun preconditionFailure(): String? {
+        networkGate.networkToolRefusal(toolName)?.let { return it }
+        if (toolName in settings.disabledAppFunctions.first()) {
+            return "SerpApi search is disabled in Tools settings."
+        }
+        return null
+    }
+
+    private suspend fun serverRefusal(config: McpServerConfig): String? {
+        val toolKey = McpServerRepositoryImpl.mcpToolId(config.url, REMOTE_TOOL)
+        val overrides = settings.toolRiskOverrides.first()
+        val isDestructive = overrides[toolName] == ToolRisk.DESTRUCTIVE ||
+            overrides[toolKey] == ToolRisk.DESTRUCTIVE
+        return when {
+            toolKey in settings.disabledMcpTools.first() ->
+                "Enable SerpApi's search tool in the MCP server settings."
+            isDestructive && settings.blockDestructiveTools.first() ->
+                "SerpApi search is blocked by the destructive-tools setting."
+            else -> null
         }
     }
 
     companion object {
         /** Official Streamable HTTP endpoint. Alternate URLs never receive this query. */
         const val ENDPOINT = "https://mcp.serpapi.com/mcp"
-        private const val REMOTE_TOOL = "search"
+
+        /** Remote MCP tool name called on [ENDPOINT]. */
+        internal const val REMOTE_TOOL = "search"
         private const val MAX_QUERY_CHARS = 500
         private const val MAX_RESULTS = 8
         private const val MAX_TITLE_CHARS = 300
         private const val MAX_SUMMARY_CHARS = 1000
+        private const val MAX_CAUSE_DEPTH = 8
 
         /** Tool descriptor used by the application catalogue. */
         fun descriptor(): AgentTool = AgentTool(
@@ -87,7 +104,7 @@ class SerpApiSearchExecutor @Inject constructor(
 
         /** Looks for the official server with the explicit Bearer scheme. */
         fun configuredServer(configs: List<McpServerConfig>): McpServerConfig? = configs.firstOrNull {
-            it.url == ENDPOINT &&
+            it.url.trim().trimEnd('/') == ENDPOINT &&
                 it.transport == McpTransport.STREAMABLE_HTTP &&
                 (it.auth as? McpAuth.Bearer)?.token?.isNotBlank() == true &&
                 it.headers.keys.none { name -> name.equals("Authorization", ignoreCase = true) }
@@ -111,14 +128,41 @@ class SerpApiSearchExecutor @Inject constructor(
             return JSONObject().put("source", "SerpApi").put("results", citations(records)).toString()
         }
 
+        @Suppress("ReturnCount")
         private fun unpack(envelope: JSONObject): JSONObject? {
-            val content = envelope.optJSONArray("content")
-            val text = when {
-                envelope.has("structuredContent") -> envelope.optJSONObject("structuredContent")?.string("result")
-                content != null -> content.optJSONObject(0)?.string("text")
-                else -> return envelope
+            val structured = envelope.optJSONObject("structuredContent")
+            if (structured != null) {
+                if (structured.has("organic_results") || structured.has("search_metadata") || structured.has("error")) {
+                    return structured
+                }
+                structured.optJSONObject("result")?.let { return it }
+                structured.string("result")?.let(::parseObject)?.let { return it }
             }
-            return text?.let(::parseObject)
+            val content = envelope.optJSONArray("content")
+            if (content != null) {
+                for (index in 0 until content.length()) {
+                    val text = content.optJSONObject(index)?.string("text") ?: continue
+                    parseObject(text)?.let { return it }
+                }
+                return null
+            }
+            if (envelope.has("structuredContent")) return null
+            return envelope
+        }
+
+        private fun classifyFailure(error: Throwable): String {
+            val details = generateSequence(error) { it.cause }
+                .take(MAX_CAUSE_DEPTH)
+                .mapNotNull { it.message?.lowercase() }
+                .joinToString(" ")
+            return when {
+                "401" in details || "403" in details || "unauthorized" in details || "forbidden" in details ->
+                    "SerpApi rejected the API key. Check your MCP Bearer token."
+                "429" in details || "too many requests" in details || "rate limit" in details || "quota" in details ->
+                    "SerpApi rate limit or quota reached. Try again later."
+                else ->
+                    "SerpApi search is unavailable. Check the server connection and account quota."
+            }
         }
 
         private fun citations(records: JSONArray?): JSONArray {

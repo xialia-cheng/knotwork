@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.knotwork.android.domain.connection.ConnectionPreconditions
 import app.knotwork.android.domain.connection.ConnectionRefusal
 import app.knotwork.android.domain.connection.McpConnectionChecker
+import app.knotwork.android.domain.engine.CloudErrorSanitizer
 import app.knotwork.android.domain.models.McpAuth
 import app.knotwork.android.domain.models.McpServerConfig
 import app.knotwork.android.domain.models.McpTransport
@@ -303,6 +304,9 @@ class McpServerConfigViewModel @Inject constructor(
             val afterScheme = trimmed.substring(startIndex = matched.length)
             if (afterScheme.isEmpty() || afterScheme.startsWith(prefix = "/")) {
                 return McpUrlProblem.MissingHost
+            }
+            if (CloudErrorSanitizer.hasEmbeddedUrlCredentials(trimmed)) {
+                return McpUrlProblem.EmbeddedCredentials
             }
             return null
         }
