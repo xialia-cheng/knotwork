@@ -77,6 +77,7 @@ class NotificationLockScreenGuardTest {
         val WITHOUT_USER_CONTENT = mapOf(
             "AgentForegroundNotification.kt" to
                 "the agent's status line: fixed app strings, at most the name of the tool in use",
+            "AppUpdateDownloadNotifier.kt" to "app update version label and download progress only",
             "ModelDownloadWorker.kt" to "the model file being downloaded and its progress",
             "ModelDownloadOutcomeNotifier.kt" to "the model file whose download stopped and a fixed sentence on why",
             "CeilingNotificationManager.kt" to "how many steps or tokens a run spent against its limit",

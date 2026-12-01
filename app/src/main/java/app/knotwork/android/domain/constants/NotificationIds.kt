@@ -26,8 +26,11 @@ object NotificationIds {
     /** Ongoing notification of a model download. */
     const val MODEL_DOWNLOAD: Int = 4711
 
+    /** Progress and completion notification of an in-app APK update download. */
+    const val APP_UPDATE_DOWNLOAD: Int = 4712
+
     /** Every fixed id, for the disjointness check. */
-    val FIXED: List<Int> = listOf(AGENT_FOREGROUND, AGENT_WORKER_FOREGROUND, MODEL_DOWNLOAD)
+    val FIXED: List<Int> = listOf(AGENT_FOREGROUND, AGENT_WORKER_FOREGROUND, MODEL_DOWNLOAD, APP_UPDATE_DOWNLOAD)
 
     /**
      * Mask folding a key's hash into a family's range: `hashCode() and SLOT_MASK` is never

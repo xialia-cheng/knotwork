@@ -30,6 +30,7 @@ catalog:string/knotwork_onboarding_model_size_gb	# unit symbol
 catalog:string/knotwork_mcp_auth_bearer	# HTTP scheme name
 catalog:string/knotwork_mcp_auth_basic	# HTTP scheme name
 app:string/app_name	# brand name
+app:string/app_update_notification_progress	# unit symbol
 app:string/chat_home_debug_state_error	# same word in Spanish
 app:string/default_name_chat_with_id	# "chat" is kept in Spanish
 app:string/external_automation_call_keys_label	# Android intent term

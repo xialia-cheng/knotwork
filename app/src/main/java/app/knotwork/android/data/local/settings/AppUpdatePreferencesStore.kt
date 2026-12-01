@@ -97,7 +97,7 @@ class AppUpdatePreferencesStore @Inject constructor(private val dataStore: DataS
             preferences[Keys.AUTO_CHECK_ENABLED] = true
             preferences[Keys.CHANNEL] = AppUpdateChannel.defaultForBuild(isDebugBuild = BuildConfig.DEBUG).wireName
             preferences[Keys.USE_MIRROR_PROXY] = false
-            preferences.remove(Keys.MIRROR_PROXY_PREFIX)
+            preferences[Keys.MIRROR_PROXY_PREFIX] = AppUpdatePreferences.DEFAULT_MIRROR_PROXY_PREFIX
         }
     }
 }

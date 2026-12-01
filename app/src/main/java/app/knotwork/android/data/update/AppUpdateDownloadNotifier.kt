@@ -5,13 +5,16 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import app.knotwork.android.R
-import app.knotwork.android.presentation.common.AppUpdateInstaller
+import app.knotwork.android.domain.constants.NotificationIds
 import timber.log.Timber
+import java.io.File
 
 /** Posts native Android system download progress notifications for in-app APK updates. */
 internal interface AppUpdateDownloadNotifier {
@@ -87,11 +90,11 @@ internal class AndroidAppUpdateDownloadNotifier(private val context: Context) : 
         if (!canPostNotifications()) return
         lastReportedPercent = -1
         ensureChannel()
-        val installIntent = AppUpdateInstaller.buildInstallIntent(context, apkPath)
+        val installIntent = buildInstallIntent(apkPath)
         val pendingIntent = installIntent?.let { intent ->
             PendingIntent.getActivity(
                 context,
-                NOTIFICATION_ID,
+                NotificationIds.APP_UPDATE_DOWNLOAD,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
@@ -111,7 +114,23 @@ internal class AndroidAppUpdateDownloadNotifier(private val context: Context) : 
     override fun cancel() {
         lastReportedPercent = -1
         lastUpdateAtMs = 0L
-        runCatching { NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
+        runCatching { NotificationManagerCompat.from(context).cancel(NotificationIds.APP_UPDATE_DOWNLOAD) }
+    }
+
+    private fun buildInstallIntent(apkPath: String): Intent? {
+        val apkFile = File(apkPath)
+        if (!apkFile.isFile || apkFile.length() <= 0L) return null
+        val contentUri = try {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile)
+        } catch (e: IllegalArgumentException) {
+            Timber.w(e, "Failed to share update APK via FileProvider for %s", apkPath)
+            return null
+        }
+        return Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(contentUri, APK_MIME_TYPE)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
     }
 
     private fun canPostNotifications(): Boolean =
@@ -135,7 +154,7 @@ internal class AndroidAppUpdateDownloadNotifier(private val context: Context) : 
 
     private fun postSafely(notification: android.app.Notification) {
         try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            NotificationManagerCompat.from(context).notify(NotificationIds.APP_UPDATE_DOWNLOAD, notification)
         } catch (e: SecurityException) {
             Timber.w(e, "Notification permission revoked while posting update progress")
         }
@@ -145,7 +164,7 @@ internal class AndroidAppUpdateDownloadNotifier(private val context: Context) : 
 
     private companion object {
         const val CHANNEL_ID = "app_update_downloads"
-        const val NOTIFICATION_ID = 4201
+        const val APK_MIME_TYPE = "application/vnd.android.package-archive"
         const val PROGRESS_MAX = 100
         const val UPDATE_THROTTLE_MS = 250L
         const val BYTES_PER_MIB = 1024.0 * 1024.0

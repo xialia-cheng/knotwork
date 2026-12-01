@@ -154,6 +154,8 @@ class PreferenceStorageSnapshotTest {
             "app_update_channel" to "string",
             "app_update_dismissed_version" to "string",
             "app_update_last_checked_at" to "long",
+            "app_update_mirror_proxy_prefix" to "string",
+            "app_update_use_mirror_proxy" to "boolean",
             "approved_cleartext_origins" to "stringSet",
             "audio_max_duration_sec" to "int",
             "auto_extract_enabled" to "boolean",

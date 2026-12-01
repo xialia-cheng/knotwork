@@ -89,6 +89,8 @@ internal object PreferenceBackupPolicy {
         "app_function_risk_overrides" to ValueType.STRING,
         "app_update_auto_check_enabled" to ValueType.BOOLEAN,
         "app_update_channel" to ValueType.STRING,
+        "app_update_mirror_proxy_prefix" to ValueType.STRING,
+        "app_update_use_mirror_proxy" to ValueType.BOOLEAN,
         "approved_cleartext_origins" to ValueType.STRING_SET,
         "audio_max_duration_sec" to ValueType.INT,
         "auto_extract_enabled" to ValueType.BOOLEAN,

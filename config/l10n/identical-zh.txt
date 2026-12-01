@@ -1,6 +1,7 @@
 # Simplified Chinese strings that are rightly the same as the English text.
 # One `module:kind/name` per line with the reason after `#`.
 
+app:string/app_update_notification_progress	# unit or identifier, the same in Chinese
 app:string/memory_detail_tokens	# unit or identifier, the same in Chinese
 app:string/models_field_url_placeholder	# unit or identifier, the same in Chinese
 app:string/models_performance_unit_ms	# unit or identifier, the same in Chinese
