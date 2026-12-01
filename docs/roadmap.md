@@ -15,7 +15,7 @@ release cadence settles.
 
 ## Where the project is today
 
-The current stable line (`1.0.x`) already covers the core loop
+The current stable line (`1.1.x`) already covers the core loop
 end-to-end:
 
 - On-device LLM inference through LiteRT-LM, with optional

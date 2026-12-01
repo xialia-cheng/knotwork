@@ -1,0 +1,1 @@
+Añade proveedores GLM, Qwen y Kimi, flujo de búsqueda web con SerpApi previa aprobación y lectura sin conexión de archivos .docx, .xlsx y .pptx. Mejora el prompt de Asistente en la nube, el ajuste de parámetros largos y la limpieza al exportar archivos.
