@@ -7,8 +7,8 @@
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 <p align="center">
-  An open-source Android app for on-device AI chat and visual workflows.<br>
-  Build, inspect, and reuse the steps that answer a request.
+  An open-source Android app for local AI chat and visual workflows.<br>
+  Connect models, tools, and decisions into pipelines you can inspect and reuse.
 </p>
 
 <p align="center">
@@ -41,18 +41,22 @@
 
 ## Downloads and updates
 
-Download the [signed FOSS APK for Android 14+ (arm64)](https://github.com/xialia-cheng/knotwork/releases/download/v1.1.0/zhiwen-1.1.0-foss-release.apk).
-The [v1.1.0 release](https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.0) includes the SHA-256 checksum and license files.
-See [installation and migration](#from-a-release-build) if you use a preview or Debug build.
-Questions and feedback go to [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
+Open the [latest stable release](https://github.com/xialia-cheng/knotwork/releases/latest) and download the signed
+`zhiwen-<version>-foss-release.apk` under **Assets**. The release also has the
+SHA-256 checksum and license files. The APK requires Android 14 or newer on arm64.
+
+Download updates in a browser and confirm installation in Android. In the app,
+open **More → About → Software updates** for the GitHub download page. A build with a
+configured mirror offers a second browser link.
+[Installation and migration](#from-a-release-build) · [Discussions](https://github.com/xialia-cheng/knotwork/discussions)
 
 ## What it is
 
 A **pipeline** is a workflow made of steps that receive input, run a model or a
 tool, make routing decisions, and return a result. Build pipelines in the Android
 app or edit them in the standalone [browser editor](pipeline-editor.html).
-With DeepSeek configured, you can draft a new pipeline from a sentence and
-review it before saving.
+With DeepSeek configured, you can send a description to draft a pipeline, then
+review and confirm it before saving.
 
 Run a compatible model on your device with [LiteRT-LM](https://ai.google.dev/edge).
 You can also configure a cloud model or connect a Model Context Protocol (MCP)
@@ -85,16 +89,16 @@ workspace.
   </picture>
 </p>
 
-https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
+[Watch the upstream Knotwork demo video](https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72)
 
 ## Highlights
 
-- On-device inference through LiteRT-LM: faster with a GPU, slower on CPU
-  alone. Cloud providers (OpenAI, Anthropic, Google Gemini, DeepSeek,
-  OpenRouter, Groq, GLM, Qwen, Kimi) and a server you run (Ollama, or any
-  OpenAI-compatible one — vLLM, LM Studio, llama.cpp) are optional and use your
-  own key. **Test connection** checks a provider or an MCP server without
-  sending a prompt.
+- **Local and cloud models.** LiteRT-LM runs compatible models on the device
+  using CPU or supported GPUs. Optional cloud providers include OpenAI,
+  Anthropic, Google Gemini, DeepSeek, OpenRouter, and Groq. Version 1.1.0 adds
+  GLM (Zhipu), Qwen, and Kimi. You can also use a self-hosted Ollama or
+  OpenAI-compatible endpoint, such as vLLM, LM Studio, or llama.cpp. **Test
+  connection** checks model providers or MCP servers without sending a prompt. Hosted providers require the relevant account credentials.
 - A pipeline editor with 14 node types, a searchable list for adding them,
   auto-layout and inline validation — in the app, and as a
   [browser editor](pipeline-editor.html) in one HTML file that opens from disk
@@ -116,15 +120,20 @@ https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
   pipeline you nominate. It is off by default and behind a consent dialog, and a
   request naming any other pipeline is refused. Every request, accepted or
   refused, lands in a journal you can export.
-- The database is encrypted with SQLCipher, and API keys are sealed with AES-GCM
-  under an Android Keystore key. Usage statistics, journal and chat exports have
-  no network path, and a build check keeps it that way. Images you attach never go
-  to a cloud model, and voice input is transcribed on the phone. The **FOSS
-  build** has no proprietary dependencies.
+- **Documents and web search in 1.1.0.** The `read_file` tool extracts text
+  offline from imported Word, Excel, and PowerPoint files (`.docx`, `.xlsx`,
+  `.pptx`). The optional SerpApi workflow requires a configured MCP connection
+  and approval before sending the query. Results include links to the sources.
+  [Document tools](docs/mcp-documents-and-media.md) · [SerpApi example](docs/examples/serpapi-web-search.md)
+- **Data and attachments.** The database is encrypted with SQLCipher. API keys
+  are sealed with AES-GCM using Android Keystore. The app handles usage
+  statistics and exports locally. Images can go to compatible on-device
+  models, and voice input is transcribed on the device. The FOSS APK ships
+  without Firebase Crashlytics.
 - Structured steps check the model's output and ask it to fix a malformed
-  answer, and cloud calls retry transient failures. An interrupted run resumes
-  from its last completed node. A run nobody is watching stops at step and token
-  limits counted across the whole run tree, and says why it stopped.
+  answer, and cloud calls retry transient failures. For eligible interrupted
+  runs, **Resume** continues from the saved checkpoint. Background runs stop
+  at the shared step and token limits and report the reason.
 - Every run records its seed, sampler, versions and the SHA-256 of each model
   file it used. From the console you can **verify** a finished run — its
   on-device calls are repeated from their recorded prompts and compared byte for
@@ -153,75 +162,67 @@ https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
   and read offline; the rest open in a browser at the tag of the version you
   installed. The build fails if a link points at a heading that no longer
   exists.
-- In English, Russian, Spanish and Chinese: the screens, the bundled pipelines and the
-  in-app help. Pick the language in *Settings → About → Language*, or follow the
-  phone's. What a model reads stays in English, and so do the documents that
-  open in a browser.
+- **Language and fonts.** The interface, bundled pipelines, and in-app help
+  support Simplified Chinese, English, Spanish, and Russian. Choose the
+  language under **Settings → About → Language** or follow Android. The
+  interface uses system fonts by default. Choose **Settings → Appearance →
+  Interface font → Original fonts** to use Inter and JetBrains Mono.
 
 The full feature tour lives in the [user guide](docs/user-guide.md).
 
 ## Screenshots
 
-These images are from upstream Knotwork and illustrate the shared workflow
-concepts. The current Zhiwen screens have their own branding and layout.
-Your browser's light or dark preference selects the matching images.
+These Zhiwen screenshots show the Simplified Chinese interface on an Android 16
+emulator. Your browser selects the light or dark images.
+[Source used for the screenshots](https://github.com/xialia-cheng/knotwork/commit/7688b22234bda5a3c954b794dcd3980af3ab60c4)
 
 <table>
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-pipeline-canvas-dark.jpg">
-        <img alt="Pipeline editor on a phone: a 22-node pipeline on the canvas, with routers, nested sub-pipelines, queues and tool steps wired together" src="docs/images/hero-pipeline-canvas.jpg" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/pipeline-editor-dark.png">
+        <img alt="On-device Q&A pipeline with input, local model, and reply nodes" src="docs/images/zh-readme/pipeline-editor-light.png" width="270">
       </picture>
-      <br><sub><b>Pipeline editor</b> — a 22-node pipeline on the canvas: routers, nested sub-pipelines, queues, tools, on-device and cloud steps</sub>
+      <br><sub><b>Pipeline editor</b> · Input, local model, and reply nodes</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-pipeline-library-dark.png">
-        <img alt="Pipeline library — saved pipelines" src="docs/images/hero-pipeline-library.png" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/pipeline-library-dark.png">
+        <img alt="Zhiwen pipeline library in Simplified Chinese" src="docs/images/zh-readme/pipeline-library-light.png" width="270">
       </picture>
-      <br><sub><b>Pipeline library</b> — saved pipelines + import-from-browser-editor JSON</sub>
+      <br><sub><b>Pipeline library</b> · Saved pipelines and the default pipeline</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-tools-dark.png">
-        <img alt="Tools — built-in AppFunctions and expanded MCP server" src="docs/images/hero-tools.png" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/tools-dark.png">
+        <img alt="Zhiwen Tools screen in Simplified Chinese" src="docs/images/zh-readme/tools-light.png" width="270">
       </picture>
-      <br><sub><b>Tools</b> — built-in AppFunctions + MCP servers with per-tool risk + toggle</sub>
+      <br><sub><b>Tools</b> · Built-in tools and MCP servers</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-settings-dark.png">
-        <img alt="Settings — searchable hub with Basic controls and eight categories" src="docs/images/hero-settings.png" width="270">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/zh-readme/settings-dark.png">
+        <img alt="Zhiwen Settings screen in Simplified Chinese" src="docs/images/zh-readme/settings-light.png" width="270">
       </picture>
-      <br><sub><b>Settings</b> — searchable hub with inline <i>Basic</i> controls over eight category sub-screens</sub>
+      <br><sub><b>Settings</b> · Search, common options, and categories</sub>
     </td>
   </tr>
 </table>
 
 ## Requirements
 
-- **Android 14 or newer** (API level 34+). One OS-integration feature needs
-  Android 16: the strict intent-matching rules that harden the
-  external-automation entry point. On Android 14 and 15 everything else — local
-  models, cloud providers, MCP servers, triggers, scheduled tasks — works
-  unchanged. (Calling AppFunctions that *other* apps expose is not on this list
-  at any API level: it needs a permission Android grants to privileged system
-  apps only, so an ordinary install cannot do it. Publishing them, which this
-  app does, is open to any app.)
-- Approximately **2 GB of free RAM** available for the LLM at runtime.
-- Optional: **GPU** acceleration for noticeably faster inference. CPU-only
-  operation works but is slower. The NPU is not used: LiteRT-LM needs a
-  vendor dispatch library and a model compiled for the chip, and the app
-  ships neither.
-- Optional: **location permission**, requested only if you scope a Wi-Fi
-  trigger to specific network names (Android ties the Wi-Fi name to location).
-  Nothing else uses it, and the name never leaves the device.
-- To build from source: **JDK 21** and the Android SDK (the Android Studio
-  bundled JBR already ships JDK 21). See [CONTRIBUTING.md](CONTRIBUTING.md) for
-  the full dev setup.
+- **Android 14 or newer** (API 34+) on arm64 for the signed APK. Android 16
+  adds stricter intent matching to the external automation entry point. Calling
+  AppFunctions published by other apps requires an Android privileged permission.
+- Allow roughly **2 GB of free RAM** for a small local model. Actual memory
+  use varies by model and context window. CPU inference is available, and
+  supported devices can use GPU acceleration.
+- Android requests location permission when a Wi-Fi trigger is scoped to a
+  network name. The name stays on the device.
+- Building from source requires **JDK 21** and the Android SDK.
+  [Development setup](CONTRIBUTING.md#dev-setup)
 
 ## Install
 
@@ -249,21 +250,16 @@ Crashlytics. [Build and signing details](docs/release.md#signing-identities-by-c
 ```bash
 git clone https://github.com/xialia-cheng/knotwork.git
 cd knotwork
-./gradlew assembleFossDebug
+./gradlew :app:assembleFossDebug
 adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 ```
 
 ### First run
 
-Launch the app and let **scenario onboarding** guide you: pick a scenario and
-Zhiwen sets up its pipeline and downloads exactly the model it needs, then
-opens into a working chat once the model has warmed. Prefer to wire things up
-yourself? Choose **Start from scratch**, then open **Models**, download a
-LiteRT model through the built-in manager (or paste a custom URL), and send your
-first message once it loads.
-
-Stuck on which buttons to press, or wondering whether something is supported
-at all? [docs/faq.md](docs/faq.md) answers both, briefly.
+Choose a scenario to set up its pipeline and follow the prompts to download a
+compatible model. You can also skip setup and use **Models** later to download
+or import a LiteRT-LM model. Once the model loads, try a chat.
+[First-run help and FAQ](docs/faq.md)
 
 ## Tech stack
 
@@ -272,7 +268,7 @@ at all? [docs/faq.md](docs/faq.md) answers both, briefly.
 | Language         | Kotlin                                                  |
 | UI               | Jetpack Compose + Material Design 3                     |
 | Design system    | Zhiwen / `KnotworkTheme` (in-tree `:catalog` library)   |
-| Brand fonts      | Inter + JetBrains Mono (bundled TTF, SIL OFL 1.1)       |
+| Fonts            | Android system fonts by default. Optional Inter + JetBrains Mono (SIL OFL 1.1) |
 | LLM engine       | LiteRT-LM (Google Edge AI / ex-TensorFlow Lite)         |
 | Tool calling     | AppFunctions Jetpack                                    |
 | MCP & cloud LLM  | Koog (MCP transport + cloud-LLM client only)            |
@@ -291,19 +287,16 @@ at all? [docs/faq.md](docs/faq.md) answers both, briefly.
 
 ## Privacy
 
-Zhiwen has no account, no sign-in, and no server of its own. There is nothing
-to log into, and nothing is uploaded for the app to work.
+Zhiwen requires no account. Local inference runs on the device. Tools and
+optional services have their own network behavior.
 
-- **Conversations stay on the device by default.** Inference runs locally
-  through LiteRT-LM. Data leaves the phone only along the paths listed in
-  [PRIVACY.md § 3](PRIVACY.md#3-what-can-leave-your-device): a cloud LLM node
-  or memory embedding with your own API key, `delegate_task`, an MCP server you
-  added, a model download, an `http_request` call to a host you allowed, and (in
-  the `full` build) the crash reports below — all opt-in — plus the built-in
-  `search_tool`, which is **on from the first launch**
-  and looks topics up on Wikipedia for the pipeline the app starts you with.
-  Its switch is on the Tools screen, and *Block network from local model*
-  withholds it too.
+- **Network access.** Cloud models and embeddings, task delegation, MCP,
+  allowed HTTP destinations, model downloads, and optional crash reporting
+  can make network requests. The built-in Wikipedia lookup is enabled by
+  default and can send a model-generated search term. Turn it off in **Tools**
+  or use **Block network from local model** to restrict its use. The optional
+  SerpApi workflow in 1.1.0 asks for approval before sending the query.
+  [What can leave the device](PRIVACY.md#3-what-can-leave-your-device)
 - **Usage statistics are local-only.** The in-app statistics are computed and
   stored on the device and are never transmitted; a build-time architecture
   guard fails the build if any network dependency reaches that code. Exporting
@@ -369,8 +362,9 @@ open in a browser.
 
 ## Release and compatibility
 
-Zhiwen is currently at **version 1.1.0**. Stable releases are distributed
-as signed FOSS APKs through GitHub Releases.
+The source on `main` is currently at **version 1.1.0**. The source badge tracks
+this version. For the latest published signed FOSS APK, use
+[GitHub Releases](https://github.com/xialia-cheng/knotwork/releases/latest).
 
 - **Pipeline files.** Keep the original JSON. Exports use `schemaVersion: 1`
   or `bundleVersion: 1`. Imports warn about version mismatches and identify
@@ -381,8 +375,8 @@ as signed FOSS APKs through GitHub Releases.
   restore. Export a backup before downgrading because older builds may
   recreate the database.
 
-This README describes `main`. See the *Unreleased* section of the
-[CHANGELOG.md](CHANGELOG.md) for changes since the latest version.
+This README describes `main`. Check the notes on the release you download to
+confirm which features are in that APK. [Version history](CHANGELOG.md)
 
 ## License
 

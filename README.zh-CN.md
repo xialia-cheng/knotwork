@@ -7,8 +7,8 @@
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 <p align="center">
-  面向 Android 的开源 AI 助手与可视化流程工具。<br>
-  在手机上运行本地模型，把对话、工具和判断步骤连成可复用的流程。
+  面向 Android 的开源本地 AI 聊天与可视化流程工具。<br>
+  在手机上运行兼容模型，把模型、工具和判断步骤连成可查看、可复用的流程。
 </p>
 
 <p align="center">
@@ -41,15 +41,17 @@
 
 ## 下载与更新
 
-下载 [织问 1.1.0 正式签名 APK](https://github.com/xialia-cheng/knotwork/releases/download/v1.1.0/zhiwen-1.1.0-foss-release.apk)，适用于 Android 14 及以上的 arm64 设备。
-[发布页](https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.0)同时提供 SHA-256 校验文件和许可证。
-预览版或调试版的迁移步骤见[从 GitHub 安装](#从-github-安装)。欢迎在 [GitHub Discussions](https://github.com/xialia-cheng/knotwork/discussions)反馈。
+打开 [GitHub 最新正式版](https://github.com/xialia-cheng/knotwork/releases/latest)，在 **Assets** 下载
+`zhiwen-<版本>-foss-release.apk`。同页提供 SHA-256 校验文件和许可证。安装包适用于 Android 14 及以上的 arm64 设备。
+
+更新时在浏览器下载安装包，再在 Android 安装页面确认。应用内可从 **更多 → 关于 → 应用更新** 打开 GitHub 下载页。配置了镜像地址的构建也会显示对应的浏览器入口。
+[安装与迁移](#从-github-安装) · [使用反馈](https://github.com/xialia-cheng/knotwork/discussions)
 
 ## 织问是什么
 
 **流程**由多个步骤组成。它可以接收输入、调用模型和工具、按条件分流，再返回结果。
 你可以在 Android 应用里搭建流程，也可以用独立的[浏览器编辑器](pipeline-editor.html)编辑。
-配置 DeepSeek 后，还可以用一句话起草流程，预览并确认后再保存。
+配置 DeepSeek 后，可以发送一句描述起草流程，再预览并确认保存。
 
 织问通过 [LiteRT-LM](https://ai.google.dev/edge) 在手机上运行兼容模型。
 你也可以配置云端模型或连接 **MCP（模型上下文协议）** 服务。使用这类服务的步骤会向对应服务发送所需数据。
@@ -75,24 +77,25 @@
   </picture>
 </p>
 
-https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
+[观看上游 Knotwork 的演示视频](https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72)
 
 ## 功能亮点
 
-- **端侧推理与云端模型**。LiteRT-LM 支持在手机上用 CPU 运行兼容模型，也可以使用 GPU 加速。云端可选 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Groq、GLM（智谱）、Qwen 和 Kimi，也可连接自己运行的 Ollama 或 OpenAI 兼容服务，例如 vLLM、LM Studio 和 llama.cpp。**测试连接**可以检查模型或 MCP 服务的连接状态，无需发送提示词。
+- **端侧推理与云端模型**。LiteRT-LM 可在手机上用 CPU 或受支持的 GPU 运行兼容模型。云端可选 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter 和 Groq。1.1.0 新增 GLM（智谱）、Qwen 和 Kimi。也可连接自托管 Ollama 或 OpenAI 兼容服务，例如 vLLM、LM Studio 和 llama.cpp。**测试连接**可检查服务商或 MCP 服务，无需发送提示词。托管服务需要相应的账号凭据。
 - **可视化流程编辑**。编辑器提供 14 种节点、节点搜索、自动排版和内联校验。[浏览器版](pipeline-editor.html)是可以在本地打开的独立 HTML 文件。流程每次运行时会重新填充 `$DATE`、`$TOOLS`、`$MEMORY_SUMMARY` 等变量。提示词支持以 Markdown 导入和导出，流程节点和工具权限由流程本身管理。
 - **工具与审批**。内置工具可以查询维基百科、操作应用工作区的文件、安排任务或向你允许的地址发送 HTTP 请求。连接 MCP 服务可以扩充工具，**技能**可以把指令与允许使用的工具组合起来。敏感或破坏性调用默认等待确认，审批卡同时展示你的请求和拟执行的操作。工具白名单在执行时生效。
 - **系统入口与触发器**。通过系统分享、桌面快捷方式或快捷设置磁贴运行已绑定的流程。触发器可以在指定时间、设备充电或网络状态变化时启动绑定的流程，通过通知报告结果。
 - **外部自动化**。你可以让 Tasker、MacroDroid 或 `adb` 脚本请求运行一个指定流程。此入口默认关闭，需经同意才能启用。对其他流程的请求会被拒绝，所有请求及结果都可在日志中查看和导出。
-- **本地数据保护**。聊天数据库由 SQLCipher 加密，API 密钥由 Android Keystore 管理的密钥通过 AES-GCM 加密保存。使用统计、运行日志和聊天导出功能在本地处理。聊天图片可交给支持图像的端侧模型处理，语音输入在设备端转写。FOSS 构建采用自由开源依赖。
-- **流程校验和运行边界**。结构化步骤会检查模型输出，并要求修正不合格式的结果。云端调用可重试暂时性故障。中断的流程可以从上一个已完成节点继续。无人值守时，整个运行树共用步骤和 Token 预算，达到上限时会显示原因。
+- **1.1.0 的文档读取与网页搜索**。内置 `read_file` 可离线提取已导入的 Word、Excel 和 PowerPoint 文件（`.docx`、`.xlsx`、`.pptx`）中的文字。可选的 SerpApi 搜索需要配置 MCP 连接，发送查询前会等待确认，返回结果包含来源链接。 [文档工具](docs/mcp-documents-and-media.md) · [SerpApi 示例](docs/examples/serpapi-web-search.md)
+- **本地数据与附件**。数据库由 SQLCipher 加密，API 密钥通过 AES-GCM 和 Android Keystore 保护。使用统计和导出在设备端处理。兼容的端侧模型可以读取聊天图片，语音输入在手机上转写。FOSS 安装包省去 Firebase Crashlytics 依赖。
+- **流程校验和运行边界**。结构化步骤会检查模型输出，并要求修正不合格式的结果。云端调用可重试暂时性故障。符合恢复条件的中断流程可通过 **恢复** 从已保存的检查点接续。无人值守时，整个运行树共用步骤和 Token 预算，达到上限时会显示原因。
 - **可复核的运行记录**。每次运行记录种子、采样参数、版本和模型文件的 SHA-256。控制台支持使用记录的提示词验证端侧推理、以同一随机种子再跑一次，或把运行轨迹导出为 JSON。验证时不重新执行工具。逐字节比较适用于同一设备上的 CPU 推理，GPU 还需保持相同上下文窗口。 [运行验证说明](docs/user-guide.md#the-run-header-seed-verify-run-again-export)
 - **长期记忆**。从对话提取事实，也可以手动保存。流程可按语义检索记忆。记忆管理提供搜索、来源查看、压缩及 JSON 导入导出。语义检索的语言限制见 [常见问题](docs/faq.md#known-limitations)。
 - **聊天导入、导出和归档**。单个聊天可导出为 JSON，通过分享面板发送或保存到选定的文件夹，也可以导入成一个新的聊天。归档后可在独立页面阅读、导出或恢复。
 - **加密备份与恢复**。聊天、记忆、流程、运行历史、触发器、设置和工作区文件可以保存在同一份密码保护的备份里。API 密钥可选择是否纳入。恢复后可以按需重新下载模型文件。 [备份格式](docs/backup-format.md)
 - **设置说明**。影响使用的设置项在 **ⓘ** 中提供简短解释，用户指南的设置参考表也使用同一套说明。
 - **内置帮助**。从 **更多 → 帮助** 进入用户指南、常见问题、流程配方、故障排查和外部自动化说明。常见问题和故障排查可离线阅读，其余文档在浏览器中打开。
-- **多语言界面**。简体中文、英语、西班牙语和俄语适用于界面、内置流程和应用内帮助。可以跟随系统，也可在 **设置 → 关于 → 语言** 中选择。模型使用的模板提示词与外部技术文档沿用现有英文内容。
+- **语言与字体**。界面、内置流程和应用内帮助支持简体中文、英语、西班牙语和俄语。可在 **设置 → 关于 → 语言** 中选择，或跟随系统。界面默认使用系统字体，在 **设置 → 外观 → 界面字体 → 原版字体** 可切回 Inter 和 JetBrains Mono。
 
 各项功能的操作步骤见 [用户指南](docs/user-guide.md)。
 
@@ -138,7 +141,7 @@ https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
 
 ## 系统要求
 
-- **Android 14 或更新版本**（API 34+）。Android 16 提供外部自动化入口使用的严格 Intent 匹配。其他应用发布的 AppFunctions 需要系统特权权限才能调用。
+- 正式 APK 适用于 **Android 14 或更新版本**（API 34+）的 arm64 设备。Android 16 为外部自动化入口提供更严格的 Intent 匹配。调用其他应用发布的 AppFunctions 需要系统特权权限。
 - 运行本地模型时，建议为大语言模型留出约 **2 GB 可用内存**。具体需求取决于模型。
 - 可选 **GPU 加速**。仅使用 CPU 也可以推理，速度取决于设备和模型。当前 LiteRT-LM 构建使用 CPU 或 GPU 后端。
 - 将 Wi-Fi 触发器限定到某个网络名称时，Android 会要求位置权限。网络名称在本地处理。
@@ -180,7 +183,7 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 | 语言 | Kotlin |
 | 界面 | Jetpack Compose + Material Design 3 |
 | 设计系统 | 织问的界面使用 `:catalog` 模块和 `KnotworkTheme` |
-| 内置字体 | Inter、JetBrains Mono（TTF，SIL OFL 1.1） |
+| 字体 | 默认使用 Android 系统字体，可选 Inter 和 JetBrains Mono（SIL OFL 1.1） |
 | 大语言模型引擎 | LiteRT-LM |
 | 工具调用 | Jetpack AppFunctions |
 | MCP 与云端模型 | Koog 提供 MCP 传输和云端客户端 |
@@ -201,7 +204,7 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 
 织问本身无需注册或登录。端侧模型在设备上完成推理。各功能的联网范围和开关见 [隐私政策](PRIVACY.md#3-what-can-leave-your-device)。
 
-- **哪些功能会联网**。云端模型、云端记忆嵌入、任务委派工具 `delegate_task`、MCP 服务、HTTP 工具、模型下载和更新检查都有各自的网络路径。内置维基百科查询工具在首次启动时可用，可以在 **工具** 中关闭，或用 **阻止本地模型联网** 设置限制其调用。
+- **哪些功能会联网**。云端模型、云端记忆嵌入、任务委派、MCP 服务、允许的 HTTP 请求、模型下载和可选崩溃报告可能联网。默认启用的维基百科查询可能发送模型生成的搜索词。可在 **工具** 中关闭，或用 **阻止本地模型联网** 限制调用。1.1.0 的可选 SerpApi 流程会在发送查询前等待确认。 [联网范围](PRIVACY.md#3-what-can-leave-your-device)
 - **使用统计保存在本地**。应用在设备上计算和保存使用统计，统计导出需要你手动操作。构建检查也会核对统计代码的网络依赖。
 - **崩溃报告由用户选择**。在 `full` 变体中，匿名报告默认关闭。启用后可包含堆栈、设备型号、Android 和应用版本，以及活动流程和模型的标识。消息内容、提示词、记忆和 API 密钥留在设备上。`foss` 变体省去崩溃报告依赖。
 - **敏感数据加密存放**。聊天、长期记忆和运行轨迹保存在 SQLCipher 加密数据库中。API 密钥、Hugging Face 令牌和 MCP 凭据由 Android Keystore 管理的密钥通过 AES-GCM 加密。
@@ -236,12 +239,12 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 
 ## 版本与兼容性
 
-当前正式版本为 **1.1.0**，通过 GitHub Releases 分发签名的 FOSS APK。
+`main` 分支的源码版本为 **1.1.0**，页首徽章显示的是源码版本。已公开的最新签名 FOSS APK 以 [GitHub 最新正式版](https://github.com/xialia-cheng/knotwork/releases/latest) 为准。
 
 - **保留流程原件**。导出文件带有 `schemaVersion: 1` 或 `bundleVersion: 1`。导入时会提示版本差异及无法读取的字段。今后的破坏性格式变更将使用新版本号并提供导入迁移。
 - **升级与备份**。数据库升级使用显式迁移来保留聊天记录、记忆、流程和运行轨迹。降级到使用旧版数据库格式的构建时，应用会重建空数据库。降级前请先导出加密备份。
 
-本页介绍的是 `main` 分支。尚未进入发布版本的变化可在[更新日志](CHANGELOG.md)的 `Unreleased` 部分查看。
+本页介绍 `main` 分支。安装包所包含的功能以对应版本的发布说明为准。 [版本历史](CHANGELOG.md)
 
 ## 开源许可证
 
