@@ -115,7 +115,7 @@ class NavigationContractTest {
     }
 
     @Test
-    fun toolListReceivesFirstTapImmediatelyAfterPredictiveBack() = assertImmediateDetailTransition(
+    fun toolListReceivesFirstTapImmediatelyAfterPredictiveBack() = assertOpaqueSlideDetailTransition(
         parentRoute = NavRoutes.TOOLS,
         detailRoute = NavRoutes.TOOL_DETAIL,
         detailPath = NavRoutes.TOOL_DETAIL.replace("{toolId}", "test-tool"),
@@ -124,53 +124,25 @@ class NavigationContractTest {
 
     @Test
     fun filesOpensWithoutOverlapAndReturnsInputToMoreImmediately() =
-        assertImmediateDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.FILES)
+        assertOpaqueSlideDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.FILES)
 
     @Test
     fun memoryOpensWithoutOverlapAndReturnsInputToMoreImmediately() =
-        assertImmediateDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.MEMORY)
+        assertOpaqueSlideDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.MEMORY)
 
     @Test
-    fun standardBackTransitionSettlesWithinPopDurationAndDeliversInput() {
-        var parentTaps = 0
-        var childTaps = 0
-        composeTestRule.setContent {
-            val nav = rememberNavController()
-            navController = nav
-            AppNavHost(
-                navController = nav,
-                startDestination = NavRoutes.MORE,
-                modifier = Modifier.fillMaxSize().background(Color.Black).testTag(NAV_HOST_TAG),
-            ) {
-                composable(NavRoutes.MORE) {
-                    Box(Modifier.fillMaxSize().background(Color.Green).clickable { parentTaps++ })
-                }
-                composable(NavRoutes.SETTINGS_HUB) {
-                    Box(Modifier.fillMaxSize().background(Color.Blue).clickable { childTaps++ })
-                }
-            }
-        }
-        composeTestRule.runOnIdle { navController.navigate(NavRoutes.SETTINGS_HUB) }
-        composeTestRule.waitForIdle()
-        assertNavHostColor(Color.Blue)
+    fun triggersPredictiveBackShowsNoOverlapAndReturnsInputToMoreImmediately() =
+        assertOpaqueSlideDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.TRIGGERS)
 
-        val clock = composeTestRule.mainClock
-        clock.autoAdvance = false
-        try {
-            composeTestRule.runOnUiThread { composeTestRule.activity.onBackPressedDispatcher.onBackPressed() }
-            clock.advanceTimeBy(150)
-            assertNavHostColor(Color.Green)
-            composeTestRule.onNodeWithTag(NAV_HOST_TAG).performTouchInput { click(center) }
-            composeTestRule.runOnIdle {
-                assertEquals(1, parentTaps)
-                assertEquals(0, childTaps)
-            }
-        } finally {
-            clock.autoAdvance = true
-        }
-    }
+    @Test
+    fun chatArchivePredictiveBackShowsNoOverlapAndReturnsInputToMoreImmediately() =
+        assertOpaqueSlideDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.CHAT_ARCHIVE)
 
-    private fun assertImmediateDetailTransition(
+    @Test
+    fun settingsHubPredictiveBackShowsNoOverlapAndReturnsInputToMoreImmediately() =
+        assertOpaqueSlideDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.SETTINGS_HUB)
+
+    private fun assertOpaqueSlideDetailTransition(
         parentRoute: String,
         detailRoute: String,
         detailPath: String = detailRoute,
@@ -198,7 +170,7 @@ class NavigationContractTest {
         clock.autoAdvance = false
         try {
             composeTestRule.runOnUiThread { navController.navigate(detailPath) }
-            clock.advanceTimeBy(64)
+            clock.advanceTimeBy(240)
             assertNavHostColor(Color.Blue)
         } finally {
             clock.autoAdvance = true
@@ -208,18 +180,27 @@ class NavigationContractTest {
         progressBackGesture()
         val preview = composeTestRule.onNodeWithTag(NAV_HOST_TAG).captureToImage().toPixelMap()
         val middle = preview.height / 2
-        assertEquals(Color.Black, preview[1, middle])
-        assertEquals(Color.Blue, preview[preview.width / 2, middle])
+        // Left side cleanly reveals opaque parent (Green); right side cleanly shows opaque child (Blue).
+        // Every pixel across the row must be pure Green or pure Blue — zero semi-transparent ghosting.
+        assertEquals(Color.Green, preview[preview.width / 4, middle])
+        assertEquals(Color.Blue, preview[preview.width - 2, middle])
+        for (x in 0 until preview.width step 4) {
+            val pixel = preview[x, middle]
+            assertTrue(
+                "Expected pure opaque parent or child pixel at x=$x, got $pixel (alpha ghosting detected)",
+                pixel == Color.Green || pixel == Color.Blue,
+            )
+        }
 
         composeTestRule.runOnIdle { dispatcher.dispatchOnBackCancelled() }
-        val cancelledPreview = composeTestRule.onNodeWithTag(NAV_HOST_TAG).captureToImage().toPixelMap()
-        assertEquals(Color.Blue, cancelledPreview[1, middle])
+        composeTestRule.waitForIdle()
+        assertNavHostColor(Color.Blue)
         progressBackGesture()
 
         clock.autoAdvance = false
         try {
             composeTestRule.runOnUiThread { dispatcher.onBackPressed() }
-            clock.advanceTimeBy(64)
+            clock.advanceTimeBy(240)
             assertNavHostColor(Color.Green)
             composeTestRule.onNodeWithTag(NAV_HOST_TAG).performTouchInput { click(center) }
             composeTestRule.runOnIdle {

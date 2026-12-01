@@ -3,9 +3,6 @@ package app.knotwork.design.screens.settings.backup
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,18 +77,11 @@ fun BackupContent(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        val reduced = KnotworkTheme.a11y.reducedMotion()
-        // Keyed by the kind of state: a new state crossfades, an update of the same one (bytes) does not.
+        // Keyed by the kind of state: swap cleanly without alpha crossfade overlap.
         AnimatedContent(
             targetState = route,
             contentKey = { it?.javaClass },
-            transitionSpec = {
-                if (reduced) {
-                    EnterTransition.None togetherWith ExitTransition.None
-                } else {
-                    fadeIn(tween(CROSSFADE_MS)) togetherWith fadeOut(tween(CROSSFADE_MS))
-                }
-            },
+            transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
             label = "backup-route",
             // A system bar or cutout on the side (landscape) is this screen's to clear, as the pinned action does.
             modifier = Modifier.padding(padding).windowInsetsPadding(backupSideInsets),
@@ -190,6 +180,3 @@ private fun RestoreRouteAction(route: RestoreRoute, callbacks: BackupCallbacks) 
         Restoring -> Unit
     }
 }
-
-/** How long a state change inside a route crossfades. */
-private const val CROSSFADE_MS = 180

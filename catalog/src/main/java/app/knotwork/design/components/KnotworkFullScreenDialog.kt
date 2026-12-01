@@ -4,14 +4,13 @@ import android.view.WindowInsetsController
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -36,7 +35,6 @@ import kotlinx.coroutines.launch
 private const val OPEN_RISE_DP = 24
 
 private const val OPEN_MS = 250
-private const val CLOSE_MS = 200
 private const val REDUCED_MOTION_FADE_MS = 100
 
 /** The dialog's scale at the end of a back gesture's preview. */
@@ -47,15 +45,15 @@ internal const val BACK_PREVIEW_SCALE = 0.92f
  * a list keeps its scroll — underneath. The console's value viewer and the chat's
  * message reader are drawn in it.
  *
- * It rises 24 dp and fades in on open (250 ms, decelerating) and drops out on close
- * (200 ms, accelerating); under reduced motion both are a 100 ms fade. [onClose] is
- * called once the closing motion has ended.
+ * It rises 24 dp and fades in on open (250 ms, decelerating) and dismisses cleanly
+ * without semi-transparent alpha ghosting on close. [onClose] is called once the
+ * exit transition settles.
  *
  * Back closes it. During a predictive back gesture the content follows the gesture:
  * it scales towards [BACK_PREVIEW_SCALE] and rounds its corners to `shapes.xl`,
- * showing the screen behind; a cancelled gesture returns it, a committed one runs the
- * closing motion from where the preview left it. Under reduced motion there is no
- * preview.
+ * showing the screen behind; a cancelled gesture returns it, a committed one dismisses
+ * immediately without leaving a semi-transparent ghost over the host screen. Under
+ * reduced motion there is no preview.
  *
  * @param onClose called once the closing motion has ended.
  * @param darkBackground whether the content is dark, so the status and navigation
@@ -92,12 +90,7 @@ internal fun KnotworkFullScreenDialog(
                 fadeIn(tween(OPEN_MS, easing = motion.easeDecel)) +
                     slideInVertically(tween(OPEN_MS, easing = motion.easeDecel)) { rise }
             },
-            exit = if (reduced) {
-                fadeOut(tween(REDUCED_MOTION_FADE_MS))
-            } else {
-                fadeOut(tween(CLOSE_MS, easing = motion.easeAccel)) +
-                    slideOutVertically(tween(CLOSE_MS, easing = motion.easeAccel)) { rise }
-            },
+            exit = ExitTransition.None,
         ) {
             content(close, Modifier.backPreview(preview, corner))
         }

@@ -1,40 +1,33 @@
 package app.knotwork.android.presentation.ui.navigation
 
 import android.content.Intent
+import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import androidx.navigation.compose.DefaultNavTransitions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
-import androidx.navigationevent.NavigationEvent
-import androidx.navigationevent.NavigationEventTransitionState
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.knotwork.android.domain.models.ProviderId
 import app.knotwork.android.presentation.state.ChatEntryRequest
 import app.knotwork.android.presentation.state.ChatEntryRequestRelay
@@ -620,8 +613,9 @@ fun AppNavGraph(
 }
 
 /**
- * Hands off the screen immediately on tab switches and selected detail routes,
- * and keeps standard forward/back fades snappy on high-refresh displays.
+ * Hosts the app navigation graph with opaque horizontal push/pull parallax transitions:
+ * tab switches and reduced-motion cut immediately; child routes slide cleanly with zero
+ * alpha cross-fade or shrink-to-center ghosting.
  */
 @Composable
 internal fun AppNavHost(
@@ -630,93 +624,85 @@ internal fun AppNavHost(
     modifier: Modifier = Modifier,
     builder: NavGraphBuilder.() -> Unit,
 ) {
-    val backPreviewOffset = with(LocalDensity.current) { BACK_PREVIEW_OFFSET_DP.dp.toPx() }
-    val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
-    val gestureState = dispatcher.transitionState.collectAsState()
-    val currentEntry = navController.currentBackStackEntryAsState()
     val reducedMotion = KnotworkTheme.a11y.reducedMotion()
     val motion = KnotworkTheme.motion
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        modifier = modifier.clipToBounds().graphicsLayer {
-            // Follow the live gesture without extending the NavHost's exit transition.
-            val gesture = gestureState.value as? NavigationEventTransitionState.InProgress
-            translationX = if (
-                isImmediateDetail(
-                    parentRoute = navController.previousBackStackEntry?.destination?.route,
-                    detailRoute = currentEntry.value?.destination?.route,
-                ) &&
-                gesture?.direction == NavigationEventTransitionState.TRANSITIONING_BACK
-            ) {
-                val event = gesture.latestEvent
-                val distance = backPreviewOffset * event.progress
-                if (event.swipeEdge == NavigationEvent.EDGE_RIGHT) -distance else distance
-            } else {
-                0f
-            }
-        },
+        modifier = modifier.clipToBounds(),
         enterTransition = {
-            if (reducedMotion || shouldCutTransition()) {
+            if (reducedMotion || isTabSwitch()) {
                 EnterTransition.None
             } else {
-                fadeIn(tween(durationMillis = motion.dur2, easing = motion.easeDecel))
+                slideInHorizontally(
+                    animationSpec = tween(durationMillis = motion.dur2, easing = motion.easeDecel),
+                    initialOffsetX = { fullWidth -> fullWidth },
+                )
             }
         },
         exitTransition = {
-            if (reducedMotion || shouldCutTransition()) {
+            if (reducedMotion || isTabSwitch()) {
                 ExitTransition.None
             } else {
-                fadeOut(tween(durationMillis = motion.dur2, easing = motion.easeAccel))
+                slideOutHorizontally(
+                    animationSpec = tween(durationMillis = motion.dur2, easing = motion.easeDecel),
+                    targetOffsetX = { fullWidth -> -fullWidth / PARALLAX_DIVISOR },
+                )
             }
         },
         popEnterTransition = {
-            if (reducedMotion || shouldCutTransition()) {
+            if (reducedMotion || isTabSwitch()) {
                 EnterTransition.None
             } else {
-                fadeIn(tween(durationMillis = motion.dur1, easing = motion.easeDecel))
+                slideInHorizontally(
+                    animationSpec = tween(durationMillis = motion.dur2, easing = motion.easeDecel),
+                    initialOffsetX = { fullWidth -> -fullWidth / PARALLAX_DIVISOR },
+                )
             }
         },
         popExitTransition = {
-            if (reducedMotion || shouldCutTransition()) {
+            if (reducedMotion || isTabSwitch()) {
                 ExitTransition.None
             } else {
-                fadeOut(tween(durationMillis = motion.dur1, easing = motion.easeAccel))
+                slideOutHorizontally(
+                    animationSpec = tween(durationMillis = motion.dur2, easing = motion.easeDecel),
+                    targetOffsetX = { fullWidth -> fullWidth },
+                )
             }
         },
         predictivePopEnterTransition = { swipeEdge ->
-            if (reducedMotion || shouldCutTransition()) {
+            if (reducedMotion || isTabSwitch()) {
                 EnterTransition.None
             } else {
-                DefaultNavTransitions.predictivePopEnterTransition(this, swipeEdge)
+                val fromRight = swipeEdge == BackEventCompat.EDGE_RIGHT
+                slideInHorizontally(
+                    animationSpec = tween(durationMillis = motion.dur2, easing = LinearEasing),
+                    initialOffsetX = { fullWidth ->
+                        val offset = fullWidth / PARALLAX_DIVISOR
+                        if (fromRight) offset else -offset
+                    },
+                )
             }
         },
         predictivePopExitTransition = { swipeEdge ->
-            if (reducedMotion || shouldCutTransition()) {
+            if (reducedMotion || isTabSwitch()) {
                 ExitTransition.None
             } else {
-                DefaultNavTransitions.predictivePopExitTransition(this, swipeEdge)
+                val fromRight = swipeEdge == BackEventCompat.EDGE_RIGHT
+                slideOutHorizontally(
+                    animationSpec = tween(durationMillis = motion.dur2, easing = LinearEasing),
+                    targetOffsetX = { fullWidth -> if (fromRight) -fullWidth else fullWidth },
+                )
             }
         },
         builder = builder,
     )
 }
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.shouldCutTransition(): Boolean {
-    val fromRoute = initialState.destination.route
-    val toRoute = targetState.destination.route
-    val tabSwitch = fromRoute in TAB_ROOT_ROUTES && toRoute in TAB_ROOT_ROUTES
-    // Hand off drawing and touch input together when entering or leaving these details.
-    return tabSwitch || isImmediateDetail(fromRoute, toRoute) || isImmediateDetail(toRoute, fromRoute)
-}
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
+    initialState.destination.route in TAB_ROOT_ROUTES && targetState.destination.route in TAB_ROOT_ROUTES
 
-private fun isImmediateDetail(parentRoute: String?, detailRoute: String?): Boolean =
-    (parentRoute in TOOL_LIST_ROUTES && detailRoute == NavRoutes.TOOL_DETAIL) ||
-        (parentRoute == NavRoutes.MORE && detailRoute in MORE_CONTENT_ROUTES)
-
-private val TOOL_LIST_ROUTES = setOf(NavRoutes.TOOLS, NavRoutes.SETTINGS_TOOLS_MANAGE)
-private val MORE_CONTENT_ROUTES = setOf(NavRoutes.FILES, NavRoutes.MEMORY)
-private const val BACK_PREVIEW_OFFSET_DP = 8
+private const val PARALLAX_DIVISOR = 4
 
 /**
  * The tool / MCP management surface, registered at two routes.
