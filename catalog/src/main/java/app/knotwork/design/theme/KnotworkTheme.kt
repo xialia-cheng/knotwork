@@ -52,7 +52,7 @@ val LocalThemeVivid = staticCompositionLocalOf { false }
  * @param darkTheme `true` to use the dark Knotwork palette; defaults to
  * [isSystemInDarkTheme]. Pinned to `false` / `true` in catalog previews to
  * snapshot both palettes deterministically.
- * @param useClassicFonts Select the bundled Inter and JetBrains Mono families.
+ * @param useClassicFonts Use bundled fonts when installed. The app supplies its saved font choice.
  * @param content composable tree wrapped by the theme.
  */
 @Composable
@@ -61,7 +61,7 @@ fun KnotworkTheme(
     seed: ThemeSeed = ThemeSeed(),
     vivid: Boolean = false,
     pureBlack: Boolean = false,
-    useClassicFonts: Boolean = false,
+    useClassicFonts: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = remember(seed, vivid, darkTheme, pureBlack) {

@@ -70,7 +70,7 @@ object KnotworkFonts {
     }
 }
 
-internal val LocalKnotworkClassicFonts = staticCompositionLocalOf { false }
+internal val LocalKnotworkClassicFonts = staticCompositionLocalOf { true }
 
 /**
  * Knotwork text-style sheet. Map onto Material3 [Typography] in
