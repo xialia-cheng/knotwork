@@ -10,6 +10,12 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
+### Fixed
+
+- Navigation back transitions: replaced the default 700 ms Compose Navigation fade with snappy motion-token transitions (100 ms back pop, 180 ms forward enter/exit) and honored the system reduced-motion preference (`0 ms`) so returning on 120–165 Hz displays settles quickly without delaying touch input.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
@@ -7261,7 +7267,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.1
 [1.1.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.0
 [1.0.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.1
 [1.0.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.0

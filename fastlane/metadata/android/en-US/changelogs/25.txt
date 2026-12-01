@@ -1,0 +1,1 @@
+Fixed noticeable fade delay when navigating back on 120-165 Hz displays by replacing the default 700 ms transition with crisp 100 ms back / 180 ms forward fades and honoring system reduced-motion settings.

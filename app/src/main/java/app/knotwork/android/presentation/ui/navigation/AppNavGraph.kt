@@ -4,6 +4,9 @@ import android.content.Intent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -85,6 +88,7 @@ import app.knotwork.android.presentation.ui.tools.ToolDetailScreen
 import app.knotwork.android.presentation.ui.tools.ToolsScreen
 import app.knotwork.android.presentation.ui.triggers.TriggersScreen
 import app.knotwork.design.screens.settings.SettingsCategoryId
+import app.knotwork.design.theme.KnotworkTheme
 
 /**
  * The single [NavHost] for the whole app.
@@ -615,7 +619,10 @@ fun AppNavGraph(
     }
 }
 
-/** Hands off the screen immediately on tab switches and selected detail routes. */
+/**
+ * Hands off the screen immediately on tab switches and selected detail routes,
+ * and keeps standard forward/back fades snappy on high-refresh displays.
+ */
 @Composable
 internal fun AppNavHost(
     navController: NavHostController,
@@ -627,6 +634,8 @@ internal fun AppNavHost(
     val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
     val gestureState = dispatcher.transitionState.collectAsState()
     val currentEntry = navController.currentBackStackEntryAsState()
+    val reducedMotion = KnotworkTheme.a11y.reducedMotion()
+    val motion = KnotworkTheme.motion
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -648,20 +657,42 @@ internal fun AppNavHost(
             }
         },
         enterTransition = {
-            if (shouldCutTransition()) EnterTransition.None else DefaultNavTransitions.enterTransition(this)
+            if (reducedMotion || shouldCutTransition()) {
+                EnterTransition.None
+            } else {
+                fadeIn(tween(durationMillis = motion.dur2, easing = motion.easeDecel))
+            }
         },
         exitTransition = {
-            if (shouldCutTransition()) ExitTransition.None else DefaultNavTransitions.exitTransition(this)
+            if (reducedMotion || shouldCutTransition()) {
+                ExitTransition.None
+            } else {
+                fadeOut(tween(durationMillis = motion.dur2, easing = motion.easeAccel))
+            }
+        },
+        popEnterTransition = {
+            if (reducedMotion || shouldCutTransition()) {
+                EnterTransition.None
+            } else {
+                fadeIn(tween(durationMillis = motion.dur1, easing = motion.easeDecel))
+            }
+        },
+        popExitTransition = {
+            if (reducedMotion || shouldCutTransition()) {
+                ExitTransition.None
+            } else {
+                fadeOut(tween(durationMillis = motion.dur1, easing = motion.easeAccel))
+            }
         },
         predictivePopEnterTransition = { swipeEdge ->
-            if (shouldCutTransition()) {
+            if (reducedMotion || shouldCutTransition()) {
                 EnterTransition.None
             } else {
                 DefaultNavTransitions.predictivePopEnterTransition(this, swipeEdge)
             }
         },
         predictivePopExitTransition = { swipeEdge ->
-            if (shouldCutTransition()) {
+            if (reducedMotion || shouldCutTransition()) {
                 ExitTransition.None
             } else {
                 DefaultNavTransitions.predictivePopExitTransition(this, swipeEdge)

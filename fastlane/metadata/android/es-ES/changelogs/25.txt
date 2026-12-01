@@ -1,0 +1,1 @@
+Corrige el retraso de fundido al volver atrás en pantallas de 120-165 Hz: sustituye la transición predeterminada de 700 ms por fundidos rápidos de 100 ms al volver y 180 ms al entrar, respetando la reducción de movimiento del sistema.

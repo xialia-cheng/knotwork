@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for write-update-manifest.py and send-release-webhook.py."""
+"""Unit tests for write-update-manifest.py, send-release-webhook.py, and bump-version.py."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ def load_module(name: str, filename: str):
 
 write_manifest = load_module("write_update_manifest", "write-update-manifest.py")
 send_webhook = load_module("send_release_webhook", "send-release-webhook.py")
+bump_version = load_module("bump_version", "bump-version.py")
 
 
 class WriteManifestTest(unittest.TestCase):
@@ -214,6 +215,104 @@ class SendWebhookTest(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+
+class BumpVersionTest(unittest.TestCase):
+    def _seed_repo(self, root: Path) -> None:
+        (root / "app").mkdir(parents=True)
+        (root / "docs").mkdir(parents=True)
+        (root / "app" / "build.gradle.kts").write_text(
+            'defaultConfig {\n    versionCode = 24\n    versionName = "1.1.0"\n}\n',
+            encoding="utf-8",
+        )
+        (root / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## [Unreleased]\n\n## [1.1.0] - 2026-12-01\n\n- Initial\n\n"
+            "[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.0...HEAD\n"
+            "[1.1.0]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.0\n",
+            encoding="utf-8",
+        )
+        (root / "README.md").write_text(
+            '<img src="https://img.shields.io/badge/version-1.1.0-4d669a.svg?label=Source" alt="Source version 1.1.0">\n'
+            "The source on `main` is currently at **version 1.1.0**.\n",
+            encoding="utf-8",
+        )
+        (root / "README.zh-CN.md").write_text(
+            '<img src="https://img.shields.io/badge/version-1.1.0-4d669a.svg?label=%E6%BA%90%E7%A0%81" alt="源码版本 1.1.0">\n'
+            "`main` 分支的源码版本为 **1.1.0**。\n",
+            encoding="utf-8",
+        )
+        (root / "SECURITY.md").write_text(
+            "The current stable release is **1.1.0**.\n"
+            "Fixes land on the current `1.1.x` line.\n"
+            "| `1.1.x` (latest) | :white_check_mark: |\n",
+            encoding="utf-8",
+        )
+        (root / "docs" / "roadmap.md").write_text(
+            "The current stable line (`1.1.x`) already covers the core loop.\n",
+            encoding="utf-8",
+        )
+
+    def test_patch_bump_updates_all_version_sources_and_store_changelogs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_repo(root)
+            old_v, new_v, old_c, new_c = bump_version.bump_repo(
+                root,
+                bump="patch",
+                release_date="2026-12-01",
+                summary="Fix back navigation fade delay.",
+            )
+            self.assertEqual((old_v, new_v, old_c, new_c), ("1.1.0", "1.1.1", 24, 25))
+            self.assertIn('versionName = "1.1.1"', (root / "app" / "build.gradle.kts").read_text(encoding="utf-8"))
+            self.assertIn("versionCode = 25", (root / "app" / "build.gradle.kts").read_text(encoding="utf-8"))
+
+            changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+            self.assertIn("## [1.1.1] - 2026-12-01", changelog)
+            self.assertIn("[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.1...HEAD", changelog)
+            self.assertIn("[1.1.1]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.1", changelog)
+
+            readme_en = (root / "README.md").read_text(encoding="utf-8")
+            self.assertIn("version-1.1.1-", readme_en)
+            self.assertIn("currently at **version 1.1.1**", readme_en)
+
+            readme_zh = (root / "README.zh-CN.md").read_text(encoding="utf-8")
+            self.assertIn("version-1.1.1-", readme_zh)
+            self.assertIn("`main` 分支的源码版本为 **1.1.1**", readme_zh)
+
+            security = (root / "SECURITY.md").read_text(encoding="utf-8")
+            self.assertIn("**1.1.1**", security)
+            self.assertIn("`1.1.x`", security)
+
+            for locale in ("en-US", "zh-CN", "es-ES", "ru-RU"):
+                note = (root / "fastlane" / "metadata" / "android" / locale / "changelogs" / "25.txt").read_text(
+                    encoding="utf-8",
+                ).strip()
+                self.assertTrue(0 < len(note) <= 500)
+                if locale == "en-US":
+                    self.assertTrue(all(ord(ch) <= 127 for ch in note))
+
+    def test_minor_bump_updates_minor_line_in_security_and_roadmap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_repo(root)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "bump-version.py"),
+                    "--bump",
+                    "minor",
+                    "--date",
+                    "2026-12-02",
+                    "--root",
+                    str(root),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("1.1.0 (24) -> 1.2.0 (25)", proc.stdout)
+            self.assertIn("`1.2.x`", (root / "SECURITY.md").read_text(encoding="utf-8"))
+            self.assertIn("`1.2.x`", (root / "docs" / "roadmap.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

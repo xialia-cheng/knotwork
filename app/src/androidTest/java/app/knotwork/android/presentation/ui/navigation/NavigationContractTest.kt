@@ -130,6 +130,46 @@ class NavigationContractTest {
     fun memoryOpensWithoutOverlapAndReturnsInputToMoreImmediately() =
         assertImmediateDetailTransition(parentRoute = NavRoutes.MORE, detailRoute = NavRoutes.MEMORY)
 
+    @Test
+    fun standardBackTransitionSettlesWithinPopDurationAndDeliversInput() {
+        var parentTaps = 0
+        var childTaps = 0
+        composeTestRule.setContent {
+            val nav = rememberNavController()
+            navController = nav
+            AppNavHost(
+                navController = nav,
+                startDestination = NavRoutes.MORE,
+                modifier = Modifier.fillMaxSize().background(Color.Black).testTag(NAV_HOST_TAG),
+            ) {
+                composable(NavRoutes.MORE) {
+                    Box(Modifier.fillMaxSize().background(Color.Green).clickable { parentTaps++ })
+                }
+                composable(NavRoutes.SETTINGS_HUB) {
+                    Box(Modifier.fillMaxSize().background(Color.Blue).clickable { childTaps++ })
+                }
+            }
+        }
+        composeTestRule.runOnIdle { navController.navigate(NavRoutes.SETTINGS_HUB) }
+        composeTestRule.waitForIdle()
+        assertNavHostColor(Color.Blue)
+
+        val clock = composeTestRule.mainClock
+        clock.autoAdvance = false
+        try {
+            composeTestRule.runOnUiThread { composeTestRule.activity.onBackPressedDispatcher.onBackPressed() }
+            clock.advanceTimeBy(150)
+            assertNavHostColor(Color.Green)
+            composeTestRule.onNodeWithTag(NAV_HOST_TAG).performTouchInput { click(center) }
+            composeTestRule.runOnIdle {
+                assertEquals(1, parentTaps)
+                assertEquals(0, childTaps)
+            }
+        } finally {
+            clock.autoAdvance = true
+        }
+    }
+
     private fun assertImmediateDetailTransition(
         parentRoute: String,
         detailRoute: String,
