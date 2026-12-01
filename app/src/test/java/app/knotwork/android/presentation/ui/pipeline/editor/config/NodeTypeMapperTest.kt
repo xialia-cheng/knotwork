@@ -79,6 +79,9 @@ class NodeTypeMapperTest {
     fun `given concrete catalog providers when toWireId then concrete wire id`() {
         assertEquals("openai", CloudProviderMapper.toWireId(CatalogCloudProvider.OPEN_AI))
         assertEquals("deepseek", CloudProviderMapper.toWireId(CatalogCloudProvider.DEEPSEEK))
+        assertEquals("zhipu", CloudProviderMapper.toWireId(CatalogCloudProvider.ZHIPU))
+        assertEquals("qwen", CloudProviderMapper.toWireId(CatalogCloudProvider.QWEN))
+        assertEquals("kimi", CloudProviderMapper.toWireId(CatalogCloudProvider.KIMI))
         assertEquals("openai_compatible", CloudProviderMapper.toWireId(CatalogCloudProvider.OPENAI_COMPATIBLE))
     }
 

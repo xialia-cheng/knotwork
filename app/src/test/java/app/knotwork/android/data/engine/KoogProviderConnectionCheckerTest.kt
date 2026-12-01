@@ -406,7 +406,7 @@ class KoogProviderConnectionCheckerTest {
         approved.value = setOf(origin)
         val cases = listOf(
             Triple(CloudProvider.ZHIPU, "/api/paas/v4", "glm-4.7-flash"),
-            Triple(CloudProvider.QWEN, "/compatible-mode/v1", "qwen3.7-flash"),
+            Triple(CloudProvider.QWEN, "/compatible-mode/v1", "qwen-flash"),
             Triple(CloudProvider.KIMI, "/v1", "kimi-k3.1-pro"),
         )
         val transport = Rerouting(
@@ -450,7 +450,11 @@ class KoogProviderConnectionCheckerTest {
             assertEquals("POST", chat.method)
             assertEquals("$path/chat/completions", chat.target)
             assertEquals("Bearer $secret", chat.headers["Authorization"])
-            assertTrue(chat.body?.utf8().orEmpty().contains("\"model\":\"$modelId\""))
+            val body = chat.body?.utf8().orEmpty()
+            assertTrue(body.contains("\"model\":\"$modelId\""))
+            if (provider == CloudProvider.KIMI) {
+                assertFalse("Kimi K3 rejects explicit temperature parameters", body.contains("\"temperature\""))
+            }
         }
     }
 

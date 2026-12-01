@@ -230,6 +230,8 @@ private fun ProviderDetailUiState.keyUi(providerId: ProviderId, context: Context
             ProviderId.OpenAiCompatible -> context.getString(R.string.settings_key_placeholder_compat)
             ProviderId.OpenRouter -> context.getString(R.string.settings_key_placeholder_openrouter)
             ProviderId.Groq -> context.getString(R.string.settings_key_placeholder_groq)
+            ProviderId.Qwen -> context.getString(R.string.settings_key_placeholder_qwen)
+            ProviderId.Kimi -> context.getString(R.string.settings_key_placeholder_kimi)
             else -> null
         },
         hint = context.getString(R.string.settings_key_hint_compat).takeIf { compat },
@@ -275,9 +277,9 @@ private fun ProviderDetailUiState.modelUi(
             ProviderId.OpenAiCompatible -> context.getString(R.string.settings_model_placeholder_compat)
             ProviderId.OpenRouter -> context.getString(R.string.settings_model_placeholder_openrouter)
             ProviderId.Groq -> context.getString(R.string.settings_model_placeholder_groq)
-            ProviderId.Zhipu -> "glm-4.7-flash"
-            ProviderId.Qwen -> "qwen3.7-flash"
-            ProviderId.Kimi -> "kimi-k3.1-pro"
+            ProviderId.Zhipu -> context.getString(R.string.settings_model_placeholder_zhipu)
+            ProviderId.Qwen -> context.getString(R.string.settings_model_placeholder_qwen)
+            ProviderId.Kimi -> context.getString(R.string.settings_model_placeholder_kimi)
             // Ollama asks for its default while the field is empty, so the empty field says which.
             else -> modelInUse?.takeIf { it.fallback == CloudModelFallback.NotChosen }?.id
         },

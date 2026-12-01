@@ -1513,8 +1513,8 @@ pipeline can run on another device. The line under the field says what happens
 if it is not set up where the pipeline runs — a Cloud node fails and names the
 reason; another node runs on the on-device model and writes a console line.
 **Auto** uses the first configured of Google, Anthropic, OpenAI and DeepSeek —
-never OpenRouter, Groq or your own server — and the field shows which one that
-is on this device.
+never OpenRouter, Groq, GLM, Qwen, Kimi or your own server — and the field shows
+which one that is on this device.
 
 For the **IntentRouter** node, the Classes section in its config
 sheet lets you grow / shrink the class list: each row has a small
@@ -2768,16 +2768,17 @@ The active on-device model, its backend, and external cloud providers.
   models.
 - **External providers** *(Basic link)* — one row per provider, in this order:
   the hosted ones (**OpenAI**, **Anthropic**, **Google**, **DeepSeek**,
-  **OpenRouter**, **Groq**), then the servers you run (**Ollama**, an
-  **OpenAI-compatible server**). A row shows the masked key fingerprint — or, for
-  a server you run, its address and a **LAN** pill — and the model its runs use; tap
-  it to open the provider's screen. An unset row says what it needs (*tap to add
-  API key*, *tap to add the server address*). A row that ends in **no model
-  selected** is the one that would fail if a step used it: OpenRouter, Groq and an
-  OpenAI-compatible server have no default model, so they need one chosen.
-  **+ Add provider** lists every provider in the same order, grouped into
-  **Hosted** and **Your own server**, and marks the ones already set up as
-  **added**. Leaving every row blank keeps the agent fully offline.
+  **OpenRouter**, **Groq**, **GLM**, **Qwen**, **Kimi**), then the servers you
+  run (**Ollama**, an **OpenAI-compatible server**). A row shows the masked key
+  fingerprint — or, for a server you run, its address and a **LAN** pill — and
+  the model its runs use; tap it to open the provider's screen. An unset row
+  says what it needs (*tap to add API key*, *tap to add the server address*). A
+  row that ends in **no model selected** is the one that would fail if a step
+  used it: OpenRouter, Groq, GLM, Qwen, Kimi and an OpenAI-compatible server
+  have no default model, so they need one chosen. **+ Add provider** lists every
+  provider in the same order, grouped into **Hosted** and **Your own server**,
+  and marks the ones already set up as **added**. Leaving every row blank keeps
+  the agent fully offline.
 - **Default pipeline** *(Advanced link)* — picks which pipeline new chats use by
   default.
 
@@ -2791,9 +2792,15 @@ A provider's screen shows its fields in the order you fill them, with
   built-in list. With none chosen, runs use the provider's default, and a note
   under the list names it. A saved model the list no longer offers — retired by
   its provider, say — is replaced by the default too, and the note says so.
-- **OpenRouter, Groq** — the address they send to is shown read-only under
-  **Sends to**; an API key (**required**) and a **Model id** (**required**) that
-  you type or choose from the provider's list.
+- **OpenRouter, Groq, GLM, Qwen, Kimi** — the address they send to is shown
+  read-only under **Sends to**; an API key (**required**) and a **Model id**
+  (**required**) that you type or choose from the provider's list. GLM
+  (`open.bigmodel.cn`), Qwen (`dashscope.aliyuncs.com`) and Kimi
+  (`api.moonshot.cn`) target mainland China endpoints (keys for international,
+  regional or coding-plan endpoints such as `api.z.ai`,
+  `dashscope-intl.aliyuncs.com` or `api.moonshot.ai` go in **OpenAI-compatible
+  server**). Kimi uses the model's fixed sampling parameters rather than sending
+  a custom temperature.
 - **Ollama** — its base URL, a model name (left empty, runs use `llama3`, as
   the empty field shows), and the context window.
 - **OpenAI-compatible server** — for vLLM, LM Studio, llama.cpp or any server
@@ -2896,7 +2903,7 @@ working setups:
 | **Google** | Yes — its client reports a broken stream as an error on its own. |
 | **Ollama** | **No.** Its client never sends the finishing marker at all, so its absence proves nothing; checking for it would fail every healthy run. |
 | **Anthropic** | **No.** We could not produce a trustworthy test either way, and guessing is exactly the failure this check exists to prevent. |
-| **OpenRouter**, **Groq**, **OpenAI-compatible server** | **No — not yet measured.** Whether each server sends the marker is checked on a device before it is relied on. |
+| **OpenRouter**, **Groq**, **GLM**, **Qwen**, **Kimi**, **OpenAI-compatible server** | **No — not yet measured.** Whether each server sends the marker is checked on a device before it is relied on. |
 
 For the rows marked **No**, a connection that drops mid-answer can still leave you
 with a reply that is shorter than it should be and looks finished. If an answer
@@ -3064,8 +3071,8 @@ Basic:
 - **Block network from local model** — when on, no model request leaves this
   device or your own network:
   - **Hosted providers** (OpenAI, Anthropic, Google, DeepSeek, OpenRouter,
-    Groq) are refused even with a key saved — for Cloud steps, `delegate_task`
-    and memory alike.
+    Groq, GLM, Qwen, Kimi) are refused even with a key saved — for Cloud
+    steps, `delegate_task` and memory alike.
     If OpenAI is your **Embedding model**, memory switches to the on-device
     model while the restriction is on. Memories embedded by OpenAI are recalled
     poorly until you turn it off, and memories saved meanwhile are recalled

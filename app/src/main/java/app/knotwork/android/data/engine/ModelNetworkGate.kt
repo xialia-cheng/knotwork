@@ -41,8 +41,8 @@ class ModelNetworkGate @Inject constructor(private val networkSettings: NetworkS
 
     /**
      * Decides whether a hosted cloud provider (OpenAI, Anthropic, Google, DeepSeek, OpenRouter,
-     * Groq) may be reached. Credentials are the caller's concern; this answers only the policy
-     * question.
+     * Groq, GLM, Qwen, Kimi) may be reached. Credentials are the caller's concern; this answers
+     * only the policy question.
      *
      * @return [CloudClientUnavailability.BlockedByLocalOnlyMode] while the restriction is
      *   on, otherwise `null`.

@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 851f00ffcc44a85e45aa0b33cd932d55360511bb4cb53922959114510428130b -->
+<!-- translation of docs/faq.md, sha256 38ee44dc86f80576ad69d80e2ad2ffbc3ea785462bad967e573227a5acf9ec14 -->
 <!-- en: frequently-asked-questions -->
 # 常见问题
 
@@ -56,17 +56,23 @@ API 密钥连接云端服务商，无需下载。两者必须有一个，答案�
 <!-- en: which-cloud-providers-are-supported -->
 ### 支持哪些云端服务商？
 
-托管服务：OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter 和 Groq，每个都用
-你自己的密钥。自建服务器：**Ollama**，或任何兼容 OpenAI API 的服务器。这些全部由你
-主动开启。它们位于**设置 → 模型 → 外部服务商**下，每个服务商页面上的**测试连接**会在
-不发送提示词的情况下检查密钥和地址。
+托管服务：OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Groq、GLM（智谱）、
+Qwen 和 Kimi，每个都用你自己的密钥。自建服务器：**Ollama**，或任何兼容 OpenAI
+API 的服务器。这些全部由你主动开启。它们位于**设置 → 模型 → 外部服务商**下，每个
+服务商页面上的**测试连接**会在不发送提示词的情况下检查密钥和地址。
+
+GLM、Qwen 和 Kimi 固定连接其中国大陆端点（`open.bigmodel.cn`、`dashscope.aliyuncs.com`、
+`api.moonshot.cn`）。如果你的密钥属于国际版、海外区域或 Coding Plan/工作区专用端点
+（例如 `api.z.ai`、`dashscope-intl.aliyuncs.com`、`api.moonshot.ai`），请改用**兼容
+OpenAI 的服务器**并填写对应端点的 base URL。
 
 <!-- en: can-i-point-it-at-my-own-openai-compatible-endpoint -->
 ### 可以指向我自己的 OpenAI 兼容端点吗？
 
 可以——添加一个**兼容 OpenAI 的服务器**，按服务器文档的写法填写地址，包括 `/v1`（vLLM、
-LM Studio 和 llama.cpp 都在该路径提供 API）。密钥可选；不填就不会发送 `Authorization`
-头。等**测试连接**取回服务器的模型列表后再选模型，或直接输入模型 id。
+LM Studio 和 llama.cpp 都在该路径提供 API；国际版/多区域 GLM、Qwen、Kimi 端点同样适用）。
+密钥可选；不填就不会发送 `Authorization` 头。等**测试连接**取回服务器的模型列表后再选模型，
+或直接输入模型 id。
 
 <!-- en: my-ollama-server-is-not-on-my-home-network-will-it-work -->
 ### 我的 Ollama 服务器不在家庭网络里，能连上吗？

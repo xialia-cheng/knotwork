@@ -135,6 +135,20 @@ class ProviderDetailProjectionTest {
     }
 
     @Test
+    fun `domestic hosted providers surface the expected key and model placeholders`() {
+        val zhipu = ProviderDetailUiState().toViewState(ProviderId.Zhipu, context)
+        val qwen = ProviderDetailUiState().toViewState(ProviderId.Qwen, context)
+        val kimi = ProviderDetailUiState().toViewState(ProviderId.Kimi, context)
+
+        assertNull(zhipu.apiKey?.placeholder)
+        assertEquals("glm-4.7-flash", zhipu.model.placeholder)
+        assertEquals("sk-…", qwen.apiKey?.placeholder)
+        assertEquals("qwen-flash", qwen.model.placeholder)
+        assertEquals("sk-…", kimi.apiKey?.placeholder)
+        assertEquals("kimi-k3.1-pro", kimi.model.placeholder)
+    }
+
+    @Test
     fun `given a server the user runs then it has an address with the v1 hint and an optional key`() {
         val state = ProviderDetailUiState(
             baseUrl = "http://10.0.0.2:8000/v1",

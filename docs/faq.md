@@ -51,18 +51,25 @@ downloads exactly that. Choosing by hand, the two presets are **Gemma 4 E2B** an
 
 ### Which cloud providers are supported?
 
-Hosted: OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter and Groq, each with
-your own key. Your own server: **Ollama**, or any server that speaks the OpenAI
-API. All of them are opt-in. They live under **Settings → Models → External
-providers**, and **Test connection** on each provider's screen checks the key and
-address without sending a prompt.
+Hosted: OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter, Groq, GLM
+(Zhipu), Qwen and Kimi, each with your own key. Your own server: **Ollama**, or
+any server that speaks the OpenAI API. All of them are opt-in. They live under
+**Settings → Models → External providers**, and **Test connection** on each
+provider's screen checks the key and address without sending a prompt.
+
+GLM, Qwen and Kimi use their fixed mainland China endpoints
+(`open.bigmodel.cn`, `dashscope.aliyuncs.com`, `api.moonshot.cn`). If your key
+belongs to an international, regional or coding-plan endpoint (such as
+`api.z.ai`, `dashscope-intl.aliyuncs.com` or `api.moonshot.ai`), use
+**OpenAI-compatible server** and paste that endpoint's base URL.
 
 ### Can I point it at my own OpenAI-compatible endpoint?
 
 Yes — add an **OpenAI-compatible server** and enter its address the way the server
 documents it, including `/v1` (vLLM, LM Studio and llama.cpp all serve the API
-there). A key is optional; with none, no `Authorization` header is sent. Pick the
-model after **Test connection** brings the server's list, or type its id.
+there — as do international/regional GLM, Qwen and Kimi endpoints). A key is
+optional; with none, no `Authorization` header is sent. Pick the model after
+**Test connection** brings the server's list, or type its id.
 
 ### My Ollama server is not on my home network. Will it work?
 

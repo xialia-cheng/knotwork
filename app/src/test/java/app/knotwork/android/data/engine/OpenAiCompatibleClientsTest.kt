@@ -56,6 +56,23 @@ class OpenAiCompatibleClientsTest {
     }
 
     @Test
+    fun `given Zhipu, Qwen and Kimi when configured then they use mainland China addresses and versioned paths`() {
+        val zhipu = OpenAiCompatibleClients.settings(CloudProvider.ZHIPU, "ignored", CloudClientTimeouts.CONFIG)
+        val qwen = OpenAiCompatibleClients.settings(CloudProvider.QWEN, "ignored", CloudClientTimeouts.CONFIG)
+        val kimi = OpenAiCompatibleClients.settings(CloudProvider.KIMI, "ignored", CloudClientTimeouts.CONFIG)
+
+        assertEquals("https://open.bigmodel.cn/api/paas/v4", zhipu.baseUrl)
+        assertEquals("chat/completions", zhipu.chatCompletionsPath)
+        assertEquals("models", zhipu.modelsPath)
+        assertEquals("https://dashscope.aliyuncs.com/compatible-mode/v1", qwen.baseUrl)
+        assertEquals("chat/completions", qwen.chatCompletionsPath)
+        assertEquals("models", qwen.modelsPath)
+        assertEquals("https://api.moonshot.cn/v1", kimi.baseUrl)
+        assertEquals("chat/completions", kimi.chatCompletionsPath)
+        assertEquals("models", kimi.modelsPath)
+    }
+
+    @Test
     fun `given a server the user runs when configured then its paths are relative to the v1 address`() {
         // Koog's defaults appended to an address ending in /v1 would make /v1/v1/… (measured).
         val own = OpenAiCompatibleClients.settings(
