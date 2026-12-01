@@ -26,6 +26,7 @@ data class AppUpdatePreferences(
     val useMirrorProxy: Boolean = false,
     val mirrorProxyPrefix: String = DEFAULT_MIRROR_PROXY_PREFIX,
 ) {
+    /** Default values for [AppUpdatePreferences]. */
     companion object {
         /** Default public GitHub acceleration proxy prefix for users in mainland China. */
         const val DEFAULT_MIRROR_PROXY_PREFIX: String = "https://ghfast.top/"

@@ -39,6 +39,11 @@ enum class AboutUpdateChannelOption {
  * @property isActionInProgress Shows loading/progress chrome while true.
  * @property progressFraction Optional `0f..1f` download progress fraction.
  * @property releasePageActionLabel Optional secondary CTA to open GitHub Release notes.
+ * @property mirrorProxyLabel Optional toggle title for China mirror acceleration.
+ * @property mirrorProxyDescription Optional explanation for the mirror toggle.
+ * @property mirrorProxyEnabled Current mirror acceleration toggle state.
+ * @property mirrorProxyPrefix Current custom HTTPS mirror prefix input value.
+ * @property mirrorProxyPlaceholder Placeholder showing the default mirror prefix.
  */
 data class AboutUpdateCardState(
     val sectionTitle: String,
