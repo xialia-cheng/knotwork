@@ -15,7 +15,7 @@ release cadence settles.
 
 ## Where the project is today
 
-The current pre-release line (`0.14.x`) already covers the core loop
+The current stable line (`1.0.x`) already covers the core loop
 end-to-end:
 
 - On-device LLM inference through LiteRT-LM, with optional
@@ -39,7 +39,7 @@ end-to-end:
   Settings tile.
 - Local, on-device usage statistics — including a weekly view of whether
   the app is actually being used — that never leave the device, and a
-  Firebase-free FOSS build flavour for the F-Droid channel.
+  Firebase-free FOSS build flavour for Zhiwen's GitHub channel.
 - A chat archive, so a chat list that grows with daily use stays usable.
 - Safety limits on an unattended run: reaching the step or token allowance
   pauses the run and asks whether to grant one more portion, rather than
@@ -48,11 +48,10 @@ end-to-end:
 - Releases built, signed and published by CI from a tag, with the signing
   identity verified before and after the build (see
   [release.md](release.md)).
-- Three ways to install: Google Play, F-Droid and the APKs on GitHub
-  Releases. F-Droid ships the GitHub APK itself, reproduced from source, so
-  the two update each other in place. Installs from before `0.7.0`, the first
-  release-signed build, need one reinstall
-  ([README § Install](../README.md#from-a-release-build)).
+- Zhiwen FOSS APKs use GitHub Releases as their distribution channel.
+  Current Zhiwen builds use their own Android package IDs. Users can keep
+  upstream Knotwork installed and move data through encrypted backups.
+  [Installation guide](../README.md#from-a-release-build)
 - File-oriented tools in the built-in catalogue: the agent reads, lists,
   finds, writes, edits, appends to and deletes documents in a private
   workspace, with the mutating ones behind the confirmation gate.
@@ -83,9 +82,8 @@ end-to-end:
   fails the build until someone records it on purpose.
 - A backup of what you made — chats, memory, pipelines, run history,
   triggers, settings and files — in one file locked with a password you
-  choose, restored on this phone or a new one. It is also the way to move
-  between Google Play and a release build. The [format](backup-format.md) is
-  public.
+  choose, restored on this phone or a new one. Backups also move data to
+  Zhiwen from compatible Knotwork or Debug builds. [Backup format](backup-format.md)
 - Downloaded models checked: when Hugging Face names a file's SHA-256, the
   file must match it before the model is installed, and every model reads
   *Verified* or *Not verified*.

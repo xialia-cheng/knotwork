@@ -63,4 +63,5 @@
     <string name="default_name_input_node">输入</string>
     <string name="default_name_output_node">输出</string>
     <string name="default_name_copy">%1$s（副本）</string>
+    <string name="common_import_too_large">文件过大。此处最多可导入 %1$s。</string>
 </resources>

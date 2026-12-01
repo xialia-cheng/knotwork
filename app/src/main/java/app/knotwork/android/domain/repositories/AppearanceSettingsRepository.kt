@@ -14,6 +14,7 @@ private const val DEFAULT_CUSTOM_COLOR = -8943361
  * @property vivid Whether to use the higher chroma option.
  * @property mode System, light, or dark mode.
  * @property pureBlack Whether to use black as the dark background.
+ * @property useClassicFonts Whether to use the bundled Inter and JetBrains Mono families.
  */
 data class AppearanceSettings(
     val source: String = "wallpaper",
@@ -22,6 +23,7 @@ data class AppearanceSettings(
     val vivid: Boolean = false,
     val mode: String = "system",
     val pureBlack: Boolean = false,
+    val useClassicFonts: Boolean = false,
 )
 
 /** Reads and updates the user's appearance settings. */

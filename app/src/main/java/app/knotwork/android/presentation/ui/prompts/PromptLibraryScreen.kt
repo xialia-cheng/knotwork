@@ -3,6 +3,7 @@ package app.knotwork.android.presentation.ui.prompts
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +28,8 @@ import app.knotwork.android.R
 import app.knotwork.android.domain.constants.PromptPresetConstants
 import app.knotwork.android.domain.models.PromptPreset
 import app.knotwork.android.domain.usecases.promptpack.ExportedPromptPack
+import app.knotwork.android.presentation.common.BoundedText
+import app.knotwork.android.presentation.common.readTextWithin
 import app.knotwork.android.presentation.ui.common.asString
 import app.knotwork.android.presentation.ui.components.PromptPreviewBottomSheet
 import app.knotwork.design.components.misc.KnotworkSnackbarHost
@@ -39,6 +42,7 @@ import app.knotwork.design.screens.prompts.PromptLibraryStrings
 import app.knotwork.design.screens.prompts.PromptLibraryViewState
 import app.knotwork.design.screens.prompts.PromptLibraryVisualState
 import app.knotwork.design.screens.prompts.PromptRow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -64,6 +68,7 @@ fun PromptLibraryScreen(
     val editorStrings = promptEditorStrings()
     val resolvedErrorMessage = uiState.errorMessage?.asString()
     val genericErrorMessage = stringResource(R.string.errors_generic_unexpected)
+    val importTooLargeTemplate = stringResource(R.string.common_import_too_large)
     val viewState = remember(uiState, strings.subtitleFormat, resolvedErrorMessage) {
         uiState.toViewState(
             subtitleFormat = strings.subtitleFormat,
@@ -87,16 +92,24 @@ fun PromptLibraryScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val resolver = context.contentResolver
-            val document = withContext(Dispatchers.IO) { readText(resolver, uri) }
-            // Only an unreadable document short-circuits here. An *empty* one
-            // is readable, and the parser has a better sentence for it than
-            // "that file could not be read" — it can say the settings block
-            // is missing, which is what the user has to fix.
-            if (document == null) {
-                viewModel.onFileUnreadable()
-            } else {
-                val fileName = withContext(Dispatchers.IO) { resolveDisplayName(resolver, uri) }.orEmpty()
-                viewModel.importPromptFile(document = document, fileName = fileName)
+            val document = withContext(Dispatchers.IO) {
+                try {
+                    resolver.openInputStream(uri)?.use { it.readTextWithin(MAX_PROMPT_IMPORT_BYTES) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            when (document) {
+                is BoundedText.TooLarge -> snackbarHostState.showSnackbar(
+                    importTooLargeTemplate.format(Formatter.formatShortFileSize(context, document.limitBytes)),
+                )
+                null -> viewModel.onFileUnreadable()
+                is BoundedText.Read -> {
+                    val fileName = withContext(Dispatchers.IO) { resolveDisplayName(resolver, uri) }.orEmpty()
+                    viewModel.importPromptFile(document = document.text, fileName = fileName)
+                }
             }
         }
     }
@@ -167,6 +180,9 @@ fun PromptLibraryScreen(
 
 /** MIME type a well-behaved provider reports for a `.md` document. */
 private const val MIME_MARKDOWN = "text/markdown"
+
+// The prompt body is limited to 8,000 characters. Leave room for UTF-8 and its metadata.
+private const val MAX_PROMPT_IMPORT_BYTES = 256L * 1024
 
 /**
  * Fallback MIME filter for the import picker.
@@ -250,19 +266,6 @@ private fun PromptImportSnackbar(
         }
         viewModel.consumeSnackbar()
     }
-}
-
-/**
- * Reads a picked document as text.
- *
- * @return The document text, or `null` when the provider refused the read or
- *   the document has gone. A refused read is not an exception the user needs
- *   a stack trace for — it becomes "that file could not be read".
- */
-private fun readText(resolver: ContentResolver, uri: Uri): String? = try {
-    resolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-} catch (_: Exception) {
-    null
 }
 
 /**

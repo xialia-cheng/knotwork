@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,6 +51,8 @@ class AppUpdateCoordinatorImpl internal constructor(
     )
 
     private val checkMutex = Mutex()
+    private val channelMutex = Mutex()
+    private var channelRevision = 0L
     private val downloadMutex = Mutex()
     private val statusFlow = MutableStateFlow<AppUpdateStatus>(AppUpdateStatus.Idle)
     private val showStartupPromptFlow = MutableStateFlow(false)
@@ -105,12 +108,15 @@ class AppUpdateCoordinatorImpl internal constructor(
 
     override fun setChannel(channel: AppUpdateChannel) {
         scope.launch {
-            activeDownloadJob?.cancel()
-            activeDownloadJob = null
-            preferencesRepository.setChannel(channel)
-            preferencesRepository.setDismissedVersionKey(null)
-            showStartupPromptFlow.value = false
-            statusFlow.value = AppUpdateStatus.Idle
+            channelMutex.withLock {
+                channelRevision++
+                activeDownloadJob?.cancel()
+                activeDownloadJob = null
+                preferencesRepository.setChannel(channel)
+                preferencesRepository.setDismissedVersionKey(null)
+                showStartupPromptFlow.value = false
+                statusFlow.value = AppUpdateStatus.Idle
+            }
         }
     }
 
@@ -166,34 +172,49 @@ class AppUpdateCoordinatorImpl internal constructor(
     private suspend fun runCheck(channel: AppUpdateChannel, dismissedVersionKey: String?, isManual: Boolean) {
         if (!checkMutex.tryLock()) return
         try {
-            if (isManual) {
-                statusFlow.value = AppUpdateStatus.Checking
+            val revision = channelMutex.withLock {
+                if (preferencesRepository.preferences.first().channel != channel) return
+                if (isManual) statusFlow.value = AppUpdateStatus.Checking
+                channelRevision
             }
-            when (val result = updateRepository.checkForUpdate(channel)) {
-                is AppUpdateFetchResult.UpToDate -> {
-                    preferencesRepository.setLastCheckedAtEpochMs(result.checkedAtEpochMs)
-                    statusFlow.value = AppUpdateStatus.UpToDate(result.checkedAtEpochMs)
-                }
-                is AppUpdateFetchResult.UpdateAvailable -> {
-                    preferencesRepository.setLastCheckedAtEpochMs(result.checkedAtEpochMs)
-                    val cachedPath = updateRepository.findCachedApk(result.release)
-                    statusFlow.value = if (cachedPath != null) {
-                        AppUpdateStatus.ReadyToInstall(release = result.release, filePath = cachedPath)
-                    } else {
-                        AppUpdateStatus.UpdateAvailable(release = result.release)
-                    }
-                    if (!isManual && result.release.revisionKey != dismissedVersionKey) {
-                        showStartupPromptFlow.value = true
-                    }
-                }
-                is AppUpdateFetchResult.Failure -> {
-                    if (isManual) {
-                        statusFlow.value = AppUpdateStatus.Failed(reason = result.error, detail = result.message)
-                    }
-                }
+            val result = updateRepository.checkForUpdate(channel)
+            // A response belongs to the selection that initiated it, even if the user
+            // switched away and then returned to the same channel while the request ran.
+            channelMutex.withLock {
+                if (revision == channelRevision) publishCheckResult(result, dismissedVersionKey, isManual)
             }
         } finally {
             checkMutex.unlock()
+        }
+    }
+
+    private suspend fun publishCheckResult(
+        result: AppUpdateFetchResult,
+        dismissedVersionKey: String?,
+        isManual: Boolean,
+    ) {
+        when (result) {
+            is AppUpdateFetchResult.UpToDate -> {
+                preferencesRepository.setLastCheckedAtEpochMs(result.checkedAtEpochMs)
+                statusFlow.value = AppUpdateStatus.UpToDate(result.checkedAtEpochMs)
+            }
+            is AppUpdateFetchResult.UpdateAvailable -> {
+                preferencesRepository.setLastCheckedAtEpochMs(result.checkedAtEpochMs)
+                val cachedPath = updateRepository.findCachedApk(result.release)
+                statusFlow.value = if (cachedPath != null) {
+                    AppUpdateStatus.ReadyToInstall(release = result.release, filePath = cachedPath)
+                } else {
+                    AppUpdateStatus.UpdateAvailable(release = result.release)
+                }
+                if (!isManual && result.release.revisionKey != dismissedVersionKey) {
+                    showStartupPromptFlow.value = true
+                }
+            }
+            is AppUpdateFetchResult.Failure -> {
+                if (isManual) {
+                    statusFlow.value = AppUpdateStatus.Failed(reason = result.error, detail = result.message)
+                }
+            }
         }
     }
 

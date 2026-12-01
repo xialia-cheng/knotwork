@@ -98,8 +98,24 @@ fun AppearanceSettingsContent(
     }
 }
 
+/** Lets the user switch between device fonts and the original bundled families. */
 @Composable
-private fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+fun AppearanceFontPicker(useClassicFonts: Boolean, onSelect: (Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.appearance_font))
+        ChoiceRow(
+            listOf(
+                false to stringResource(R.string.appearance_font_system),
+                true to stringResource(R.string.appearance_font_classic),
+            ),
+            useClassicFonts,
+            onSelect,
+        )
+    }
+}
+
+@Composable
+private fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth()) {
         options.forEach { (id, label) ->
             TextButton(onClick = { onSelect(id) }, modifier = Modifier.weight(1f)) {

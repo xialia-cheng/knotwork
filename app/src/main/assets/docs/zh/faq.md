@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 1d2ded76924f062439ef831d379405238e43a5c95e72e0cfc4ef0afb803c158c -->
+<!-- translation of docs/faq.md, sha256 851f00ffcc44a85e45aa0b33cd932d55360511bb4cb53922959114510428130b -->
 <!-- en: frequently-asked-questions -->
 # 常见问题
 
@@ -101,7 +101,7 @@ LM Studio 和 llama.cpp 都在该路径提供 API）。密钥可选；不填就�
 <!-- en: what-is-the-foss-build-and-how-does-it-differ -->
 ### FOSS 版本是什么，有何不同？
 
-即 F-Droid 分发的那个版本：没有崩溃报告，没有分析统计，也没有为它们准备的同意开关。
+这是织问在 GitHub 上提供的构建变体。它没有崩溃报告、分析统计或相关同意开关。
 其他一切——本地模型、云端服务商、MCP、触发器——都相同。见
 [README § 安装](../README.md#install)。
 
@@ -465,8 +465,8 @@ Android 允许任何应用发布 AppFunctions，但运行另一个应用的 AppF
   实绝不会以这种方式被丢弃。其他语言尚未测量。以 OpenAI 作为**嵌入模型**时，按其厂商的
   说法是多语言的——此处未测量——并会把你的记忆文本发送给 OpenAI。更换设备端模型意味
   着要发布一个多语言模型，这尚未决定。
-- **流程文件在 1.0 之前不是兼容性承诺。** 版本戳是标记，不是承诺，也不存在导入时迁
-  移。见 [README § 预发布说明](../README.md#pre-release-notice)。
+- **请保留原始流程 JSON。** 导入时会提示版本差异及无法读取的设置。
+  规则见 [版本与兼容性](../README.md#release-and-compatibility)。
 - **可靠性数字来自一台设备和一个操作者。** 一个排程流程在无人打开的情况下运行了 7.14
   天，55 次触发全部完成，没有无法解释的漏触发。这是一次真实测量，不是外部验证。
 - **没有休闲模式，以后也不会有。** 这个应用是为想看见并改变这套机制的人构建的。一个只

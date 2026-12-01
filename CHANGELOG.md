@@ -5,17 +5,37 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Until version `1.0.0`, this project is considered a pre-release: breaking
-changes to the Kotlin public surface, pipeline JSON schema, settings layout
-and on-device storage formats may ship in minor releases without a
-migration path. See the *Pre-release notice* in [README.md](README.md) for
-details.
+The pre-release history below includes the upstream Knotwork changes that
+Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
+
+## [1.0.1] - 2026-12-01
+
+### Changed
+
+- Use the Android system fonts by default. The bundled Inter and JetBrains Mono remain selectable as Original fonts under Settings → Appearance.
+
+### Added
+
+- The About screen opens download pages for manual APK updates, with GitHub Releases and an optional configured mirror link.
+
+## [1.0.0] - 2026-11-30
 
 ### Added
 
 - **Simplified Chinese.** The screens, the bundled pipelines, the presets and the in-app help are translated, and Chinese joins English, Russian and Spanish in the language picker and in the system's per-app language settings. What a model reads stays in English.
+
+### Changed
+
+- First stable Zhiwen release on GitHub. The signed FOSS APK supports Android 14 and newer on arm64.
+- The agent service prepares its dependencies in the background. Startup maintenance begins after the first app screen draws.
+- Added live previews for the app theme and improved navigation and the visual workflow editor.
+
+### Fixed
+
+- The browser editor keeps chat example prompts when importing and exporting a pipeline.
+- Updated the Jackson and Guava runtime dependencies. File import and backup restore now enforce resource limits.
 
 ## [0.14.0] - 2026-11-08
 
@@ -7221,7 +7241,9 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/alexeyw/knotwork/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.1
+[1.0.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.0
 [0.14.0]: https://github.com/alexeyw/knotwork/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/alexeyw/knotwork/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/alexeyw/knotwork/compare/v0.12.1...v0.12.2

@@ -1,86 +1,91 @@
-# Zhiwen (织问) — on-device AI agent for Android
-
-[![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
-[![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.14.0-orange.svg)
-![Android API](https://img.shields.io/badge/Android-API%2034%2B-3DDC84.svg?logo=android)
-[![Google Play](https://img.shields.io/badge/Google%20Play-available-3DDC84.svg?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=app.knotwork.android)
-[![F-Droid](https://img.shields.io/f-droid/v/app.knotwork.android.svg?logo=fdroid&logoColor=white)](https://f-droid.org/packages/app.knotwork.android/)
-
-> **An AI agent you build, not just prompt.** A local-first Android agent whose
-> behaviour you assemble from explicit, verifiable blocks — and by default every
-> risky action waits for your confirmation. Its model runs on the phone, so a
-> typical conversation never leaves the device.
-
-<!--
-  Hero visual: an on-device Share Handler demo loop (light/dark). Keep the
-  <picture> element so prefers-color-scheme swaps the theme on GitHub.
--->
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-share-handler-dark.gif">
-    <img alt="Sharing a page into Zhiwen: the Share Handler pipeline runs on-device and captures it to the workspace inbox" src="docs/images/hero-share-handler.gif" width="300">
-  </picture>
+  <img src="brand/review/launcher-rounded.png" width="144" height="144" alt="Zhiwen app icon">
 </p>
+
+<h1 align="center">织问 · Zhiwen</h1>
+
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+
+<p align="center">
+  An open-source Android app for on-device AI chat and visual workflows.<br>
+  Build, inspect, and reuse the steps that answer a request.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 license"></a>
+  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.0.1-4d669a.svg?label=Source" alt="Source version 1.0.1"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="Android 14 or newer"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-7652a4?logo=kotlin&amp;logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-4d669a?logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose">
+  <a href="https://github.com/xialia-cheng/knotwork/releases"><img src="https://img.shields.io/github/downloads/xialia-cheng/knotwork/total?label=Downloads&amp;color=4d669a" alt="GitHub release downloads"></a>
+</p>
+
+<p align="center">
+  <a href="#downloads-and-updates"><strong>Download APK</strong></a> ·
+  <a href="#see-it-work">Features &amp; demo</a> ·
+  <a href="#privacy">Privacy &amp; networking</a> ·
+  <a href="#build-from-source">Build from source</a>
+</p>
+
+<p align="center">
+  <strong>Upstream credits</strong><br>
+  Zhiwen is an independent fork of <a href="https://github.com/alexeyw/knotwork">Knotwork</a>.
+  Thanks to <a href="https://github.com/alexeyw">Aleksei Volodin</a> and the contributors.
+  <a href="NOTICE">Notices</a>
+</p>
+
+---
+
+## Downloads and updates
+
+Download the [signed FOSS APK for Android 14+ (arm64)](https://github.com/xialia-cheng/knotwork/releases/download/v1.0.1/zhiwen-1.0.1-foss-release.apk).
+The [v1.0.1 release](https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.1) includes the SHA-256 checksum and license files.
+See [installation and migration](#from-a-release-build) if you use a preview or Debug build.
+Questions and feedback go to [Discussions](https://github.com/xialia-cheng/knotwork/discussions).
 
 ## What it is
 
-Zhiwen is an Android app that runs a language model on your phone and lets
-you decide what happens to a request on the way to an answer. Inference runs
-**on-device** through [LiteRT-LM](https://ai.google.dev/edge) (Google's
-on-device runtime, formerly TensorFlow Lite); a cloud model is used only once you
-add its key.
+A **pipeline** is a workflow made of steps that receive input, run a model or a
+tool, make routing decisions, and return a result. Build pipelines in the Android
+app or edit them in the standalone [browser editor](pipeline-editor.html).
+With DeepSeek configured, you can draft a new pipeline from a sentence and
+review it before saving.
 
-Every conversation goes through a pipeline — what Tasker, n8n or Zapier would
-call a *workflow*: a graph of typed nodes (input, on-device LLM, optional cloud
-LLM, tool calls, routing, decomposition, evaluation, clarifications, output)
-that you edit in the app or in a standalone browser editor. By default, a
-sensitive or destructive tool call — writing a file, calling a tool on an MCP
-server — shows you the call and waits for your answer.
+Run a compatible model on your device with [LiteRT-LM](https://ai.google.dev/edge).
+You can also configure a cloud model or connect a Model Context Protocol (MCP)
+server. Steps that use those services can send data to them. By default, Zhiwen
+shows you sensitive or destructive tool calls and waits for your approval
+before running them.
+[Privacy policy](PRIVACY.md)
 
 ## Who it's for
 
-Zhiwen is for someone with a recent Android phone who already uses Tasker,
-Obsidian, Home Assistant or a local model, and who wants to see and change what
-their agent does with their data.
-
-It is deliberately **not** a mass-market "ask a question, get an answer"
-assistant. Gemini already does that for free and is built into the OS.
-
-## When Zhiwen is not the right tool
-
-- You want a chat window onto a model running on your own server. Zhiwen can
-  use that server, but the server's own client is simpler if the chat is all you
-  need.
-- You want quick answers to questions. The assistant built into your phone is
-  free and already there.
-- Your phone cannot spare about 2 GB of RAM for a model. The app still works
-  with a cloud provider or your own server, but then the main reason to use it
-  is gone.
-- You want an agent that writes and runs its own code, or operates other apps'
-  screens for you. Zhiwen does neither, and neither is planned.
+Zhiwen is for people who want to turn repeatable tasks into workflows, from
+organizing notes to processing articles shared from other apps. The app supports
+Simplified Chinese, English, Spanish, and Russian.
 
 ## Known limitations
 
-What the app does not do, and what would change each item, is kept in one list:
-[docs/faq.md § Known limitations](docs/faq.md#known-limitations).
+See [Known limitations in the FAQ](docs/faq.md#known-limitations) for device,
+model, and integration constraints.
 
 ## See it work
 
-The **Share Handler** scenario is a good one-glance picture of the whole idea:
-share an article, a message, or a screenshot to Zhiwen from any app, and an
-on-device model turns it into a clean, structured note in your inbox — pausing
-to ask before it writes the file.
+The **Share Handler** demo from upstream Knotwork turns a shared article into
+a structured note with an on-device model, then asks before saving it to the
+workspace.
 
-On first launch you pick a ready-made scenario. Zhiwen makes its pipeline your
-default, sets up the entry point it uses and downloads the model it needs,
-showing the size and progress, then opens a working chat. **Start from
-scratch** skips this.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-share-handler-dark.gif">
+    <img alt="Share Handler demo from upstream Knotwork that creates a note on the device" src="docs/images/hero-share-handler.gif" width="300">
+  </picture>
+</p>
 
 https://github.com/user-attachments/assets/2ea06de5-6832-4e0c-ad48-430f375d8b72
-
-> The animation at the top is a screen recording from a phone.
 
 ## Highlights
 
@@ -156,13 +161,9 @@ The full feature tour lives in the [user guide](docs/user-guide.md).
 
 ## Screenshots
 
-The pipeline editor below is a capture from a phone running the app. The other
-three are rendered at 1080 × 2400 from a Roborazzi baseline
-(`./gradlew :catalog:recordRoborazziDebug --tests "*HeroSnapshotTest*"`), which
-keeps them and the design-system regression suite in sync — the editor canvas is
-an app screen rather than a design-system component, so it has no baseline to
-render from. Hover over (or tap) an image to see the dark variant via your
-browser's `prefers-color-scheme`.
+These images are from upstream Knotwork and illustrate the shared workflow
+concepts. The current Zhiwen screens have their own branding and layout.
+Your browser's light or dark preference selects the matching images.
 
 <table>
   <tr>
@@ -223,49 +224,26 @@ browser's `prefers-color-scheme`.
 
 ## Install
 
-### From Google Play
-
-[**Upstream Knotwork on Google Play**](https://play.google.com/store/apps/details?id=app.knotwork.android)
-— the upstream release channel. Requires Android 14+.
-
-The Play build is the `full` flavour described below. Google Play signs the
-copies it delivers with its own key; the APKs on the Releases page and on
-F-Droid carry a project release key. Android will not update one with the other,
-so moving between Google Play and either of them means making a backup,
-uninstalling, installing from the other channel and restoring the backup.
-Which channel is signed by which key is set out in
-[docs/release.md](docs/release.md#signing-identities-by-channel).
-
-### From F-Droid
-
-[**Upstream Knotwork on F-Droid**](https://f-droid.org/packages/app.knotwork.android/)
-— the `foss` flavour, built by F-Droid from source. Requires Android 14+.
-
-F-Droid publishes a version only when its own build matches the APK on the
-Releases page, and then ships that APK. So the F-Droid copy and the release
-APKs carry the same key and update each other in place. A new version reaches
-F-Droid after the Releases page, once F-Droid's next build has run.
-
 ### From a release build
 
-Grab the latest APK from the
-[**Releases**](https://github.com/xialia-cheng/knotwork/releases) page and install it
-on an Android 14+ device. Two flavours are defined in the repository:
+Install the signed FOSS APK from [GitHub Releases](https://github.com/xialia-cheng/knotwork/releases)
+on an Android 14 or newer arm64 device. The historical `zh-latest` preview
+used the package ID `app.knotwork.android`.
 
-- **`full`** — the standard build, with opt-in Firebase Crashlytics for
-  anonymous crash reporting (off by default, never collects message content).
-- **`foss`** — zero proprietary dependencies and no crash reporting, the build
-  currently published by Zhiwen and used for F-Droid. See
-  [docs/release.md](docs/release.md) § *FOSS / F-Droid build*.
+Current Zhiwen builds use `me.lcfuns.zhiwen` for release and
+`me.lcfuns.zhiwen.debug` for debug. Both can coexist with upstream Knotwork.
+To move chats, pipelines, and settings, export an encrypted backup from the
+old app and restore it in Zhiwen. Verify the restored data before removing the
+old installation. [Backup and restore](docs/user-guide.md#backup--restore)
 
-> **Upgrading from `0.6.0` or earlier requires a clean install.** Those builds
-> were signed with the Android debug keystore; `0.7.0` is the first release
-> signed with a real release key. Android refuses to update an install whose
-> signer changed, so you must uninstall the old build — which clears its local
-> data — before installing `0.7.0`. Export anything you want to keep first.
-> This is a one-time break; later releases update in place.
+Zhiwen's release workflow packages the `foss` APK for GitHub. The `full`
+flavour remains available for development and includes opt-in Firebase
+Crashlytics. [Build and signing details](docs/release.md#signing-identities-by-channel)
 
 ### Build from source
+
+[![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
+[![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
 
 ```bash
 git clone https://github.com/xialia-cheng/knotwork.git
@@ -306,7 +284,7 @@ at all? [docs/faq.md](docs/faq.md) answers both, briefly.
 | Local storage    | Room + DataStore                                        |
 | Backup archive   | Argon2id (Bouncy Castle, MIT) + AES-256-GCM; [format](docs/backup-format.md) |
 | Crash reporting  | Firebase Crashlytics (`full` flavour) / none (`foss`)   |
-| Distribution     | `full` (Play / direct APK) + `foss` (F-Droid, no Google)|
+| Distribution     | GitHub Releases for Zhiwen FOSS APKs                    |
 | Testing          | JUnit + MockK; instrumented suite on an emulator matrix in CI |
 | Architecture tests | Konsist (Clean-Architecture layer guard, in `check`)  |
 
@@ -385,32 +363,22 @@ open in a browser.
 - Security policy and threat model — [SECURITY.md](SECURITY.md).
 - Release notes and version history — [CHANGELOG.md](CHANGELOG.md).
 
-## Pre-release notice
+## Release and compatibility
 
-This project is currently at **version 0.14.0** and is published for review and
-experimentation. Expect rough edges:
+Zhiwen is currently at **version 1.0.1**. Stable releases are distributed
+as signed FOSS APKs through GitHub Releases.
 
-- There are no stability guarantees for the public surface (Kotlin APIs,
-  pipeline JSON schema, settings layout) between versions.
-- On-device storage formats (encrypted preferences, exported pipeline JSON)
-  may still change between versions.
-- **Shared pipeline files are not yet a compatibility contract.** Exports carry
-  a version stamp (`schemaVersion: 1`, `bundleVersion: 1`), but before 1.0 it is
-  only a marker: the format can change without a new stamp, and nothing migrates
-  an old file on import. A file whose stamp does not match is imported on a
-  best-effort basis behind a warning, and every import names the settings it
-  could not read. Keep the original file. From 1.0, a breaking change will mean
-  a new major `schemaVersion` and a migration on import.
-- **Upgrades preserve local data.** Every Room schema-version bump ships with
-  an explicit migration, so an in-place update keeps your chat history,
-  long-term memory, run traces, custom pipelines, and saved presets / prompt
-  templates. (Note: *downgrading* to an older build recreates the database
-  empty — forward migrations cannot be reversed — so export anything you want
-  to keep before installing an older version.)
+- **Pipeline files.** Keep the original JSON. Exports use `schemaVersion: 1`
+  or `bundleVersion: 1`. Imports warn about version mismatches and identify
+  settings they could not read. Future breaking changes to the stable
+  pipeline format will use a new schema version and an import migration.
+- **Local data.** Room migrations preserve local data on in-place upgrades.
+  Before moving from a preview or Debug package, use encrypted backup and
+  restore. Export a backup before downgrading because older builds may
+  recreate the database.
 
-This README describes the `main` branch, which can be ahead of the latest
-release; see *Unreleased* in [CHANGELOG.md](CHANGELOG.md) for what is not
-released yet.
+This README describes `main`. See the *Unreleased* section of the
+[CHANGELOG.md](CHANGELOG.md) for changes since the latest version.
 
 ## License
 

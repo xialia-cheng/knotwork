@@ -1,4 +1,4 @@
-<!-- translation of docs/troubleshooting.md, sha256 88b53f95d9cbc91fff52e18822221d4d1f4ee5b4b359e77d34aff0db499cc377 -->
+<!-- translation of docs/troubleshooting.md, sha256 b59ce4b60dff38ea2217d431b216e108f83debb3dc1d78ed53b1ee18be924afa -->
 <!-- en: troubleshooting -->
 # 故障排查
 
@@ -31,7 +31,7 @@
 - [触发器没有触发](#a-trigger-didnt-fire)
 - [记忆搜索找不到明显存在的条目](#memory-search-isnt-finding-an-obvious-entry)
 - [启动时出现“无法解锁你的数据”](#your-data-cant-be-unlocked-appears-at-startup)
-- [覆盖安装 Google Play 版本失败](#installing-over-a-copy-from-google-play-fails)
+- [从 Knotwork 或旧预览版迁移](#moving-from-knotwork-or-an-earlier-preview)
 - [模型下载在五小时后暂停](#a-model-download-paused-after-five-hours)
 - [下载的模型校验和不匹配](#a-downloaded-model-did-not-match-its-checksum)
 
@@ -217,29 +217,20 @@
 在这种状态下，应用绝不会自动删除或重新加密你的数据：没有原始密钥，数据库内容无法恢
 复，因此要不要清空始终由你决定。
 
-<!-- en: installing-over-a-copy-from-google-play-fails -->
-## 覆盖安装 Google Play 版本失败
+<!-- en: moving-from-knotwork-or-an-earlier-preview -->
+## 从 Knotwork 或旧预览版迁移
 
-在已经从 Google Play 装过它的设备上，安装 GitHub 的发布版 APK，或 F-Droid 的织问，
-会以“应用未安装”或“软件包与现有软件包冲突”之类的错误停下；具体措辞取决于 Android 版本
-和执行安装的应用。反过来也一样：从发布版 APK 或 F-Droid 安装的副本，无法从 Google Play
-更新。
+当前织问的正式版和调试版包名分别为 `me.lcfuns.zhiwen` 和
+`me.lcfuns.zhiwen.debug`。原版 Knotwork 和历史 `zh-latest` 预览版使用
+`app.knotwork.android`。可以同时保留两个应用，通过加密备份迁移数据。
 
-两个文件都没有坏。Google Play 用与 GitHub 发布版和 F-Droid 不同的密钥给应用签名
-（[各渠道的签名身份](release.md#signing-identities-by-channel)），而 Android 只会用同一签
-名者的副本来更新应用。要切换渠道：
+1. 在旧应用打开 **设置 → 隐私 → 备份与恢复 → 备份…**，把文件保存到织问可访问的位置，例如下载目录。
+   [备份说明](user-guide.md#backup--restore)
+2. 在织问的 **备份与恢复** 中选择 **从文件恢复…**，打开备份、输入密码，核对预览后确认。
+3. 重启后检查聊天、流程和设置，并按需重新下载模型。在确认数据完整前保留旧应用。
 
-1. 做备份：设置 → 隐私 → **备份与恢复** → **备份…**——[做法](user-guide.md#backup--restore)。
-   勾选**包含 API 密钥与登录信息**，把密钥一并带上，并把文件存到卸载碰不到的地方——下载
-   文件夹、存储卡或云端硬盘。
-2. 卸载应用。这会删掉它在设备上保存的一切，包括已下载的模型。
-3. 从另一个渠道安装，打开**备份与恢复** → **从文件恢复…**，选择备份文件，输入它的密码并
-   确认。应用重启后，从它显示的列表里重新下载模型。
-
-你安装的版本必须能读取该备份。来自更新发布版的备份可以恢复，除非那个发布版改动了备份
-格式或数据库；那时恢复会被拒绝，并要求你先更新。Google Play 在更新审核期间可能落后于
-Releases 页面，F-Droid 则要等下一次构建跑完才跟上，所以在卸载之前，先确认另一个渠道提
-供的是同一个发布版或更新的版本。
+同包名的覆盖更新需要兼容的签名和版本。若织问无法读取较新的备份格式，请使用支持该格式的织问版本。
+[签名标识](release.md#signing-identities-by-channel)
 
 <!-- en: a-model-download-paused-after-five-hours -->
 ## 模型下载在五小时后暂停

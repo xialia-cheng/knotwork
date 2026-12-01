@@ -73,4 +73,5 @@
         <item quantity="many">Сохранено %1$d записей</item>
         <item quantity="other">Сохранено %1$d записи</item>
     </plurals>
+    <string name="common_import_too_large">Размер файла превышает лимит импорта (%1$s).</string>
 </resources>

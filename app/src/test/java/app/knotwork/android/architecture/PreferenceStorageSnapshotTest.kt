@@ -141,6 +141,7 @@ class PreferenceStorageSnapshotTest {
         val EXPECTED_KEYS = mapOf(
             "active_embedding_provider_id" to "string",
             "allowed_http_domains" to "string",
+            "appearance_classic_fonts" to "boolean",
             "appearance_custom_color" to "int",
             "appearance_mode" to "string",
             "appearance_preset" to "string",

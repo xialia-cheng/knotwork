@@ -21,14 +21,18 @@ import app.knotwork.android.domain.repositories.PowerStateRepository
 import app.knotwork.android.domain.services.MemoryReembedScheduler
 import app.knotwork.android.domain.usecases.AgentOrchestratorUseCase
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Provider
 
 /**
  * Foreground service that keeps the Agent (and LiteRT-ML engine) alive in memory
@@ -42,19 +46,19 @@ class AgentForegroundService : Service() {
      * Use case for managing the global state and execution flow of the agent.
      */
     @Inject
-    lateinit var agentOrchestratorUseCase: AgentOrchestratorUseCase
+    lateinit var agentOrchestratorUseCase: Provider<AgentOrchestratorUseCase>
 
     /**
      * The engine responsible for local LLM inference.
      */
     @Inject
-    lateinit var llmEngine: LlmInferenceEngine
+    lateinit var llmEngine: Provider<LlmInferenceEngine>
 
     /**
      * Repository for managing device power state and keeping the CPU awake.
      */
     @Inject
-    lateinit var powerStateRepository: PowerStateRepository
+    lateinit var powerStateRepository: Provider<PowerStateRepository>
 
     /**
      * Re-arms the background memory re-embed pass on startup when chunks remain
@@ -62,11 +66,14 @@ class AgentForegroundService : Service() {
      * `MainActivity` ever being created.
      */
     @Inject
-    lateinit var memoryReembedScheduler: MemoryReembedScheduler
+    lateinit var memoryReembedScheduler: Provider<MemoryReembedScheduler>
 
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
-    private lateinit var idleManager: AgentIdleManager
-    private lateinit var powerManager: AgentPowerManager
+
+    @VisibleForTesting
+    internal var dependencyDispatcher: CoroutineDispatcher = Dispatchers.Default
+
+    private var runningEngine: LlmInferenceEngine? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
     /**
@@ -145,26 +152,56 @@ class AgentForegroundService : Service() {
         wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
 
-        idleManager = AgentIdleManager(
-            scope = serviceScope,
-            engine = llmEngine,
-            agentState = agentOrchestratorUseCase.globalState,
-        )
-        idleManager.startObserving()
+        serviceScope.launch {
+            val runtime = try {
+                // The service has already met Android's foreground deadline. Building
+                // the agent graph can now run without blocking the first input frame.
+                withContext(dependencyDispatcher) {
+                    AgentRuntime(
+                        engine = llmEngine.get(),
+                        orchestrator = agentOrchestratorUseCase.get(),
+                        powerState = powerStateRepository.get(),
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Agent foreground service failed to initialize")
+                demoteForeground()
+                stopSelf()
+                return@launch
+            }
+            startObserving(runtime)
+        }
 
-        powerManager = AgentPowerManager(
-            scope = serviceScope,
-            powerStateRepository = powerStateRepository,
-            engine = llmEngine,
-        )
-        powerManager.startObserving()
+        // Also re-arm on a headless OS restart. This work is independent of the
+        // service's notification and inference observers.
+        serviceScope.launch(Dispatchers.IO) {
+            try {
+                memoryReembedScheduler.get().rearmIfPending()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Could not re-arm memory re-embedding")
+            }
+        }
+    }
 
-        // Self-heal the import re-embed pass even when the process is brought up
-        // via the service rather than MainActivity (e.g. an OS service restart).
-        serviceScope.launch(Dispatchers.IO) { memoryReembedScheduler.rearmIfPending() }
+    private fun startObserving(runtime: AgentRuntime) {
+        runningEngine = runtime.engine
+        AgentIdleManager(
+            scope = serviceScope,
+            engine = runtime.engine,
+            agentState = runtime.orchestrator.globalState,
+        ).startObserving()
+        AgentPowerManager(
+            scope = serviceScope,
+            powerStateRepository = runtime.powerState,
+            engine = runtime.engine,
+        ).startObserving()
 
         serviceScope.launch {
-            agentOrchestratorUseCase.globalState.collectLatest { state ->
+            runtime.orchestrator.globalState.collectLatest { state ->
                 updateForegroundPresence(state)
                 when (state) {
                     is AgentOrchestratorState.Loading,
@@ -393,8 +430,12 @@ class AgentForegroundService : Service() {
         isRunning = false
         releaseWakeLock()
         serviceScope.cancel()
-        if (llmEngine.isInitialized) {
-            llmEngine.close()
-        }
+        runningEngine?.let { if (it.isInitialized) it.close() }
     }
+
+    private data class AgentRuntime(
+        val engine: LlmInferenceEngine,
+        val orchestrator: AgentOrchestratorUseCase,
+        val powerState: PowerStateRepository,
+    )
 }

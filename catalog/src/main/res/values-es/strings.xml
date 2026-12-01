@@ -841,6 +841,9 @@
     <string name="knotwork_trigger_interval_hours">%1$d h</string>
     <string name="knotwork_trigger_interval_minutes">%1$d min</string>
     <string name="appearance_title">Apariencia</string>
+    <string name="appearance_font">Fuente de la interfaz</string>
+    <string name="appearance_font_system">Fuente del sistema</string>
+    <string name="appearance_font_classic">Fuentes originales</string>
     <string name="appearance_source">Origen del color</string>
     <string name="appearance_wallpaper">Fondo de pantalla</string>
     <string name="appearance_presets">Preajustes</string>

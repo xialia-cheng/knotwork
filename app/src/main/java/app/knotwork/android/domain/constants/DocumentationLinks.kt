@@ -75,7 +75,7 @@ object DocumentationLinks {
             path = "docs/troubleshooting.md",
             anchor = null,
             delivery = Delivery.BUNDLED,
-            lineCount = 343,
+            lineCount = 331,
             sectionCount = 15,
         ),
         Entry(

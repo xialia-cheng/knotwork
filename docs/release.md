@@ -4,10 +4,9 @@ This document captures how the on-device agent is built, signed, and shipped
 for distribution. It is intentionally a single-page playbook — every step
 should be runnable verbatim from a clean checkout.
 
-> **织问 distribution:** only the FOSS APK is currently built and published.
-> No AAB is published, and the release workflow does not use
-> `GOOGLE_SERVICES_JSON_BASE64`. The upstream `full` flavour and placeholder
-> configuration remain in the repository for future upstream merges.
+> **Zhiwen distribution.** The release workflow packages a FOSS APK for
+> GitHub Releases. The upstream `full` flavour and placeholder configuration
+> remain available for development and upstream merges.
 
 ## 1. Variants at a glance
 
@@ -18,7 +17,7 @@ product-flavour dimension** with two flavours, so a full build variant is
 | Flavour | Crash reporting          | Google/Firebase dependency | Intended channel        |
 |---------|--------------------------|----------------------------|-------------------------|
 | `full`  | Firebase Crashlytics (opt-in) | yes (`fullImplementation`) | Retained upstream variant; not published by 织问 |
-| `foss`  | none (no-op)             | no Firebase SDK | 织问 FOSS APK (§8) |
+| `foss`  | none (no-op)             | no Firebase SDK | Zhiwen GitHub FOSS APK (§8) |
 
 `full` is the default flavour (`isDefault = true`), so plain commands and
 Android Studio's variant selector resolve to it.
@@ -127,25 +126,22 @@ fallback. That was acceptable for the pre-release sideload channel because:
 - a leaked debug-keystore signature cannot impersonate a Play Store
   upload — Play Store rejects debug-signed AABs.
 
-The first release-signed build will use a different signer than the historical
-debug-signed builds, so an in-place upgrade from a debug-signed install will be
-rejected with a signature mismatch — see *Install* in
-[README.md](../README.md#from-a-release-build). Plan for a clean install at that
-transition.
+A first signed build with a different signer cannot update a debug-signed APK
+under the same package ID. Current Zhiwen Debug and release builds have
+separate application IDs and can be installed side by side. Move your data
+through a compatible encrypted backup. [Installation guide](../README.md#from-a-release-build)
 
 ### Signing identities by channel
 
-| Channel         | Flavour        | Signed with |
-|-----------------|----------------|-------------|
-| GitHub Releases | `foss` | This project's release key. |
-| F-Droid         | `foss`         | A possible future channel; distribution and signing must be independently verified. |
-| Google Play     | — | 织问 does not currently publish an AAB. |
+| Build | Android package ID | Signer |
+| --- | --- | --- |
+| Zhiwen FOSS release on GitHub | `me.lcfuns.zhiwen` | Zhiwen release key |
+| Zhiwen Debug | `me.lcfuns.zhiwen.debug` | Debug or test key |
+| Upstream Knotwork and historical `zh-latest` preview | `app.knotwork.android` | Depends on the original distribution |
 
-Android updates an installed app only with a copy from the same signer. So the
-GitHub FOSS APKs and F-Droid builds update each other in place only when signed
-with the same key and using the same applicationId. Between Google Play and either of them there is no update path:
-switching means uninstalling first, which deletes the app's local data — see
-[troubleshooting.md](troubleshooting.md#installing-over-a-copy-from-google-play-fails).
+An in-place upgrade requires the same package ID and a compatible signing
+identity. Upstream Knotwork's Google Play and F-Droid channels belong to the
+original project. [Migration guide](troubleshooting.md#moving-from-knotwork-or-an-earlier-preview)
 
 ### Generating the release keystore
 
@@ -177,12 +173,8 @@ RELEASE_KEY_ALIAS=agent-release
 RELEASE_KEY_PASSWORD=••••••
 ```
 
-Google Play re-signs what it distributes. The AAB uploaded to Play is signed
-with the release key, which Play Console records as the upload key; the APKs
-Play delivers are signed with keys Play holds. They do not change from one
-release to the next — replacing them is a separate key upgrade in Play Console.
-Which channel carries which key is set out in *Signing identities by channel*
-above.
+Back up the Zhiwen release keystore and its credentials securely. The
+release APKs on GitHub use that signing identity for future upgrades.
 
 ### Provisioning the keystore in CI
 
@@ -428,7 +420,7 @@ The instructions in this section describe the retained upstream full variant.
 The AAB is the format Play Store wants; per-device APKs delivered through
 Play Store are smaller than `app-full-release.apk` because they only ship the
 ABI + density resources the target device needs. Only the `full` flavour has an
-AAB build — the `foss` flavour goes to F-Droid as an APK (§8).
+AAB build inherited from upstream. Zhiwen distributes the `foss` APK on GitHub (§8).
 
 To inspect what Play Store would deliver to a specific device:
 
@@ -581,8 +573,8 @@ behaviourally identical apart from crash reporting.
 ### Known residuals (out of scope for the crash-reporting split)
 
 Removing Crashlytics/Analytics is the blocker this flavour split targets. Two
-items are inherent to the product, not to crash reporting, and F-Droid accepted
-the app with both:
+items are part of the shared product design. F-Droid accepted both in the
+upstream Knotwork package.
 
 - **`com.google.firebase:firebase-encoders{,-json,-proto}`** still appear on the
   `foss` classpath. They are **not** the telemetry SDK — they are Apache-2.0
@@ -625,7 +617,7 @@ the app with both:
   wrong, and the distinction matters: the question was never the licence but
   whether F-Droid accepts a prebuilt binary under its allowance for
   freely-licensed artefacts from trusted Maven repositories, Google Maven
-  included. It does: the app is on F-Droid with these libraries.) The `foss`
+  included. The upstream Knotwork package includes these libraries.) The `foss`
   release APK contains exactly five native libraries — `liblitertlm_jni.so`,
   `libmediapipe_tasks_jni.so`, `libsqlcipher.so`, `libandroidx.graphics.path.so`
   and `libdatastore_shared_counter.so` — all from freely-licensed upstreams.
@@ -682,11 +674,9 @@ JDK vendor, have all 277 entries CRC-identical. Before these changes, the
 published 0.10.1 APK and a local build of its commit differed in 5 of 278
 entries (`classes.dex`, the baseline profile and three native libraries).
 
-Zhiwen is on F-Droid as a reproducible build: F-Droid builds each tag,
-compares its build with `knotwork-<version>-foss-release.apk` from the GitHub
-release, and publishes that APK, signed with this project's key. For 0.12.0 the
-file F-Droid serves has the same SHA-256 as the GitHub asset. A tag whose APK it
-cannot reproduce is not published on F-Droid at all.
+The upstream Knotwork project uses this reproducible-build setup for its
+F-Droid package. Zhiwen retains the build configuration and uses GitHub for
+its own FOSS releases. [Upstream Knotwork](https://github.com/alexeyw/knotwork)
 
 F-Droid strips signing configuration from the build script before it builds, so
 its build comes out unsigned. Its rule for the assignment deletes only a
@@ -765,9 +755,10 @@ libraries and signer against `RELEASE_CERT_SHA256`, then attaches the APK and
 as a workflow artefact for 90 days. No AAB is built or published and no
 `GOOGLE_SERVICES_JSON_BASE64` secret is used.
 
-The FOSS asset is named `knotwork-<version>-foss-release.apk`. Upstream F-Droid
-recipes may depend on that name (§8); this does not assert that 织问 is
-currently published on F-Droid. Draft release assets are not public downloads.
+The Zhiwen FOSS asset is named `zhiwen-<version>-foss-release.apk`. The workflow
+includes `SHA256SUMS.txt`, `LICENSE`, `NOTICE` and the update manifest. The
+historical preview retains its original filename. Draft assets become public
+when the GitHub release is published.
 
 **Publishing**
 
@@ -833,6 +824,18 @@ It still requires the tag to match the declared `versionName`.
 **A tag with a pre-release suffix** (`v0.7.0-rc1`) is marked as a prerelease on
 GitHub and does not become the "Latest" download. A plain `0.x` tag does not —
 pre-1.0 is still the version users are meant to install.
+
+### Manual downloads and mirror link
+
+The About screen opens the GitHub download page in the user's browser. The user
+then downloads the signed APK and confirms installation on Android. A trusted
+mirror download page can be added by setting the repository variable
+`STABLE_UPDATE_MIRROR_URL` to its public HTTPS address before building a release.
+For a local build use `-PstableUpdateMirrorUrl=https://downloads.example.org/zhiwen/`.
+
+Before enabling a mirror link, check that its APK and SHA-256 match the official
+GitHub Release and that a signed-out browser can download it. An empty address
+leaves the mirror entry unavailable while the GitHub download page remains open.
 
 ## 10. Store listing metadata
 

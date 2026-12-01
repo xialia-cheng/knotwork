@@ -91,14 +91,14 @@ jobs:
             echo "signing=release" >> "$GITHUB_OUTPUT"
             echo "package_id=me.lcfuns.zhiwen" >> "$GITHUB_OUTPUT"
             echo "apk_src=app/build/outputs/apk/foss/release/app-foss-release.apk" >> "$GITHUB_OUTPUT"
-            echo "asset_name=knotwork-${version}-nightly-${short_sha}-foss-release.apk" >> "$GITHUB_OUTPUT"
+            echo "asset_name=zhiwen-${version}-nightly-${short_sha}-foss-release.apk" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::Release keystore secrets/RELEASE_CERT_SHA256 are not all configured; building debug-signed fossDebug nightly APK."
             echo "release_signed=false" >> "$GITHUB_OUTPUT"
             echo "signing=debug" >> "$GITHUB_OUTPUT"
             echo "package_id=me.lcfuns.zhiwen.debug" >> "$GITHUB_OUTPUT"
             echo "apk_src=app/build/outputs/apk/foss/debug/app-foss-debug.apk" >> "$GITHUB_OUTPUT"
-            echo "asset_name=knotwork-${version}-nightly-${short_sha}-foss-debug.apk" >> "$GITHUB_OUTPUT"
+            echo "asset_name=zhiwen-${version}-nightly-${short_sha}-foss-debug.apk" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install pinned NDK (release-signed builds)
@@ -206,7 +206,8 @@ jobs:
           rm -rf release-assets
           mkdir -p release-assets
           cp "$APK_SRC" "release-assets/$ASSET_NAME"
-          ( cd release-assets && sha256sum knotwork-* > SHA256SUMS.txt )
+          cp LICENSE NOTICE release-assets/
+          ( cd release-assets && sha256sum "$ASSET_NAME" > SHA256SUMS.txt )
 
           recent_commits="$(git log -n 10 --pretty=format:'- `%h` %s' || true)"
           printf 'Rolling nightly FOSS pre-build from `main` at `%s`.\n\n### Recent commits\n%s\n' \

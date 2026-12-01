@@ -28,7 +28,6 @@ uses-permission android.permission.INTERNET
 uses-permission android.permission.POST_NOTIFICATIONS
 uses-permission android.permission.RECEIVE_BOOT_COMPLETED  # added by androidx.work, not by the app's manifest
 uses-permission android.permission.RECORD_AUDIO
-uses-permission android.permission.REQUEST_INSTALL_PACKAGES
 uses-permission android.permission.WAKE_LOCK
 
 # ── Declared by androidx.core for its non-exported dynamic receivers ─────────
