@@ -26,11 +26,7 @@ import app.knotwork.design.screens.about.AcknowledgmentEntry
  * pull in a heavy dependency and is deferred to a follow-up).
  */
 @Composable
-fun AboutScreen(
-    onBack: () -> Unit,
-    onNavigateToHelp: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun AboutScreen(onBack: () -> Unit, onNavigateToHelp: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val mirrorUrl = BuildConfig.STABLE_UPDATE_MIRROR_URL
     val openDownloadPage: (String) -> Unit = { url ->
