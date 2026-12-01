@@ -341,7 +341,7 @@
     <string name="knotwork_node_provider_picker_note">此处未配置的服务商仍可保存：流程可在其他设备上运行。</string>
     <string name="knotwork_node_provider_hint_cloud">若运行此流程的设备未设置 %1$s，则该节点将失败并说明原因。</string>
     <string name="knotwork_node_provider_hint_engine">若运行此流程的设备未设置 %1$s，则该节点将在设备端模型上运行并在控制台输出一行日志。</string>
-    <string name="knotwork_node_provider_hint_auto">优先使用已配置的 Google、Anthropic、OpenAI、DeepSeek，绝不使用 OpenRouter、Groq 或你自建的服务器。若均未设置，该节点将失败并说明原因。</string>
+    <string name="knotwork_node_provider_hint_auto">优先使用已配置的 Google、Anthropic、OpenAI、DeepSeek，绝不使用 OpenRouter、Groq、GLM、Qwen、Kimi 或你自建的服务器。若均未设置，该节点将失败并说明原因。</string>
     <string name="knotwork_node_provider_group_hosted">托管服务商</string>
     <string name="knotwork_node_provider_group_own">自建服务器</string>
     <string name="knotwork_model_sheet_title">选择模型</string>

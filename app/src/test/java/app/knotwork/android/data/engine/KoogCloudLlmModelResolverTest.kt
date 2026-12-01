@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -79,6 +80,20 @@ class KoogCloudLlmModelResolverTest {
 
         assertEquals("qwen2.5-7b-instruct", model.id)
         assertTrue(model.supports(LLMCapability.OpenAIEndpoint.Completions))
+    }
+
+    @Test
+    fun `given Zhipu, Qwen and Kimi then only Kimi omits temperature capability`() = runTest {
+        val zhipu = resolver(CloudProvider.ZHIPU, "glm-4.7-flash").resolveModel(CloudProvider.ZHIPU) as LLModel
+        val qwen = resolver(CloudProvider.QWEN, "qwen-flash").resolveModel(CloudProvider.QWEN) as LLModel
+        val kimi = resolver(CloudProvider.KIMI, "kimi-k3.1-pro").resolveModel(CloudProvider.KIMI) as LLModel
+
+        assertTrue(zhipu.supports(LLMCapability.OpenAIEndpoint.Completions))
+        assertTrue(zhipu.supports(LLMCapability.Temperature))
+        assertTrue(qwen.supports(LLMCapability.OpenAIEndpoint.Completions))
+        assertTrue(qwen.supports(LLMCapability.Temperature))
+        assertTrue(kimi.supports(LLMCapability.OpenAIEndpoint.Completions))
+        assertFalse(kimi.supports(LLMCapability.Temperature))
     }
 
     @Test

@@ -17,7 +17,8 @@ interface CloudModelCatalog {
      *
      * @param provider The provider.
      * @return The built-in list, or `null` for a provider whose model is typed (or picked from
-     *   the server's own list): OpenRouter, Groq, Ollama and a server the user runs.
+     *   the server's own list): OpenRouter, Groq, GLM, Qwen, Kimi, Ollama and a server the user
+     *   runs.
      */
     fun offeredModels(provider: CloudProvider): List<String>?
 

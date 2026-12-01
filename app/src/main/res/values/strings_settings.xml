@@ -74,10 +74,15 @@
     <string name="settings_key_placeholder_compat" translatable="false" tools:ignore="TypographyDashes">sk-…</string>
     <string name="settings_key_placeholder_openrouter" translatable="false" tools:ignore="TypographyDashes">sk-or-v1-…</string>
     <string name="settings_key_placeholder_groq" translatable="false" tools:ignore="TypographyDashes">gsk_…</string>
+    <string name="settings_key_placeholder_qwen" translatable="false" tools:ignore="TypographyDashes">sk-…</string>
+    <string name="settings_key_placeholder_kimi" translatable="false" tools:ignore="TypographyDashes">sk-…</string>
     <string name="settings_model_label_free">Model id</string>
     <string name="settings_model_placeholder_compat" translatable="false" tools:ignore="TypographyDashes">qwen2.5-7b-instruct</string>
     <string name="settings_model_placeholder_openrouter" translatable="false" tools:ignore="TypographyDashes">meta-llama/llama-3.3-70b-instruct</string>
     <string name="settings_model_placeholder_groq" translatable="false" tools:ignore="TypographyDashes">llama-3.3-70b-versatile</string>
+    <string name="settings_model_placeholder_zhipu" translatable="false" tools:ignore="TypographyDashes">glm-4.7-flash</string>
+    <string name="settings_model_placeholder_qwen" translatable="false" tools:ignore="TypographyDashes">qwen-flash</string>
+    <string name="settings_model_placeholder_kimi" translatable="false" tools:ignore="TypographyDashes">kimi-k3.1-pro</string>
     <string name="settings_model_note_before_test">Type the id, or run Test to choose from the server’s list.</string>
     <string name="settings_model_action_choose">Choose</string>
     <string name="settings_model_note_no_list">This server sent no model list. Type the id it serves.</string>

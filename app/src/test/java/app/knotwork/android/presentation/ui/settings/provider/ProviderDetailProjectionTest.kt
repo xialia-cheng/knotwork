@@ -1,5 +1,6 @@
 package app.knotwork.android.presentation.ui.settings.provider
 
+import app.knotwork.android.data.engine.CloudClientTimeouts
 import app.knotwork.android.data.engine.KoogCloudModelCatalog
 import app.knotwork.android.data.engine.OpenAiCompatibleClients
 import app.knotwork.android.domain.connection.AddressRefusal
@@ -113,17 +114,38 @@ class ProviderDetailProjectionTest {
     }
 
     @Test
-    fun `given OpenRouter and Groq then they show where they send, a required key and a typed model id`() {
-        listOf(ProviderId.OpenRouter to "https://openrouter.ai/api", ProviderId.Groq to "https://api.groq.com/openai")
-            .forEach { (id, address) ->
-                val state = ProviderDetailUiState().toViewState(id, context)
+    fun `fixed compatible providers show where they send, a required key and a typed model id`() {
+        val providers = listOf(
+            ProviderId.OpenRouter,
+            ProviderId.Groq,
+            ProviderId.Zhipu,
+            ProviderId.Qwen,
+            ProviderId.Kimi,
+        )
+        providers.forEach { id ->
+            val address = OpenAiCompatibleClients.settings(id.cloudProvider, null, CloudClientTimeouts.CONFIG).baseUrl
+            val state = ProviderDetailUiState().toViewState(id, context)
 
-                assertEquals(address, state.fixedAddress?.value)
-                assertEquals("required", state.apiKey?.marker)
-                assertEquals("required", state.model.marker)
-                assertTrue("$id's model is typed.", state.model.options.isEmpty())
-                assertNull(state.address)
-            }
+            assertEquals(address, state.fixedAddress?.value)
+            assertEquals("required", state.apiKey?.marker)
+            assertEquals("required", state.model.marker)
+            assertTrue("$id's model is typed.", state.model.options.isEmpty())
+            assertNull(state.address)
+        }
+    }
+
+    @Test
+    fun `domestic hosted providers surface the expected key and model placeholders`() {
+        val zhipu = ProviderDetailUiState().toViewState(ProviderId.Zhipu, context)
+        val qwen = ProviderDetailUiState().toViewState(ProviderId.Qwen, context)
+        val kimi = ProviderDetailUiState().toViewState(ProviderId.Kimi, context)
+
+        assertNull(zhipu.apiKey?.placeholder)
+        assertEquals("glm-4.7-flash", zhipu.model.placeholder)
+        assertEquals("sk-…", qwen.apiKey?.placeholder)
+        assertEquals("qwen-flash", qwen.model.placeholder)
+        assertEquals("sk-…", kimi.apiKey?.placeholder)
+        assertEquals("kimi-k3.1-pro", kimi.model.placeholder)
     }
 
     @Test

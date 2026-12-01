@@ -53,9 +53,10 @@ object CloudStreamEnd {
      * - `ANTHROPIC` — **excluded pending measurement**. The harness could not produce a
      *   stream its parser accepts, so there is no evidence either way, and a guess here
      *   is exactly the failure mode this check exists to avoid.
-     * - `OPENROUTER` / `GROQ` / `OPENAI_COMPATIBLE` — **excluded pending measurement**. The
-     *   stream parser is OpenAI's, but the signal is the server's: a server that omits the
-     *   finish reason would have every healthy answer discarded as cut off.
+     * - `OPENROUTER` / `GROQ` / `OPENAI_COMPATIBLE` / `ZHIPU` / `QWEN` / `KIMI` —
+     *   **excluded pending measurement**. The stream parser is OpenAI's, but the signal is
+     *   the server's: a server that omits the finish reason would have every healthy answer
+     *   discarded as cut off.
      *
      * @param provider The provider that answers.
      * @param model The model it answers with.
@@ -67,7 +68,9 @@ object CloudStreamEnd {
         CloudProvider.ANTHROPIC, CloudProvider.OLLAMA -> false
         // Same client as OpenAI, but whether each *server* sends the finish reason is what
         // matters, and none has been measured yet; off until the device check says otherwise.
-        CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE -> false
+        CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE,
+        CloudProvider.ZHIPU, CloudProvider.QWEN, CloudProvider.KIMI,
+        -> false
     }
 
     /**

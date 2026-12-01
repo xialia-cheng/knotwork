@@ -2,13 +2,18 @@ package app.knotwork.android.data.engine
 
 import ai.koog.http.client.KoogHttpClient
 import ai.koog.http.client.ktor.KtorKoogHttpClient
+import ai.koog.prompt.dsl.prompt
+import ai.koog.prompt.llm.LLModel
+import ai.koog.prompt.streaming.StreamFrame
 import app.knotwork.android.data.engine.retry.CloudRetryWrapper
+import app.knotwork.android.data.engine.retry.RetryAfterSlot
 import app.knotwork.android.domain.connection.AddressRefusal
 import app.knotwork.android.domain.connection.ConnectionCheckResult
 import app.knotwork.android.domain.connection.ConnectionFailure
 import app.knotwork.android.domain.connection.ConnectionRefusal
 import app.knotwork.android.domain.connection.ProviderConnectionDraft
 import app.knotwork.android.domain.models.CloudProvider
+import app.knotwork.android.domain.repositories.ApiKeyRepository
 import app.knotwork.android.domain.repositories.NetworkActivityTracker
 import app.knotwork.android.domain.repositories.NetworkSettings
 import io.mockk.every
@@ -17,6 +22,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
@@ -393,6 +399,63 @@ class KoogProviderConnectionCheckerTest {
         checker(routeHosted = true).check(CloudProvider.GROQ, ProviderConnectionDraft("gsk-x", null))
 
         assertEquals("/openai/v1/models", server.taken().target)
+    }
+
+    @Test
+    fun `domestic hosted providers use their own paths for model discovery and streamed chat`() = bounded {
+        approved.value = setOf(origin)
+        val cases = listOf(
+            Triple(CloudProvider.ZHIPU, "/api/paas/v4", "glm-4.7-flash"),
+            Triple(CloudProvider.QWEN, "/compatible-mode/v1", "qwen-flash"),
+            Triple(CloudProvider.KIMI, "/v1", "kimi-k3.1-pro"),
+        )
+        val transport = Rerouting(
+            KoogTransportFactory(
+                KtorKoogHttpClient.Factory(),
+                RetryAfterSlot(),
+                ModelNetworkGate(networkSettings).hopRule(),
+            ),
+            origin,
+        )
+        val checker = checker(routeHosted = true)
+        for ((provider, path, modelId) in cases) {
+            val secret = "fixture-${provider.id}"
+            server.enqueue(json("""{"data":[{"id":"$modelId"}]}"""))
+            val result = checker.check(provider, ProviderConnectionDraft(secret, null))
+            assertEquals(ConnectionCheckResult.Reachable(listOf(modelId)), result)
+            val listing = server.taken()
+            assertEquals("GET", listing.method)
+            assertEquals("$path/models", listing.target)
+            assertEquals("Bearer $secret", listing.headers["Authorization"])
+
+            val keys = mockk<ApiKeyRepository> {
+                every { getModel(provider) } returns flowOf(modelId)
+            }
+            val model = KoogCloudLlmModelResolver(keys, KoogCloudModelCatalog()).resolveModel(provider) as LLModel
+            server.enqueue(
+                MockResponse.Builder().code(200).addHeader("Content-Type", "text/event-stream")
+                    .body(
+                        "data: {\"id\":\"fixture\",\"object\":\"chat.completion.chunk\",\"created\":1," +
+                            "\"model\":\"$modelId\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"," +
+                            "\"content\":\"hello\"},\"finish_reason\":\"stop\"}]}\n\n" +
+                            "data: [DONE]\n\n",
+                    )
+                    .build(),
+            )
+            OpenAiCompatibleClients.client(provider, secret, null, transport).use { client ->
+                val response = client.executeStreaming(prompt("fixture") { user("test") }, model).toList()
+                assertEquals("hello", response.filterIsInstance<StreamFrame.TextDelta>().joinToString("") { it.text })
+            }
+            val chat = server.taken()
+            assertEquals("POST", chat.method)
+            assertEquals("$path/chat/completions", chat.target)
+            assertEquals("Bearer $secret", chat.headers["Authorization"])
+            val body = chat.body?.utf8().orEmpty()
+            assertTrue(body.contains("\"model\":\"$modelId\""))
+            if (provider == CloudProvider.KIMI) {
+                assertFalse("Kimi K3 rejects explicit temperature parameters", body.contains("\"temperature\""))
+            }
+        }
     }
 
     @Test

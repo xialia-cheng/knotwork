@@ -29,6 +29,15 @@ enum class ProviderId(
     /** Groq hosted API. */
     Groq(CloudProvider.GROQ),
 
+    /** Zhipu's hosted GLM API. */
+    Zhipu(CloudProvider.ZHIPU),
+
+    /** Qwen on Alibaba Cloud Model Studio's Beijing endpoint. */
+    Qwen(CloudProvider.QWEN),
+
+    /** Moonshot AI's hosted Kimi API. */
+    Kimi(CloudProvider.KIMI),
+
     /** Self-hosted Ollama instance (typically over Wi-Fi). */
     Ollama(CloudProvider.OLLAMA),
 

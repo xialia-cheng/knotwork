@@ -27,7 +27,16 @@ class AutoProviderTest {
     fun `given keys only for providers outside the order when resolved then auto picks none`() = runTest {
         // Adding a provider must not route every "auto" node's prompt to it the moment its key is saved.
         assertNull(
-            AutoProvider.resolve(keys(CloudProvider.OPENROUTER, CloudProvider.GROQ, CloudProvider.OPENAI_COMPATIBLE)),
+            AutoProvider.resolve(
+                keys(
+                    CloudProvider.OPENROUTER,
+                    CloudProvider.GROQ,
+                    CloudProvider.ZHIPU,
+                    CloudProvider.QWEN,
+                    CloudProvider.KIMI,
+                    CloudProvider.OPENAI_COMPATIBLE,
+                ),
+            ),
         )
         assertEquals(
             listOf(CloudProvider.GOOGLE, CloudProvider.ANTHROPIC, CloudProvider.OPENAI, CloudProvider.DEEPSEEK),

@@ -1,4 +1,4 @@
-<!-- translation of docs/faq.md, sha256 851f00ffcc44a85e45aa0b33cd932d55360511bb4cb53922959114510428130b -->
+<!-- translation of docs/faq.md, sha256 38ee44dc86f80576ad69d80e2ad2ffbc3ea785462bad967e573227a5acf9ec14 -->
 <!-- en: frequently-asked-questions -->
 # Вопросы и ответы
 
@@ -64,21 +64,28 @@ started](user-guide.md#getting-started).
 <!-- en: which-cloud-providers-are-supported -->
 ### Какие облачные провайдеры поддерживаются?
 
-**Облачные сервисы**: OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter и
-Groq, каждый с вашим собственным ключом. **Ваш собственный сервер**: **Ollama** или
-любой сервер с API OpenAI.
+**Облачные сервисы**: OpenAI, Anthropic, Google Gemini, DeepSeek, OpenRouter,
+Groq, GLM (Zhipu), Qwen и Kimi, каждый с вашим собственным ключом. **Ваш
+собственный сервер**: **Ollama** или любой сервер с API OpenAI.
 Все они подключаются только по вашему желанию. Они находятся в
 **Настройки → Модели → Внешние провайдеры**, а **Проверить** на экране каждого
 провайдера проверяет ключ и адрес, не отправляя промпт.
+
+GLM, Qwen и Kimi используют фиксированные адреса в материковом Китае
+(`open.bigmodel.cn`, `dashscope.aliyuncs.com`, `api.moonshot.cn`). Если ваш ключ
+предназначен для международной, региональной или тарифной конечной точки
+(например, `api.z.ai`, `dashscope-intl.aliyuncs.com` или `api.moonshot.ai`),
+используйте **Сервер с API OpenAI** и укажите соответствующий базовый URL.
 
 <!-- en: can-i-point-it-at-my-own-openai-compatible-endpoint -->
 ### Можно ли подключить свой сервер с API OpenAI?
 
 Да: добавьте **Сервер с API OpenAI** и введите его адрес так, как его указывает
 документация сервера, вместе с `/v1` (vLLM, LM Studio и llama.cpp отдают API
-именно там). Ключ необязателен; без него заголовок `Authorization` не
-отправляется. Модель выберите после того, как **Проверить** получит список
-моделей сервера, или введите её идентификатор.
+именно там — так же, как и международные конечные точки GLM, Qwen и Kimi). Ключ
+необязателен; без него заголовок `Authorization` не отправляется. Модель выберите
+после того, как **Проверить** получит список моделей сервера, или введите её
+идентификатор.
 
 <!-- en: my-ollama-server-is-not-on-my-home-network-will-it-work -->
 ### Мой сервер Ollama не в домашней сети. Это сработает?
