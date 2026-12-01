@@ -58,11 +58,11 @@ class AppUpdateCoordinatorImplTest {
         packageId = "me.lcfuns.zhiwen",
         signing = "release",
         assetName = "knotwork-0.15.0-foss-release.apk",
-        assetUrl = "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0/app.apk",
+        assetUrl = "https://github.com/xialia-cheng/zhiwen/releases/download/v0.15.0/app.apk",
         assetSha256 = "a".repeat(64),
         assetSizeBytes = 1000L,
         releaseNotes = "New features",
-        releasePageUrl = "https://github.com/xialia-cheng/knotwork/releases/tag/v0.15.0",
+        releasePageUrl = "https://github.com/xialia-cheng/zhiwen/releases/tag/v0.15.0",
     )
 
     @Before

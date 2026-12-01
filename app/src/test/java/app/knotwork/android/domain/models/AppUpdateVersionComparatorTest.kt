@@ -111,10 +111,10 @@ class AppUpdateVersionComparatorTest {
         packageId = packageId,
         signing = "release",
         assetName = "knotwork-$versionName-foss-release.apk",
-        assetUrl = "https://github.com/xialia-cheng/knotwork/releases/download/v$versionName/app.apk",
+        assetUrl = "https://github.com/xialia-cheng/zhiwen/releases/download/v$versionName/app.apk",
         assetSha256 = "a".repeat(64),
         assetSizeBytes = 1024L,
         releaseNotes = "",
-        releasePageUrl = "https://github.com/xialia-cheng/knotwork/releases/tag/v$versionName",
+        releasePageUrl = "https://github.com/xialia-cheng/zhiwen/releases/tag/v$versionName",
     )
 }

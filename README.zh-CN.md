@@ -20,7 +20,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Kotlin-7652a4?logo=kotlin&amp;logoColor=white" alt="Kotlin">
   <img src="https://img.shields.io/badge/Jetpack%20Compose-4d669a?logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose">
-  <a href="https://github.com/xialia-cheng/knotwork/releases"><img src="https://img.shields.io/github/downloads/xialia-cheng/knotwork/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F&amp;color=4d669a" alt="GitHub 累计下载量"></a>
+  <a href="https://github.com/xialia-cheng/zhiwen/releases"><img src="https://img.shields.io/github/downloads/xialia-cheng/zhiwen/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F&amp;color=4d669a" alt="GitHub 累计下载量"></a>
 </p>
 
 <p align="center">
@@ -41,11 +41,11 @@
 
 ## 下载与更新
 
-打开 [GitHub 最新正式版](https://github.com/xialia-cheng/knotwork/releases/latest)，在 **Assets** 下载
+打开 [GitHub 最新正式版](https://github.com/xialia-cheng/zhiwen/releases/latest)，在 **Assets** 下载
 `zhiwen-<版本>-foss-release.apk`。同页提供 SHA-256 校验文件和许可证。安装包适用于 Android 14 及以上的 arm64 设备。
 
 更新时在浏览器下载安装包，再在 Android 安装页面确认。应用内可从 **更多 → 关于 → 应用更新** 打开 GitHub 下载页。配置了镜像地址的构建也会显示对应的浏览器入口。
-[安装与迁移](#从-github-安装) · [使用反馈](https://github.com/xialia-cheng/knotwork/discussions)
+[安装与迁移](#从-github-安装) · [使用反馈](https://github.com/xialia-cheng/zhiwen/discussions)
 
 ## 织问是什么
 
@@ -102,7 +102,7 @@
 ## 截图
 
 以下截图实拍自 Android 16 模拟器上的织问简体中文界面。浏览器会按浅色或深色偏好显示对应截图。
-[截图所用源码](https://github.com/xialia-cheng/knotwork/commit/7688b22234bda5a3c954b794dcd3980af3ab60c4)
+[截图所用源码](https://github.com/xialia-cheng/zhiwen/commit/7688b22234bda5a3c954b794dcd3980af3ab60c4)
 
 <table>
   <tr>
@@ -151,7 +151,7 @@
 
 ### 从 GitHub 安装
 
-织问的安装包通过 [GitHub Releases](https://github.com/xialia-cheng/knotwork/releases) 分发。
+织问的安装包通过 [GitHub Releases](https://github.com/xialia-cheng/zhiwen/releases) 分发。
 历史预览 `zh-latest` 使用包名 `app.knotwork.android`。正式版请下载发布页中的 FOSS APK。
 
 当前织问的正式包名是 `me.lcfuns.zhiwen`，调试包名是 `me.lcfuns.zhiwen.debug`。它们都可以与原版 Knotwork 并存。
@@ -161,12 +161,12 @@
 
 ### 源码构建
 
-[![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
-[![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
+[![Check](https://github.com/xialia-cheng/zhiwen/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/zhiwen/actions/workflows/check.yml)
+[![Instrumented](https://github.com/xialia-cheng/zhiwen/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/zhiwen/actions/workflows/instrumented.yml)
 
 ```bash
-git clone https://github.com/xialia-cheng/knotwork.git
-cd knotwork
+git clone https://github.com/xialia-cheng/zhiwen.git
+cd zhiwen
 ./gradlew :app:assembleFossDebug
 adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 ```
@@ -239,7 +239,7 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 
 ## 版本与兼容性
 
-`main` 分支的源码版本为 **1.1.1**，页首徽章显示的是源码版本。已公开的最新签名 FOSS APK 以 [GitHub 最新正式版](https://github.com/xialia-cheng/knotwork/releases/latest) 为准。
+`main` 分支的源码版本为 **1.1.1**，页首徽章显示的是源码版本。已公开的最新签名 FOSS APK 以 [GitHub 最新正式版](https://github.com/xialia-cheng/zhiwen/releases/latest) 为准。
 
 - **保留流程原件**。导出文件带有 `schemaVersion: 1` 或 `bundleVersion: 1`。导入时会提示版本差异及无法读取的字段。今后的破坏性格式变更将使用新版本号并提供导入迁移。
 - **升级与备份**。数据库升级使用显式迁移来保留聊天记录、记忆、流程和运行轨迹。降级到使用旧版数据库格式的构建时，应用会重建空数据库。降级前请先导出加密备份。
@@ -248,4 +248,4 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 
 ## 开源许可证
 
-织问按 **Apache License 2.0** 开源。欢迎通过 [GitHub Discussions](https://github.com/xialia-cheng/knotwork/discussions) 交流使用体验。 [许可证全文](LICENSE) · [版权与第三方声明](NOTICE)
+织问按 **Apache License 2.0** 开源。欢迎通过 [GitHub Discussions](https://github.com/xialia-cheng/zhiwen/discussions) 交流使用体验。 [许可证全文](LICENSE) · [版权与第三方声明](NOTICE)

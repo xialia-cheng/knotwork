@@ -37,8 +37,8 @@ live in [SECURITY.md](SECURITY.md); per-feature behaviour is described in the
 Zhiwen is an independent open-source project. There is no company, no
 data-processing infrastructure, and no analytics back end behind it.
 
-- Source code: <https://github.com/xialia-cheng/knotwork>
-- General privacy questions: <https://github.com/xialia-cheng/knotwork/discussions>.
+- Source code: <https://github.com/xialia-cheng/zhiwen>
+- General privacy questions: <https://github.com/xialia-cheng/zhiwen/discussions>.
   Leave personal data out of public posts.
 - Security reports: the private advisory channel described in
   [SECURITY.md](SECURITY.md#reporting-a-vulnerability) — not the public tracker above,
@@ -383,7 +383,7 @@ runs while the phone is charging and idle, deletes it once it is an hour old.
 ### 3.11 App update checks (GitHub Releases)
 
 The app includes an in-app updater (accessible from **More → About**) that
-checks `github.com` and `api.github.com` under `xialia-cheng/knotwork` for
+checks `github.com` and `api.github.com` under `xialia-cheng/zhiwen` for
 newer Stable or Nightly releases. By default the app checks once every 6 hours
 on launch after onboarding completes, sending no device identifier, account, or
 conversation data — only the standard HTTP GET request with a `Knotwork/<version>
@@ -521,7 +521,7 @@ repository, so any change can be diffed.
 
 ## 10. Contact
 
-Use [GitHub Discussions](https://github.com/xialia-cheng/knotwork/discussions)
+Use [GitHub Discussions](https://github.com/xialia-cheng/zhiwen/discussions)
 for general questions about this policy. Share only information suitable for a
 public post. Follow the private reporting instructions in
 [SECURITY.md](SECURITY.md#reporting-a-vulnerability) for suspected vulnerabilities.

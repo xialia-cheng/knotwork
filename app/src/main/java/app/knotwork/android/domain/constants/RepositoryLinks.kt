@@ -23,7 +23,7 @@ package app.knotwork.android.domain.constants
 object RepositoryLinks {
 
     /** Canonical public repository URL, without a trailing slash. */
-    const val REPOSITORY_URL: String = "https://github.com/xialia-cheng/knotwork"
+    const val REPOSITORY_URL: String = "https://github.com/xialia-cheng/zhiwen"
 
     /** The branch legal documents resolve on — always the current edition. */
     const val DEFAULT_BRANCH: String = "main"
@@ -73,7 +73,7 @@ object RepositoryLinks {
     private val LEGAL_DOCUMENTS = setOf("PRIVACY.md", "LICENSE", "LICENSE.md")
 
     /** GitHub REST API base URL for this repository. */
-    const val GITHUB_API_REPOSITORY_URL: String = "https://api.github.com/repos/xialia-cheng/knotwork"
+    const val GITHUB_API_REPOSITORY_URL: String = "https://api.github.com/repos/xialia-cheng/zhiwen"
 
     /** Rolling pre-release tag pushed on commits to `main`. */
     const val NIGHTLY_RELEASE_TAG: String = "nightly"

@@ -134,7 +134,7 @@ class AppUpdateRepositoryImplTest {
             {
               "tag_name": "v0.15.0",
               "draft": false,
-              "html_url": "https://github.com/xialia-cheng/knotwork/releases/tag/v0.15.0",
+              "html_url": "https://github.com/xialia-cheng/zhiwen/releases/tag/v0.15.0",
               "body": "API notes",
               "assets": [
                 {
@@ -242,6 +242,6 @@ class AppUpdateRepositoryImplTest {
         assetSha256 = sha256,
         assetSizeBytes = size,
         releaseNotes = "",
-        releasePageUrl = "https://github.com/xialia-cheng/knotwork/releases/tag/v0.15.0",
+        releasePageUrl = "https://github.com/xialia-cheng/zhiwen/releases/tag/v0.15.0",
     )
 }

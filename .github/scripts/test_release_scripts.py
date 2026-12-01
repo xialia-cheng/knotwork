@@ -69,7 +69,7 @@ class WriteManifestTest(unittest.TestCase):
                     "--apk-path",
                     str(apk),
                     "--asset-url",
-                    "https://github.com/xialia-cheng/knotwork/releases/download/v0.14.0/zhiwen-0.14.0-foss-release.apk",
+                    "https://github.com/xialia-cheng/zhiwen/releases/download/v0.14.0/zhiwen-0.14.0-foss-release.apk",
                     "--changelog-file",
                     str(changelog),
                     "--output",
@@ -105,15 +105,15 @@ class SendWebhookTest(unittest.TestCase):
             "shortSha": "abc1234",
             "signing": "debug",
             "assetName": "knotwork-0.14.0-nightly-abc1234-foss-debug.apk",
-            "assetUrl": "https://github.com/xialia-cheng/knotwork/releases/download/nightly/a.apk",
+            "assetUrl": "https://github.com/xialia-cheng/zhiwen/releases/download/nightly/a.apk",
             "assetSha256": "deadbeef" * 8,
             "assetSizeBytes": 10 * 1024 * 1024,
         }
         discord = send_webhook.build_webhook_payload(
             webhook_url="https://discord.com/api/webhooks/1/tok",
             manifest=manifest,
-            release_url="https://github.com/xialia-cheng/knotwork/releases/tag/nightly",
-            repository="xialia-cheng/knotwork",
+            release_url="https://github.com/xialia-cheng/zhiwen/releases/tag/nightly",
+            repository="xialia-cheng/zhiwen",
             draft=False,
         )
         self.assertIn("content", discord)
@@ -121,15 +121,15 @@ class SendWebhookTest(unittest.TestCase):
             webhook_url="https://open.feishu.cn/open-apis/bot/v2/hook/abc",
             manifest=manifest,
             release_url="",
-            repository="xialia-cheng/knotwork",
+            repository="xialia-cheng/zhiwen",
             draft=False,
         )
         self.assertEqual(feishu["msg_type"], "text")
         generic = send_webhook.build_webhook_payload(
             webhook_url="https://example.com/hook",
             manifest=manifest,
-            release_url="https://github.com/xialia-cheng/knotwork/releases/tag/nightly",
-            repository="xialia-cheng/knotwork",
+            release_url="https://github.com/xialia-cheng/zhiwen/releases/tag/nightly",
+            repository="xialia-cheng/zhiwen",
             draft=False,
         )
         self.assertEqual(generic["event"], "release_published")
@@ -177,7 +177,7 @@ class SendWebhookTest(unittest.TestCase):
                     "--manifest",
                     str(manifest_path),
                     "--repository",
-                    "xialia-cheng/knotwork",
+                    "xialia-cheng/zhiwen",
                 ],
                 env=env_without,
                 check=True,
@@ -199,9 +199,9 @@ class SendWebhookTest(unittest.TestCase):
                         "--manifest",
                         str(manifest_path),
                         "--repository",
-                        "xialia-cheng/knotwork",
+                        "xialia-cheng/zhiwen",
                         "--release-url",
-                        "https://github.com/xialia-cheng/knotwork/releases/tag/nightly",
+                        "https://github.com/xialia-cheng/zhiwen/releases/tag/nightly",
                         "--strict",
                     ],
                     env=env_with,

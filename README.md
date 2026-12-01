@@ -20,7 +20,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Kotlin-7652a4?logo=kotlin&amp;logoColor=white" alt="Kotlin">
   <img src="https://img.shields.io/badge/Jetpack%20Compose-4d669a?logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose">
-  <a href="https://github.com/xialia-cheng/knotwork/releases"><img src="https://img.shields.io/github/downloads/xialia-cheng/knotwork/total?label=Downloads&amp;color=4d669a" alt="GitHub release downloads"></a>
+  <a href="https://github.com/xialia-cheng/zhiwen/releases"><img src="https://img.shields.io/github/downloads/xialia-cheng/zhiwen/total?label=Downloads&amp;color=4d669a" alt="GitHub release downloads"></a>
 </p>
 
 <p align="center">
@@ -41,14 +41,14 @@
 
 ## Downloads and updates
 
-Open the [latest stable release](https://github.com/xialia-cheng/knotwork/releases/latest) and download the signed
+Open the [latest stable release](https://github.com/xialia-cheng/zhiwen/releases/latest) and download the signed
 `zhiwen-<version>-foss-release.apk` under **Assets**. The release also has the
 SHA-256 checksum and license files. The APK requires Android 14 or newer on arm64.
 
 Download updates in a browser and confirm installation in Android. In the app,
 open **More → About → Software updates** for the GitHub download page. A build with a
 configured mirror offers a second browser link.
-[Installation and migration](#from-a-release-build) · [Discussions](https://github.com/xialia-cheng/knotwork/discussions)
+[Installation and migration](#from-a-release-build) · [Discussions](https://github.com/xialia-cheng/zhiwen/discussions)
 
 ## What it is
 
@@ -174,7 +174,7 @@ The full feature tour lives in the [user guide](docs/user-guide.md).
 
 These Zhiwen screenshots show the Simplified Chinese interface on an Android 16
 emulator. Your browser selects the light or dark images.
-[Source used for the screenshots](https://github.com/xialia-cheng/knotwork/commit/7688b22234bda5a3c954b794dcd3980af3ab60c4)
+[Source used for the screenshots](https://github.com/xialia-cheng/zhiwen/commit/7688b22234bda5a3c954b794dcd3980af3ab60c4)
 
 <table>
   <tr>
@@ -228,7 +228,7 @@ emulator. Your browser selects the light or dark images.
 
 ### From a release build
 
-Install the signed FOSS APK from [GitHub Releases](https://github.com/xialia-cheng/knotwork/releases)
+Install the signed FOSS APK from [GitHub Releases](https://github.com/xialia-cheng/zhiwen/releases)
 on an Android 14 or newer arm64 device. The historical `zh-latest` preview
 used the package ID `app.knotwork.android`.
 
@@ -244,12 +244,12 @@ Crashlytics. [Build and signing details](docs/release.md#signing-identities-by-c
 
 ### Build from source
 
-[![Check](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/knotwork/actions/workflows/check.yml)
-[![Instrumented](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/knotwork/actions/workflows/instrumented.yml)
+[![Check](https://github.com/xialia-cheng/zhiwen/actions/workflows/check.yml/badge.svg)](https://github.com/xialia-cheng/zhiwen/actions/workflows/check.yml)
+[![Instrumented](https://github.com/xialia-cheng/zhiwen/actions/workflows/instrumented.yml/badge.svg?branch=main)](https://github.com/xialia-cheng/zhiwen/actions/workflows/instrumented.yml)
 
 ```bash
-git clone https://github.com/xialia-cheng/knotwork.git
-cd knotwork
+git clone https://github.com/xialia-cheng/zhiwen.git
+cd zhiwen
 ./gradlew :app:assembleFossDebug
 adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 ```
@@ -364,7 +364,7 @@ open in a browser.
 
 The source on `main` is currently at **version 1.1.1**. The source badge tracks
 this version. For the latest published signed FOSS APK, use
-[GitHub Releases](https://github.com/xialia-cheng/knotwork/releases/latest).
+[GitHub Releases](https://github.com/xialia-cheng/zhiwen/releases/latest).
 
 - **Pipeline files.** Keep the original JSON. Exports use `schemaVersion: 1`
   or `bundleVersion: 1`. Imports warn about version mismatches and identify

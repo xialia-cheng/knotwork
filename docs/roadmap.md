@@ -8,7 +8,7 @@ lands — if something here has already shipped, check
 [CHANGELOG.md](../CHANGELOG.md) for the authoritative record.
 
 Concrete, actionable work items live in the
-[issue tracker](https://github.com/xialia-cheng/knotwork/issues);
+[issue tracker](https://github.com/xialia-cheng/zhiwen/issues);
 this document provides the connective tissue between them. GitHub
 Milestones may be introduced later to group issues per release once the
 release cadence settles.
@@ -216,12 +216,12 @@ Left for later, and known:
 
 ## How to get involved
 
-- The [issue tracker](https://github.com/xialia-cheng/knotwork/issues) is the
+- The [issue tracker](https://github.com/xialia-cheng/zhiwen/issues) is the
   list of concrete work, and it is short — the project is young and every
   issue in it was written by the maintainer. Issues labelled
-  [`good first issue`](https://github.com/xialia-cheng/knotwork/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+  [`good first issue`](https://github.com/xialia-cheng/zhiwen/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
   are scoped to be approachable without deep knowledge of the codebase;
-  [`help wanted`](https://github.com/xialia-cheng/knotwork/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+  [`help wanted`](https://github.com/xialia-cheng/zhiwen/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
   marks items where outside contributions are especially welcome. Each one
   names what to change, where, and what "done" means, because an issue that
   costs an evening to decode is not an invitation.
@@ -231,7 +231,7 @@ Left for later, and known:
   cheapest high-value contributions: new node types, tools, cloud
   providers, and prompt variables.
 - For new capabilities, open a
-  [feature request](https://github.com/xialia-cheng/knotwork/issues/new/choose)
+  [feature request](https://github.com/xialia-cheng/zhiwen/issues/new/choose)
   first — many ideas fit an existing extension point and can land without
   core changes.
 

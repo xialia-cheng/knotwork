@@ -7267,11 +7267,11 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/knotwork/compare/v1.1.1...HEAD
-[1.1.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.1
-[1.1.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.1.0
-[1.0.1]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.1
-[1.0.0]: https://github.com/xialia-cheng/knotwork/releases/tag/v1.0.0
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.1
+[1.1.0]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.0
+[1.0.1]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.0.1
+[1.0.0]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.0.0
 [0.14.0]: https://github.com/alexeyw/knotwork/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/alexeyw/knotwork/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/alexeyw/knotwork/compare/v0.12.1...v0.12.2

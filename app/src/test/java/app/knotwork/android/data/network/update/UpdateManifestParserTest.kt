@@ -28,7 +28,7 @@ class UpdateManifestParserTest {
               "packageId": "me.lcfuns.zhiwen",
               "signing": "release",
               "assetName": "knotwork-0.14.0-nightly-abcdef1-foss-release.apk",
-              "assetUrl": "https://github.com/xialia-cheng/knotwork/releases/download/nightly/knotwork-0.14.0-nightly-abcdef1-foss-release.apk",
+              "assetUrl": "https://github.com/xialia-cheng/zhiwen/releases/download/nightly/knotwork-0.14.0-nightly-abcdef1-foss-release.apk",
               "assetSha256": "$sampleSha",
               "assetSizeBytes": 424242,
               "releaseNotes": "Rolling commit notes"
@@ -43,7 +43,7 @@ class UpdateManifestParserTest {
         assertEquals("abcdef1", release?.shortSha)
         assertEquals(sampleSha, release?.assetSha256)
         assertEquals(424242L, release?.assetSizeBytes)
-        assertEquals("https://github.com/xialia-cheng/knotwork/releases/tag/nightly", release?.releasePageUrl)
+        assertEquals("https://github.com/xialia-cheng/zhiwen/releases/tag/nightly", release?.releasePageUrl)
     }
 
     @Test
@@ -63,12 +63,12 @@ class UpdateManifestParserTest {
         assertNull(UpdateManifestParser.parseManifestJson(insecureUrlJson, allowLoopbackHttp = false))
 
         val badDigestJson = insecureUrlJson
-            .replace("http://evil.example.com", "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0")
+            .replace("http://evil.example.com", "https://github.com/xialia-cheng/zhiwen/releases/download/v0.15.0")
             .replace(sampleSha, "not-hex")
         assertNull(UpdateManifestParser.parseManifestJson(badDigestJson))
 
         val wrongSchemaJson = insecureUrlJson
-            .replace("http://evil.example.com", "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0")
+            .replace("http://evil.example.com", "https://github.com/xialia-cheng/zhiwen/releases/download/v0.15.0")
             .replace("\"schemaVersion\": 1", "\"schemaVersion\": 99")
         assertNull(UpdateManifestParser.parseManifestJson(wrongSchemaJson))
     }
@@ -79,24 +79,24 @@ class UpdateManifestParserTest {
             {
               "tag_name": "v0.15.0",
               "draft": false,
-              "html_url": "https://github.com/xialia-cheng/knotwork/releases/tag/v0.15.0",
+              "html_url": "https://github.com/xialia-cheng/zhiwen/releases/tag/v0.15.0",
               "published_at": "2026-12-01T10:00:00Z",
               "body": "Release changelog",
               "assets": [
                 {
                   "name": "knotwork-0.15.0-androidTest.apk",
                   "size": 900,
-                  "browser_download_url": "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0/knotwork-0.15.0-androidTest.apk"
+                  "browser_download_url": "https://github.com/xialia-cheng/zhiwen/releases/download/v0.15.0/knotwork-0.15.0-androidTest.apk"
                 },
                 {
                   "name": "knotwork-0.15.0-foss-release.apk",
                   "size": 123456,
-                  "browser_download_url": "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0/knotwork-0.15.0-foss-release.apk"
+                  "browser_download_url": "https://github.com/xialia-cheng/zhiwen/releases/download/v0.15.0/knotwork-0.15.0-foss-release.apk"
                 },
                 {
                   "name": "SHA256SUMS.txt",
                   "size": 128,
-                  "browser_download_url": "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0/SHA256SUMS.txt"
+                  "browser_download_url": "https://github.com/xialia-cheng/zhiwen/releases/download/v0.15.0/SHA256SUMS.txt"
                 }
               ]
             }
@@ -108,7 +108,7 @@ class UpdateManifestParserTest {
         assertEquals("me.lcfuns.zhiwen", fallback?.release?.packageId)
         assertEquals("0.15.0", fallback?.release?.versionName)
         assertEquals(
-            "https://github.com/xialia-cheng/knotwork/releases/download/v0.15.0/SHA256SUMS.txt",
+            "https://github.com/xialia-cheng/zhiwen/releases/download/v0.15.0/SHA256SUMS.txt",
             fallback?.checksumsAssetUrl,
         )
     }
@@ -117,7 +117,7 @@ class UpdateManifestParserTest {
     fun `infers the version from current and historical nightly filenames`() {
         for (prefix in listOf("zhiwen", "knotwork")) {
             val name = "$prefix-0.14.0-nightly-abcdef1-foss-debug.apk"
-            val url = "https://github.com/xialia-cheng/knotwork/releases/download/nightly/$name"
+            val url = "https://github.com/xialia-cheng/zhiwen/releases/download/nightly/$name"
             val apiJson = """
                 {
                   "tag_name": "nightly",
