@@ -8,6 +8,7 @@ import app.knotwork.android.domain.repositories.ToolSettings
 import app.knotwork.android.domain.services.AgentWorkspace
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import javax.inject.Inject
@@ -57,7 +58,7 @@ class ReadFileExecutor @Inject constructor(
 
         return when (val result = workspace.readText(path)) {
             is WorkspaceResult.Failure -> {
-                if (result.error == app.knotwork.android.domain.models.WorkspaceError.NotAText &&
+                if (result.error == WorkspaceError.NotAText &&
                     OoxmlTextExtractor.isSupportedExtension(path)
                 ) {
                     readOoxmlDocument(path, offset, limit)
@@ -89,19 +90,18 @@ class ReadFileExecutor @Inject constructor(
         limit: Int?,
     ): String {
         val preflightError = when {
-            isDirectory -> app.knotwork.android.domain.models.WorkspaceError.IsDirectory
-            sizeBytes > OoxmlTextExtractor.MAX_COMPRESSED_BYTES ->
-                app.knotwork.android.domain.models.WorkspaceError.TooLarge
+            isDirectory -> WorkspaceError.IsDirectory
+            sizeBytes > OoxmlTextExtractor.MAX_COMPRESSED_BYTES -> WorkspaceError.TooLarge
             else -> null
         }
         if (preflightError != null) return errorMessage(path, preflightError)
         val initialCapacity = sizeBytes.toInt().coerceIn(0, OoxmlTextExtractor.MAX_COMPRESSED_BYTES.toInt())
-        val buffer = java.io.ByteArrayOutputStream(initialCapacity)
+        val buffer = ByteArrayOutputStream(initialCapacity)
         val exported = workspace.exportTo(path, buffer)
         return when {
             exported is WorkspaceResult.Failure -> errorMessage(path, exported.error)
             buffer.size().toLong() > OoxmlTextExtractor.MAX_COMPRESSED_BYTES ->
-                errorMessage(path, app.knotwork.android.domain.models.WorkspaceError.TooLarge)
+                errorMessage(path, WorkspaceError.TooLarge)
             else -> formatExtractedOoxml(path, buffer.toByteArray(), offset, limit)
         }
     }
@@ -112,7 +112,7 @@ class ReadFileExecutor @Inject constructor(
                 if (extracted.text.isEmpty()) "(empty document)" else renderWindow(extracted.text, offset, limit)
             }
             OoxmlTextExtractor.ExtractResult.TooLarge -> {
-                errorMessage(path, app.knotwork.android.domain.models.WorkspaceError.TooLarge)
+                errorMessage(path, WorkspaceError.TooLarge)
             }
             OoxmlTextExtractor.ExtractResult.UnsupportedOrCorrupt -> {
                 "Error: unable to extract text from OOXML file '$path' " +
