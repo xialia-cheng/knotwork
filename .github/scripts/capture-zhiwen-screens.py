@@ -101,8 +101,12 @@ def open_tab(name):
 
 def find_more_row(name):
     open_tab("更多")
-    for _ in range(5):
-        tree = wait_for(lambda tree, labels: "触发器" in labels or "应用" in labels or "设置" in labels, timeout=8)
+    wait_for(lambda tree, labels: has_text(tree, "更多"), timeout=12)
+    for _ in range(2):
+        shell("input", "swipe", str(WIDTH // 2), "580", str(WIDTH // 2), "1780", "430")
+        time.sleep(0.45)
+    for _ in range(6):
+        tree = wait_for(lambda tree, labels: has_text(tree, "更多"), timeout=12)
         node = pick(tree, name)
         if node is not None:
             tap(node)
@@ -146,8 +150,9 @@ capture("05-local-models", lambda tree: has_text(tree, "模型", "可用预设")
 back()
 
 find_more_row("触发器")
+capture("06-triggers", lambda tree: has_text(tree, "触发器", "让智能体自主运行"))
 tap_text("创建你的第一个触发器", "新建触发器")
-capture("06-triggers", lambda tree: has_text(tree, "新建触发器", "何时触发", "定时间隔"))
+capture("06-triggers", lambda tree: has_text(tree, "新建触发器", "何时触发"))
 
 device = [
     "Zhiwen 1.1.6 (official signed FOSS APK)",
