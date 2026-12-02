@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -601,7 +602,7 @@ private const val EMPTY_BODY_BOTTOM_WEIGHT = 1.0f
 private val BrandGlyphTileSize = 80.dp
 
 /** Inner brand glyph size in dp. */
-private val BrandGlyphInnerSize = 36.dp
+private val BrandGlyphInnerSize = 48.dp
 
 @Composable
 private fun BrandGlyphTile() {
@@ -610,12 +611,12 @@ private fun BrandGlyphTile() {
         modifier = Modifier
             .size(BrandGlyphTileSize)
             .clip(KnotworkTheme.shapes.lg)
-            .background(color = app.knotwork.design.tokens.KnotworkPalette.Accent100),
+            .background(color = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Icon(
-            imageVector = AppIcons.Hub,
+            painter = painterResource(R.drawable.chat_brand_knot),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(BrandGlyphInnerSize),
         )
     }
