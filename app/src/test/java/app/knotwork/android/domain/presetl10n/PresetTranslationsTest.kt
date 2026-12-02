@@ -226,7 +226,10 @@ class PresetTranslationsTest {
             name = "Summarizer",
             description = "Short summary.",
             instruction = "Summarize text.",
+            toolAllowlist = emptyList(),
             isBundled = true,
+            createdAt = 0L,
+            updatedAt = 0L,
         )
         val userSkill = bundledSkill.copy(isBundled = false)
 
