@@ -135,8 +135,11 @@ first = wait_for(lambda tree, labels: pick(tree, "跳过") is not None or has_te
 skip = pick(first, "跳过")
 if skip is not None:
     tap(skip)
+    wait_for(lambda tree, labels: has_text(tree, "给智能体发消息"))
+    shell("am", "force-stop", PACKAGE)
+    shell("am", "start", "-n", component)
 
-capture("01-chat", lambda tree: has_text(tree, "新聊天", "给智能体发消息"))
+capture("01-chat", lambda tree: has_text(tree, "新聊天", "给智能体发消息", "讲讲日食是怎么发生的"))
 open_tab("流程")
 capture("02-pipeline-library", lambda tree: has_text(tree, "流程库", "本机问答"))
 tap_text("本机问答")
