@@ -47,8 +47,7 @@ interface BundledLocalizationRepository {
     companion object {
         /** Fallback used by unit tests that do not exercise preset localization. */
         val NO_OP: BundledLocalizationRepository = object : BundledLocalizationRepository {
-            override fun observeSystemPromptPrefixDefault(): Flow<String> =
-                flowOf(DefaultPrompts.SYSTEM_PROMPT_PREFIX)
+            override fun observeSystemPromptPrefixDefault(): Flow<String> = flowOf(DefaultPrompts.SYSTEM_PROMPT_PREFIX)
 
             override suspend fun systemPromptPrefixDefault(): String = DefaultPrompts.SYSTEM_PROMPT_PREFIX
 
