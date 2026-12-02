@@ -1,0 +1,1 @@
+Zhiwen 1.1.3: localized console tabs and source labels, simplified the About update mirror toggle UI, and translated all bundled Chinese prompt templates and pipeline node prompts.

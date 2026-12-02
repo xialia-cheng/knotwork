@@ -1,0 +1,1 @@
+Zhiwen 1.1.3: localización de pestañas y fuentes de la consola, simplificación del interruptor de espejo en Acerca de y traducción al chino de las plantillas y nodos integrados.

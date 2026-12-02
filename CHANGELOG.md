@@ -10,6 +10,17 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-02
+
+### Added
+
+- Localized all 21 bundled prompt-library templates and all 42 bundled pipeline node prompts into Chinese (`assets/presets/l10n/zh.json`) while strictly preserving runtime `$VAR` placeholders and machine-parsed protocol tokens.
+
+### Changed
+
+- Localized the Console bottom sheet tabs (`Logs`, `Vars`, `Traces`) and source filter chips / log prefixes (`NODE`, `TOOL`, `MEMORY`, `RUNTIME`, `USER`) across all four shipped languages (`en`, `zh`, `es`, `ru`).
+- Simplified the About software-update China mirror acceleration UI by removing the raw mirror URL text field and keeping a single clean toggle backed by the built-in mirror for `xialia-cheng/zhiwen` releases.
+
 ## [1.1.2] - 2026-12-01
 
 ### Added
@@ -7283,7 +7294,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.3
 [1.1.2]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.2
 [1.1.1]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.1
 [1.1.0]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.0
