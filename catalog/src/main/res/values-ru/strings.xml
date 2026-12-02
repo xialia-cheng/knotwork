@@ -166,6 +166,14 @@
     <string name="knotwork_console_search_placeholder">Поиск по журналу</string>
     <string name="knotwork_console_search_field_cd">Поле поиска по консоли</string>
     <string name="knotwork_console_search_clear_cd">Очистить поиск</string>
+    <string name="knotwork_console_tab_logs">Логи</string>
+    <string name="knotwork_console_tab_vars">Переменные</string>
+    <string name="knotwork_console_tab_traces">Трассировка</string>
+    <string name="knotwork_console_source_node">УЗЕЛ</string>
+    <string name="knotwork_console_source_tool">ИНСТРУМЕНТ</string>
+    <string name="knotwork_console_source_memory">ПАМЯТЬ</string>
+    <string name="knotwork_console_source_runtime">СРЕДА</string>
+    <string name="knotwork_console_source_user">ПОЛЬЗОВАТЕЛЬ</string>
     <string name="knotwork_console_line_copy">Скопировать строку</string>
     <string name="knotwork_console_var_copy">Скопировать значение</string>
     <string name="knotwork_console_value_a11y_empty">пусто</string>

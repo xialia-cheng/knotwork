@@ -21,15 +21,15 @@ import org.json.JSONObject
 data class TranslatedText(val source: String, val text: String)
 
 /**
- * The texts of one bundled pipeline preset a person reads — never what a model
- * reads, which stays in English (decisions §113, R1).
+ * The texts of one bundled pipeline preset in another language.
  *
  * @property name The preset's name; a pipeline made from it is named so.
  * @property description The preset's description in the gallery.
  * @property nodeLabels Node titles by node id. A node's title is shown on the
- *   canvas, in the editor and in a run's console. A model meets it in one place
- *   only — as the name a TOOL node's result is filed under when its tool could
- *   not be resolved — as it meets any title a person gives a node.
+ *   canvas, in the editor and in a run's console.
+ * @property nodePrompts Optional node prompt translations by node id. Applied
+ *   to matching `systemPrompt`/`conditionPrompt` fields and their mirrored
+ *   `configJson` entries when present.
  * @property samplePrompts The starter prompts a new chat offers. They are the
  *   user's words to the agent, so they are translated (decisions §113, R2).
  */
@@ -37,31 +37,34 @@ data class PipelinePresetTranslation(
     val name: TranslatedText? = null,
     val description: TranslatedText? = null,
     val nodeLabels: Map<String, TranslatedText> = emptyMap(),
+    val nodePrompts: Map<String, TranslatedText> = emptyMap(),
     val samplePrompts: List<TranslatedText> = emptyList(),
 )
 
 /**
- * The texts of one bundled prompt template a person reads. The system prompt
- * itself is what a model reads and is never translated.
+ * The texts of one bundled prompt template in another language.
  *
  * @property name The template's name in the library and the picker.
  * @property description The template's description.
  * @property tags The template's tags, which the picker offers as filters.
+ * @property systemPrompt Optional localized system prompt text; when omitted,
+ *   the bundled English prompt is kept.
  */
 data class PromptPresetTranslation(
     val name: TranslatedText? = null,
     val description: TranslatedText? = null,
     val tags: List<TranslatedText> = emptyList(),
+    val systemPrompt: TranslatedText? = null,
 )
 
 /**
  * The bundled presets' texts in one interface language.
  *
- * Bundled presets are JSON assets written in English, and their system prompts
- * stay so; what a person reads in them — names, descriptions, node titles,
- * starter prompts, tags — comes from a translation file kept beside them and is
- * applied as they are read. A pipeline made from a preset keeps the words it
- * was made with, like every other name the app gives (decisions §113, R1).
+ * Bundled presets are JSON assets written in English; localized texts — names,
+ * descriptions, node titles, starter prompts, tags, and optional prompt bodies
+ * — come from a translation file kept beside them and are applied as they are
+ * read. A pipeline made from a preset keeps the words it was made with, like
+ * every other name the app gives.
  *
  * @property pipelines Pipeline preset translations by preset id.
  * @property prompts Prompt template translations by template id.
@@ -76,10 +79,9 @@ data class PresetTranslations(
      *
      * Each text is replaced only when its English is the one the translation was
      * written for; any other text, and every user preset, is returned as it is.
-     * A node's title is changed both where the app reads it ([NodeModel.label],
-     * which the canvas, the editor and a run's console show) and in the `title`
-     * of [NodeModel.configJson], which an exported pipeline hands the browser
-     * editor, so the two never disagree.
+     * A node's title and optional prompt are updated in both [NodeModel] fields
+     * and [NodeModel.configJson] so runtime execution, editor display, and
+     * exports never disagree.
      *
      * @param preset A preset as the catalogue read it.
      * @return The preset in this language, or [preset] itself when nothing applies.
@@ -93,7 +95,10 @@ data class PresetTranslations(
             description = translation.description.applyTo(preset.description),
             graph = graph.copy(
                 name = translation.name.applyTo(graph.name),
-                nodes = graph.nodes.map { node -> node.retitled(translation.nodeLabels[node.id]) },
+                nodes = graph.nodes.map { node ->
+                    node.retitled(translation.nodeLabels[node.id])
+                        .reprompted(translation.nodePrompts[node.id])
+                },
                 samplePrompts = graph.samplePrompts.map { prompt ->
                     samplePrompts[prompt.title]?.let { prompt.copy(title = it) } ?: prompt
                 },
@@ -102,7 +107,8 @@ data class PresetTranslations(
     }
 
     /**
-     * Returns [preset] with its translated texts; the system prompt is kept.
+     * Returns [preset] with its translated texts, including an optional
+     * localized [PromptPreset.systemPrompt].
      *
      * @param preset A template as the catalogue read it.
      * @return The template in this language, or [preset] itself when nothing applies.
@@ -114,6 +120,7 @@ data class PresetTranslations(
             name = translation.name.applyTo(preset.name),
             description = translation.description.applyTo(preset.description),
             tags = preset.tags.map { tags[it] ?: it },
+            systemPrompt = translation.systemPrompt.applyTo(preset.systemPrompt),
         )
     }
 
@@ -124,6 +131,16 @@ data class PresetTranslations(
 
         /** The `configJson` member holding the title the editor shows. */
         private const val TITLE_KEY = "title"
+
+        /** `configJson` members that mirror a node's prompt or condition expression. */
+        private val CONFIG_PROMPT_KEYS = listOf(
+            "systemPrompt",
+            "customPrompt",
+            "classifierPrompt",
+            "planningPrompt",
+            "questionTemplate",
+            "expression",
+        )
 
         private fun TranslatedText?.applyTo(current: String): String =
             if (this != null && source == current) text else current
@@ -138,6 +155,22 @@ data class PresetTranslations(
         }
 
         /**
+         * This node with [translation]'s prompt text when either `systemPrompt`
+         * or `conditionPrompt` matches the English source; the node itself otherwise.
+         */
+        private fun NodeModel.reprompted(translation: TranslatedText?): NodeModel {
+            if (translation == null) return this
+            val matchesSystem = systemPrompt == translation.source
+            val matchesCondition = conditionPrompt == translation.source
+            if (!matchesSystem && !matchesCondition) return this
+            return copy(
+                systemPrompt = if (matchesSystem) translation.text else systemPrompt,
+                conditionPrompt = if (matchesCondition) translation.text else conditionPrompt,
+                configJson = configJson?.let { rewriteConfigPrompt(it, translation) },
+            )
+        }
+
+        /**
          * [configJson] with its title translated when it holds the same English;
          * unchanged when it does not, or when it cannot be read — the editor then
          * reads it as it would have.
@@ -149,6 +182,24 @@ data class PresetTranslations(
             } else {
                 configJson
             }
+        } catch (_: JSONException) {
+            configJson
+        }
+
+        /**
+         * [configJson] with any prompt member matching [translation].source
+         * replaced by [translation].text; unchanged when none match or invalid JSON.
+         */
+        private fun rewriteConfigPrompt(configJson: String, translation: TranslatedText): String = try {
+            val config = JSONObject(configJson)
+            var changed = false
+            for (key in CONFIG_PROMPT_KEYS) {
+                if (config.has(key) && config.optString(key) == translation.source) {
+                    config.put(key, translation.text)
+                    changed = true
+                }
+            }
+            if (changed) config.toString() else configJson
         } catch (_: JSONException) {
             configJson
         }

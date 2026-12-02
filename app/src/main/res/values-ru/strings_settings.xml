@@ -331,7 +331,7 @@
     <string name="app_update_auto_check_label">Проверять автоматически</string>
     <string name="app_update_auto_check_description">Проверяет GitHub Releases при запуске каждые 6 часов.</string>
     <string name="app_update_mirror_proxy_label">Ускоренное зеркало в Китае</string>
-    <string name="app_update_mirror_proxy_description">Ускоряет загрузку с GitHub через HTTPS-префикс; APK всё равно проверяется по SHA-256.</string>
+    <string name="app_update_mirror_proxy_description">Загружает обновления этого репозитория через ускоренное зеркало; APK всё равно проверяется по SHA-256.</string>
     <string name="app_update_status_idle">В этой сессии проверка ещё не запускалась.</string>
     <string name="app_update_status_idle_last_checked">Последняя проверка: %1$s.</string>
     <string name="app_update_status_checking">Проверяем GitHub Releases…</string>

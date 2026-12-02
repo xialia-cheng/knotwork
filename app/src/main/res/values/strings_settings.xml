@@ -438,7 +438,7 @@
     <string name="app_update_auto_check_label">Check automatically</string>
     <string name="app_update_auto_check_description">Check GitHub Releases on app launch every 6 hours.</string>
     <string name="app_update_mirror_proxy_label">Use China mirror acceleration</string>
-    <string name="app_update_mirror_proxy_description">Accelerate GitHub downloads through an HTTPS proxy prefix; APKs are still SHA-256 verified.</string>
+    <string name="app_update_mirror_proxy_description">Download updates for this repository via a China mirror; APKs are still SHA-256 verified.</string>
     <string name="app_update_status_idle">Not checked yet in this session.</string>
     <string name="app_update_status_idle_last_checked">Last checked on %1$s.</string>
     <string name="app_update_status_checking">Checking GitHub Releases…</string>

@@ -267,7 +267,7 @@ private fun FullTabStrip(tab: ConsoleTab, onTabChange: (ConsoleTab) -> Unit, mod
                     .clickable { onTabChange(entry) },
             ) {
                 Text(
-                    text = entry.name,
+                    text = consoleTabLabel(entry),
                     style = KnotworkTextStyles.MonoBase,
                     color = if (selected) {
                         KnotworkTheme.extended.consoleFg
@@ -498,7 +498,7 @@ private fun ConsoleSourceFilterRow(filter: ConsoleFilter, onFilterChange: (Conso
                     .padding(horizontal = KnotworkTheme.spacing.sp2, vertical = KnotworkTheme.spacing.sp1),
             ) {
                 Text(
-                    text = source.name,
+                    text = consoleSourceLabel(source),
                     style = KnotworkTextStyles.LabelSm,
                     color = KnotworkTheme.extended.consoleFg,
                 )
@@ -560,7 +560,7 @@ private fun ConsoleLineRow(line: ConsoleLine, onCopyLine: () -> Unit, onFilterBy
                     color = KnotworkTheme.extended.consoleFg.copy(alpha = INACTIVE_TAB_ALPHA),
                 )
                 Text(
-                    text = "[${line.source}]",
+                    text = "[${consoleSourceLabel(line.source)}]",
                     style = KnotworkTextStyles.MonoSm,
                     color = KnotworkPalette.Accent300,
                 )
@@ -860,4 +860,20 @@ private fun NodeHashChips(
 private fun traceStatusColor(status: SpanStatus): Color = when (status) {
     SpanStatus.Ok -> KnotworkTheme.extended.signalSuccess
     SpanStatus.Error -> KnotworkTheme.extended.signalError
+}
+
+@Composable
+private fun consoleTabLabel(tab: ConsoleTab): String = when (tab) {
+    ConsoleTab.Logs -> stringResource(R.string.knotwork_console_tab_logs)
+    ConsoleTab.Vars -> stringResource(R.string.knotwork_console_tab_vars)
+    ConsoleTab.Traces -> stringResource(R.string.knotwork_console_tab_traces)
+}
+
+@Composable
+private fun consoleSourceLabel(source: ConsoleSource): String = when (source) {
+    ConsoleSource.NODE -> stringResource(R.string.knotwork_console_source_node)
+    ConsoleSource.TOOL -> stringResource(R.string.knotwork_console_source_tool)
+    ConsoleSource.MEMORY -> stringResource(R.string.knotwork_console_source_memory)
+    ConsoleSource.RUNTIME -> stringResource(R.string.knotwork_console_source_runtime)
+    ConsoleSource.USER -> stringResource(R.string.knotwork_console_source_user)
 }

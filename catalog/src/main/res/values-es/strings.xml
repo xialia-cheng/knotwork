@@ -98,6 +98,14 @@
     <string name="knotwork_console_search_placeholder">Buscar en el registro</string>
     <string name="knotwork_console_search_field_cd">Campo de búsqueda de la consola</string>
     <string name="knotwork_console_search_clear_cd">Borrar búsqueda</string>
+    <string name="knotwork_console_tab_logs">Registros</string>
+    <string name="knotwork_console_tab_vars">Variables</string>
+    <string name="knotwork_console_tab_traces">Trazas</string>
+    <string name="knotwork_console_source_node">NODO</string>
+    <string name="knotwork_console_source_tool">HERRAMIENTA</string>
+    <string name="knotwork_console_source_memory">MEMORIA</string>
+    <string name="knotwork_console_source_runtime">ENTORNO</string>
+    <string name="knotwork_console_source_user">USUARIO</string>
     <string name="knotwork_console_line_copy">Copiar línea</string>
     <string name="knotwork_console_var_copy">Copiar valor</string>
     <plurals name="knotwork_console_value_n_chars">

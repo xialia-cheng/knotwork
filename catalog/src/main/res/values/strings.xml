@@ -246,6 +246,16 @@
     <string name="knotwork_console_search_field_cd">Console search input</string>
     <!-- ContentDescription for the trailing clear-search-icon inside the inline search field. -->
     <string name="knotwork_console_search_clear_cd">Clear search</string>
+    <!-- Console tab labels. -->
+    <string name="knotwork_console_tab_logs">Logs</string>
+    <string name="knotwork_console_tab_vars">Vars</string>
+    <string name="knotwork_console_tab_traces">Traces</string>
+    <!-- Console log source filter and prefix labels. -->
+    <string name="knotwork_console_source_node">NODE</string>
+    <string name="knotwork_console_source_tool">TOOL</string>
+    <string name="knotwork_console_source_memory">MEMORY</string>
+    <string name="knotwork_console_source_runtime">RUNTIME</string>
+    <string name="knotwork_console_source_user">USER</string>
     <!-- Dropdown menu item label: copy the long-pressed log line to the system clipboard. -->
     <string name="knotwork_console_line_copy">Copy line</string>
     <!-- Long-press menu on a Vars row. Copies the whole value, not a preview. -->

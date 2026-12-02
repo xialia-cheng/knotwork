@@ -36,7 +36,6 @@ import app.knotwork.design.components.buttons.KnotworkButtonSize
 import app.knotwork.design.components.buttons.KnotworkPrimaryButton
 import app.knotwork.design.components.buttons.KnotworkSecondaryButton
 import app.knotwork.design.components.controls.KnotworkSegmentedControl
-import app.knotwork.design.components.controls.KnotworkTextField
 import app.knotwork.design.components.controls.LabeledSwitchRow
 import app.knotwork.design.components.text.Text
 import app.knotwork.design.icons.AppIcons
@@ -262,15 +261,6 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
                 checked = update.mirrorProxyEnabled,
                 onToggle = { callbacks.onToggleMirrorProxy(!update.mirrorProxyEnabled) },
             )
-            if (update.mirrorProxyEnabled) {
-                KnotworkTextField(
-                    value = update.mirrorProxyPrefix,
-                    onValueChange = callbacks.onMirrorProxyPrefixChange,
-                    placeholder = update.mirrorProxyPlaceholder,
-                    monospace = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),

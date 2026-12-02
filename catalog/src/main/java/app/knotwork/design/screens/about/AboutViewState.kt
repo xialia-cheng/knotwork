@@ -42,8 +42,6 @@ enum class AboutUpdateChannelOption {
  * @property mirrorProxyLabel Optional toggle title for China mirror acceleration.
  * @property mirrorProxyDescription Optional explanation for the mirror toggle.
  * @property mirrorProxyEnabled Current mirror acceleration toggle state.
- * @property mirrorProxyPrefix Current custom HTTPS mirror prefix input value.
- * @property mirrorProxyPlaceholder Placeholder showing the default mirror prefix.
  */
 data class AboutUpdateCardState(
     val sectionTitle: String,
@@ -64,8 +62,6 @@ data class AboutUpdateCardState(
     val mirrorProxyLabel: String? = null,
     val mirrorProxyDescription: String? = null,
     val mirrorProxyEnabled: Boolean = false,
-    val mirrorProxyPrefix: String = "",
-    val mirrorProxyPlaceholder: String = "",
 )
 
 /** Browser download links for a build that uses manual APK installation. */
@@ -117,7 +113,6 @@ class AboutCallbacks(
     val onSelectUpdateChannel: (AboutUpdateChannelOption) -> Unit = {},
     val onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
     val onToggleMirrorProxy: (Boolean) -> Unit = {},
-    val onMirrorProxyPrefixChange: (String) -> Unit = {},
     val onTriggerUpdateAction: () -> Unit = {},
     val onOpenUpdateReleasePage: () -> Unit = {},
     val onOpenUpdateMirror: () -> Unit = {},

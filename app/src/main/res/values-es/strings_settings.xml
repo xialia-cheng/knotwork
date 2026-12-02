@@ -324,7 +324,7 @@
     <string name="app_update_auto_check_label">Buscar automáticamente</string>
     <string name="app_update_auto_check_description">Comprueba GitHub Releases al iniciar cada 6 horas.</string>
     <string name="app_update_mirror_proxy_label">Usar espejo acelerado de China</string>
-    <string name="app_update_mirror_proxy_description">Acelera las descargas de GitHub mediante un prefijo HTTPS; el APK se sigue verificando con SHA-256.</string>
+    <string name="app_update_mirror_proxy_description">Descarga las actualizaciones de este repositorio mediante un espejo acelerado; el APK se sigue verificando con SHA-256.</string>
     <string name="app_update_status_idle">Aún no se ha buscado en esta sesión.</string>
     <string name="app_update_status_idle_last_checked">Última comprobación: %1$s.</string>
     <string name="app_update_status_checking">Buscando en GitHub Releases…</string>

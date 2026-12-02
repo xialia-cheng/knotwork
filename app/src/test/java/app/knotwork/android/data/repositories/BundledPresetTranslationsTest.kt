@@ -66,7 +66,7 @@ class BundledPresetTranslationsTest {
     @Test
     fun `given a malformed file when asked then the presets show as written`() = runTest {
         every { assets.open("presets/l10n/ru.json") } answers {
-            """{"formatVersion": 1, "language": "ru", "pipelines": {"qa": {"systemPrompt": {}}}}""".byteInputStream()
+            """{"formatVersion": 1, "language": "ru", "pipelines": {"qa": {"unknownField": {}}}}""".byteInputStream()
         }
 
         assertSame(PresetTranslations.NONE, translations.forLanguage("ru"))

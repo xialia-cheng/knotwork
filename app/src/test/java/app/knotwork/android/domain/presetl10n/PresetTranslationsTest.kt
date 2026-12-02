@@ -183,4 +183,25 @@ class PresetTranslationsTest {
         assertSame(userTemplate, russian.translate(userTemplate))
         assertSame(template, PresetTranslations.NONE.translate(template))
     }
+
+    @Test
+    fun `given optional prompt translations when translated then template and node prompts and configJson update`() {
+        val chinese = PresetTranslations(
+            pipelines = mapOf(
+                "local_only_qa" to PipelinePresetTranslation(
+                    nodePrompts = mapOf("llm" to TranslatedText("Answer briefly.", "请简洁回答。")),
+                ),
+            ),
+            prompts = mapOf(
+                "concise" to PromptPresetTranslation(
+                    systemPrompt = TranslatedText("You are concise.", "你是一个简洁的助手。"),
+                ),
+            ),
+        )
+
+        val translatedNode = chinese.translate(pipeline).graph.nodes.single()
+        assertEquals("请简洁回答。", translatedNode.systemPrompt)
+        assertEquals("请简洁回答。", JSONObject(translatedNode.configJson!!).getString("customPrompt"))
+        assertEquals("你是一个简洁的助手。", chinese.translate(template).systemPrompt)
+    }
 }

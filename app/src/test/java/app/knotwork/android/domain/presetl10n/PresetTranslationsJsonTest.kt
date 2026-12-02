@@ -73,23 +73,50 @@ class PresetTranslationsJsonTest {
     }
 
     @Test
-    fun `given a system prompt in a pipeline translation when parsed then the file is refused`() {
-        val message = failure(
-            """{"formatVersion": 1, "language": "ru",
-               "pipelines": {"qa": {"systemPrompt": {"en": "Be brief.", "ru": "Будь краток."}}}}""",
+    fun `given optional prompt translations when parsed then they are read alongside other texts`() {
+        val translations = parse(
+            """
+            {
+              "formatVersion": 1,
+              "language": "zh",
+              "pipelines": {
+                "qa": {
+                  "nodePrompts": {"llm": {"en": "Be brief.", "zh": "请简洁回答。"}}
+                }
+              },
+              "prompts": {
+                "concise": {
+                  "systemPrompt": {"en": "Be brief.", "zh": "请简洁回答。"}
+                }
+              }
+            }
+            """.trimIndent(),
+            language = "zh",
         )
 
-        assertTrue(message, message.contains("pipelines.qa") && message.contains("systemPrompt"))
+        assertEquals(
+            TranslatedText("Be brief.", "请简洁回答。"),
+            translations.pipelines["qa"]?.nodePrompts?.get("llm"),
+        )
+        assertEquals(
+            TranslatedText("Be brief.", "请简洁回答。"),
+            translations.prompts["concise"]?.systemPrompt,
+        )
     }
 
     @Test
-    fun `given a system prompt in a template translation when parsed then the file is refused`() {
-        val message = failure(
+    fun `given an unknown member in a pipeline or template translation when parsed then the file is refused`() {
+        val pipelineMsg = failure(
             """{"formatVersion": 1, "language": "ru",
-               "prompts": {"concise": {"systemPrompt": {"en": "Be brief.", "ru": "Будь краток."}}}}""",
+               "pipelines": {"qa": {"unknownField": {"en": "Be brief.", "ru": "Будь краток."}}}}""",
+        )
+        val promptMsg = failure(
+            """{"formatVersion": 1, "language": "ru",
+               "prompts": {"concise": {"unknownField": {"en": "Be brief.", "ru": "Будь краток."}}}}""",
         )
 
-        assertTrue(message, message.contains("prompts.concise") && message.contains("systemPrompt"))
+        assertTrue(pipelineMsg, pipelineMsg.contains("pipelines.qa") && pipelineMsg.contains("unknownField"))
+        assertTrue(promptMsg, promptMsg.contains("prompts.concise") && promptMsg.contains("unknownField"))
     }
 
     @Test

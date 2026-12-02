@@ -316,7 +316,7 @@
     <string name="app_update_auto_check_label">自动检查更新</string>
     <string name="app_update_auto_check_description">启动应用时每 6 小时检查一次 GitHub Releases。</string>
     <string name="app_update_mirror_proxy_label">使用国内镜像加速</string>
-    <string name="app_update_mirror_proxy_description">通过 HTTPS 加速前缀下载 GitHub 安装包，下载后仍会进行 SHA-256 校验。</string>
+    <string name="app_update_mirror_proxy_description">通过国内加速节点下载本仓库安装包，下载后仍会进行 SHA-256 校验。</string>
     <string name="app_update_status_idle">本次会话尚未检查更新。</string>
     <string name="app_update_status_idle_last_checked">上次检查：%1$s。</string>
     <string name="app_update_status_checking">正在从 GitHub Releases 检查更新…</string>

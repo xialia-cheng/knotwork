@@ -127,6 +127,9 @@ class PresetTranslationCoverageTest {
                     }
                     val nodeIds = preset.graph.nodes.map { it.id }.toSet()
                     (translation.nodeLabels.keys - nodeIds).forEach { add("pipelines.$id.nodes.$it: no such node") }
+                    (translation.nodePrompts.keys - nodeIds).forEach {
+                        add("pipelines.$id.nodePrompts.$it: no such node")
+                    }
                     val titles = preset.graph.samplePrompts.map { it.title }.toSet()
                     addAll(extras("pipelines.$id.samplePrompts", translation.samplePrompts, titles))
                 }
@@ -182,6 +185,48 @@ class PresetTranslationCoverageTest {
                         val peers = titles.filterKeys { it != node.id }.values.toSet()
                         val errors = NodeConfigValidation.validate(NodeConfigCodec.decode(node), peers)
                         if (errors.isNotEmpty()) add("${preset.id} node ${node.id} opens with $errors")
+                    }
+                }
+            }
+            assertTrue(problems.report(language), problems.isEmpty())
+        }
+    }
+
+    @Test
+    fun `optional prompt translations match current English, preserve template variables, and fit limits`() {
+        val pipelines = pipelinePresets().associateBy { it.id }
+        val prompts = promptPresets().associateBy { it.id }
+        forEachLanguage { language, translations ->
+            val problems = buildList {
+                translations.prompts.forEach { (id, translation) ->
+                    val translatedPrompt = translation.systemPrompt ?: return@forEach
+                    val preset = prompts[id] ?: return@forEach
+                    if (translatedPrompt.source != preset.systemPrompt) {
+                        add("prompts.$id.systemPrompt: source English does not match bundled preset")
+                    }
+                    if (translatedPrompt.text.length > PromptPresetConstants.MAX_SYSTEM_PROMPT_LENGTH) {
+                        add("prompts.$id.systemPrompt: exceeds ${PromptPresetConstants.MAX_SYSTEM_PROMPT_LENGTH} chars")
+                    }
+                    val srcVars = templateVars(translatedPrompt.source)
+                    val dstVars = templateVars(translatedPrompt.text)
+                    if (srcVars != dstVars) {
+                        add("prompts.$id.systemPrompt: template variables changed ($srcVars -> $dstVars)")
+                    }
+                }
+                translations.pipelines.forEach { (id, translation) ->
+                    val preset = pipelines[id] ?: return@forEach
+                    val nodesById = preset.graph.nodes.associateBy { it.id }
+                    translation.nodePrompts.forEach { (nodeId, translatedPrompt) ->
+                        val node = nodesById[nodeId] ?: return@forEach
+                        val current = node.systemPrompt ?: node.conditionPrompt
+                        if (current == null || translatedPrompt.source != current) {
+                            add("pipelines.$id.nodePrompts.$nodeId: source English does not match bundled node")
+                        }
+                        val srcVars = templateVars(translatedPrompt.source)
+                        val dstVars = templateVars(translatedPrompt.text)
+                        if (srcVars != dstVars) {
+                            add("pipelines.$id.nodePrompts.$nodeId: template variables changed ($srcVars -> $dstVars)")
+                        }
                     }
                 }
             }
@@ -255,9 +300,13 @@ class PresetTranslationCoverageTest {
         .filter { it.isFile && it.extension == "json" }
         .sortedBy { it.name }
 
+    private fun templateVars(text: String): Set<String> =
+        TEMPLATE_VAR.findAll(text).map { it.value }.toSet()
+
     private companion object {
         const val MIN_PIPELINE_PRESETS = 15
         const val MIN_PROMPT_PRESETS = 21
         val LANGUAGE_FOLDER = Regex("values-[a-z]{2,3}(-r[A-Z]{2})?")
+        val TEMPLATE_VAR = Regex("""\$[A-Z_]+""")
     }
 }

@@ -34,7 +34,6 @@ import app.knotwork.android.domain.constants.RepositoryLinks
 import app.knotwork.android.domain.models.AppUpdateChannel
 import app.knotwork.android.domain.models.AppUpdateFailure
 import app.knotwork.android.domain.models.AppUpdateStatus
-import app.knotwork.android.domain.repositories.AppUpdatePreferences
 import app.knotwork.android.domain.services.AppUpdateCoordinatorState
 import app.knotwork.android.presentation.common.AppUpdateInstaller
 import app.knotwork.android.presentation.common.InstallLaunchResult
@@ -64,9 +63,6 @@ fun AboutScreen(
 ) {
     val context = LocalContext.current
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
-    var mirrorPrefixDraft by remember(updateState.preferences.mirrorProxyPrefix) {
-        mutableStateOf(updateState.preferences.mirrorProxyPrefix)
-    }
     var launchInstallOnReady by remember { mutableStateOf(false) }
 
     val launchVerifiedInstall: (String) -> Unit = { filePath ->
@@ -90,10 +86,7 @@ fun AboutScreen(
         }
     }
 
-    val updateCard = buildAboutUpdateCardState(
-        updateState = updateState,
-        mirrorPrefixDraft = mirrorPrefixDraft,
-    )
+    val updateCard = buildAboutUpdateCardState(updateState = updateState)
     val state = AboutViewState(
         appName = stringResource(R.string.app_name),
         tagline = stringResource(R.string.about_tagline),
@@ -152,10 +145,6 @@ fun AboutScreen(
             },
             onToggleAutoCheckUpdates = updateViewModel::setAutoCheckEnabled,
             onToggleMirrorProxy = updateViewModel::setUseMirrorProxy,
-            onMirrorProxyPrefixChange = { value ->
-                mirrorPrefixDraft = value
-                updateViewModel.setMirrorProxyPrefix(value)
-            },
             onTriggerUpdateAction = {
                 when (val current = updateState.status) {
                     is AppUpdateStatus.UpdateAvailable -> {
@@ -204,10 +193,7 @@ private fun ZhiwenAboutAppIconTile() {
 }
 
 @Composable
-private fun buildAboutUpdateCardState(
-    updateState: AppUpdateCoordinatorState,
-    mirrorPrefixDraft: String,
-): AboutUpdateCardState {
+private fun buildAboutUpdateCardState(updateState: AppUpdateCoordinatorState): AboutUpdateCardState {
     val status = updateState.status
     val selectedOption = if (updateState.preferences.channel == AppUpdateChannel.NIGHTLY) {
         AboutUpdateChannelOption.NIGHTLY
@@ -258,8 +244,6 @@ private fun buildAboutUpdateCardState(
         mirrorProxyLabel = stringResource(R.string.app_update_mirror_proxy_label),
         mirrorProxyDescription = stringResource(R.string.app_update_mirror_proxy_description),
         mirrorProxyEnabled = updateState.preferences.useMirrorProxy,
-        mirrorProxyPrefix = mirrorPrefixDraft,
-        mirrorProxyPlaceholder = AppUpdatePreferences.DEFAULT_MIRROR_PROXY_PREFIX,
     )
 }
 

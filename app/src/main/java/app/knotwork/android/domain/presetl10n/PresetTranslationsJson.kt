@@ -48,8 +48,8 @@ object PresetTranslationsJson {
     const val SOURCE_LANGUAGE: String = "en"
 
     private val ROOT_KEYS = setOf("formatVersion", "language", "pipelines", "prompts")
-    private val PIPELINE_KEYS = setOf("name", "description", "nodes", "samplePrompts")
-    private val PROMPT_KEYS = setOf("name", "description", "tags")
+    private val PIPELINE_KEYS = setOf("name", "description", "nodes", "nodePrompts", "samplePrompts")
+    private val PROMPT_KEYS = setOf("name", "description", "tags", "systemPrompt")
 
     /**
      * Parses a translation file.
@@ -93,6 +93,9 @@ object PresetTranslationsJson {
             nodeLabels = json.objectMembers("nodes").mapValues { (nodeId, value) ->
                 pair.read(value, "$where.nodes.$nodeId")
             },
+            nodePrompts = json.objectMembers("nodePrompts").mapValues { (nodeId, value) ->
+                pair.read(value, "$where.nodePrompts.$nodeId")
+            },
             samplePrompts = json.pairList("samplePrompts", where, pair),
         )
     }
@@ -103,6 +106,7 @@ object PresetTranslationsJson {
             name = json.optionalPair("name", where, pair),
             description = json.optionalPair("description", where, pair),
             tags = json.pairList("tags", where, pair),
+            systemPrompt = json.optionalPair("systemPrompt", where, pair),
         )
     }
 
