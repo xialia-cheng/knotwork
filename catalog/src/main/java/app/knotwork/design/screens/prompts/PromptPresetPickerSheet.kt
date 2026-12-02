@@ -44,6 +44,7 @@ import app.knotwork.design.components.buttons.KnotworkTextButton
 import app.knotwork.design.components.pipelineeditor.NodeType
 import app.knotwork.design.components.pipelineeditor.headerOnColor
 import app.knotwork.design.components.pipelineeditor.headerTint
+import app.knotwork.design.components.pipelineeditor.localizedBadgeLabel
 import app.knotwork.design.components.text.Text
 import app.knotwork.design.icons.AppIcons
 import app.knotwork.design.theme.KnotworkTheme
@@ -236,7 +237,7 @@ private fun NodeTypePill(nodeType: NodeType) {
             .padding(horizontal = NODE_KIND_PILL_PADDING_H),
     ) {
         Text(
-            text = nodeType.name.uppercase(),
+            text = nodeType.localizedBadgeLabel(),
             style = KnotworkTextStyles.MonoSm.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.6.sp,

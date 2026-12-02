@@ -256,6 +256,21 @@
     <string name="knotwork_console_source_memory">MEMORY</string>
     <string name="knotwork_console_source_runtime">RUNTIME</string>
     <string name="knotwork_console_source_user">USER</string>
+    <!-- Node type badge and dropdown labels. -->
+    <string name="knotwork_node_type_badge_input">INPUT</string>
+    <string name="knotwork_node_type_badge_output">OUTPUT</string>
+    <string name="knotwork_node_type_badge_lite_rt">LITE_RT</string>
+    <string name="knotwork_node_type_badge_cloud">CLOUD</string>
+    <string name="knotwork_node_type_badge_intent_router">INTENT_ROUTER</string>
+    <string name="knotwork_node_type_badge_if_condition">IF_CONDITION</string>
+    <string name="knotwork_node_type_badge_clarification">CLARIFICATION</string>
+    <string name="knotwork_node_type_badge_tool">TOOL</string>
+    <string name="knotwork_node_type_badge_decomposition">DECOMPOSITION</string>
+    <string name="knotwork_node_type_badge_queue_processor">QUEUE_PROCESSOR</string>
+    <string name="knotwork_node_type_badge_evaluation">EVALUATION</string>
+    <string name="knotwork_node_type_badge_summary">SUMMARY</string>
+    <string name="knotwork_node_type_badge_pipeline">PIPELINE</string>
+    <string name="knotwork_node_type_badge_skill">SKILL</string>
     <!-- Dropdown menu item label: copy the long-pressed log line to the system clipboard. -->
     <string name="knotwork_console_line_copy">Copy line</string>
     <!-- Long-press menu on a Vars row. Copies the whole value, not a preview. -->

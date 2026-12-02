@@ -30,6 +30,7 @@ import app.knotwork.android.data.repositories.AppLanguageRepositoryImpl
 import app.knotwork.android.data.repositories.AssetBundledDocumentationRepository
 import app.knotwork.android.data.repositories.AssetBundledSkillSource
 import app.knotwork.android.data.repositories.BackgroundPromptRepositoryImpl
+import app.knotwork.android.data.repositories.BundledLocalizationRepositoryImpl
 import app.knotwork.android.data.repositories.BundledSkillSource
 import app.knotwork.android.data.repositories.ChatRepositoryImpl
 import app.knotwork.android.data.repositories.ClarificationRepositoryImpl
@@ -71,6 +72,7 @@ import app.knotwork.android.domain.repositories.ApiKeyRepository
 import app.knotwork.android.domain.repositories.AppLanguageRepository
 import app.knotwork.android.domain.repositories.BackgroundPromptRepository
 import app.knotwork.android.domain.repositories.BundledDocumentationRepository
+import app.knotwork.android.domain.repositories.BundledLocalizationRepository
 import app.knotwork.android.domain.repositories.ChatRepository
 import app.knotwork.android.domain.repositories.ClarificationRepository
 import app.knotwork.android.domain.repositories.ExternalAutomationJournalRepository
@@ -489,6 +491,16 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindAppLanguageRepository(repository: AppLanguageRepositoryImpl): AppLanguageRepository
+
+    /**
+     * Binds [BundledLocalizationRepositoryImpl] to [BundledLocalizationRepository] —
+     * localized default prompts and upgrade migration maps from `assets/presets/l10n/`.
+     */
+    @Binds
+    @Singleton
+    abstract fun bindBundledLocalizationRepository(
+        repository: BundledLocalizationRepositoryImpl,
+    ): BundledLocalizationRepository
 
     /**
      * Binds [IdentityRepositoryImpl] to [IdentityRepository]. Surfaces the

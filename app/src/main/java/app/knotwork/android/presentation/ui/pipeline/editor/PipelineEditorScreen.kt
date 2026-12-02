@@ -387,6 +387,7 @@ fun PipelineEditorScreen(viewModel: OrchestratorViewModel, onBack: () -> Unit) {
                 editor.workingConfig = NodeConfigCodec.defaultFor(
                     type = NodeTypeMapper.toCatalog(type),
                     title = title,
+                    defaultPromptOverride = viewModel.defaultPromptFor(type),
                 )
                 // Fresh nodes get the all-enabled context config so every
                 // available context block flows into the prompt by default.

@@ -120,8 +120,46 @@ class PresetTranslationsJsonTest {
     }
 
     @Test
+    fun `given optional skills and defaults sections when parsed then they are read with their English sources`() {
+        val translations = parse(
+            """
+            {
+              "formatVersion": 1,
+              "language": "zh",
+              "skills": {
+                "summarizer": {
+                  "name": {"en": "Summarizer", "zh": "摘要助手"},
+                  "description": {"en": "Short.", "zh": "简短。"},
+                  "instruction": {"en": "Summarize.", "zh": "请总结。"}
+                }
+              },
+              "defaults": {
+                "systemPromptPrefix": {"en": "Helper.", "zh": "助手。"},
+                "nodePrompts": {
+                  "LITE_RT": {"en": "Helper.", "zh": "助手。"}
+                }
+              }
+            }
+            """.trimIndent(),
+            language = "zh",
+        )
+
+        assertEquals(
+            SkillTranslation(
+                name = TranslatedText("Summarizer", "摘要助手"),
+                description = TranslatedText("Short.", "简短。"),
+                instruction = TranslatedText("Summarize.", "请总结。"),
+            ),
+            translations.skills["summarizer"],
+        )
+        assertEquals(TranslatedText("Helper.", "助手。"), translations.defaults.systemPromptPrefix)
+        assertEquals(TranslatedText("Helper.", "助手。"), translations.defaults.nodePrompts["LITE_RT"])
+    }
+
+    @Test
     fun `given an unknown member at the root when parsed then the file is refused`() {
-        assertTrue(failure("""{"formatVersion": 1, "language": "ru", "skills": {}}""").contains("skills"))
+        val msg = failure("""{"formatVersion": 1, "language": "ru", "unknownSection": {}}""")
+        assertTrue(msg, msg.contains("unknownSection"))
     }
 
     @Test

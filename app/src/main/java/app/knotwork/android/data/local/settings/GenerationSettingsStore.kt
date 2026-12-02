@@ -10,15 +10,16 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import app.knotwork.android.data.backup.BackedUpSecrets
 import app.knotwork.android.data.local.crypto.SecretStore
 import app.knotwork.android.data.local.crypto.SecureValueUnreadableException
-import app.knotwork.android.domain.constants.DefaultPrompts
 import app.knotwork.android.domain.constants.SettingsDefaults
 import app.knotwork.android.domain.models.LocalBackend
 import app.knotwork.android.domain.models.TestProbeFailure
 import app.knotwork.android.domain.models.TestProbeResult
+import app.knotwork.android.domain.repositories.BundledLocalizationRepository
 import app.knotwork.android.domain.repositories.GenerationSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -48,11 +49,13 @@ import javax.inject.Singleton
  *
  * @property dataStore The app's one preferences DataStore.
  * @property secretsStore The encrypted store holding the Hugging Face token.
+ * @property bundledLocalization Supplies the localized default system-prompt prefix.
  */
 @Singleton
 class GenerationSettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
     private val secretsStore: SecretStore,
+    private val bundledLocalization: BundledLocalizationRepository = BundledLocalizationRepository.NO_OP,
 ) : GenerationSettings,
     BackedUpSecrets {
 
@@ -271,10 +274,17 @@ class GenerationSettingsStore @Inject constructor(
         }
     }
 
-    override val systemPromptPrefix: Flow<String> = dataStore.preferencesOrEmpty()
-        .map { preferences ->
-            preferences[Keys.SYSTEM_PROMPT_PREFIX] ?: DefaultPrompts.SYSTEM_PROMPT_PREFIX
+    override val systemPromptPrefix: Flow<String> = combine(
+        dataStore.preferencesOrEmpty(),
+        bundledLocalization.observeSystemPromptPrefixDefault(),
+    ) { preferences, localizedDefault ->
+        val saved = preferences[Keys.SYSTEM_PROMPT_PREFIX]
+        when {
+            saved == null -> localizedDefault
+            bundledLocalization.isUntouchedDefaultSystemPromptPrefix(saved) -> localizedDefault
+            else -> saved
         }
+    }
 
     override suspend fun setSystemPromptPrefix(prompt: String) {
         dataStore.edit { preferences ->

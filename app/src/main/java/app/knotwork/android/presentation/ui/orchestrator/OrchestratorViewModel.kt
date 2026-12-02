@@ -3,6 +3,7 @@ package app.knotwork.android.presentation.ui.orchestrator
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.knotwork.android.R
+import app.knotwork.android.domain.constants.DefaultPrompts
 import app.knotwork.android.domain.engine.PipelineConnectionActivity
 import app.knotwork.android.domain.models.CloudProvider
 import app.knotwork.android.domain.models.ConnectionModel
@@ -12,6 +13,7 @@ import app.knotwork.android.domain.models.NodeType
 import app.knotwork.android.domain.models.PipelineGraph
 import app.knotwork.android.domain.models.PipelineValidationError
 import app.knotwork.android.domain.prompt.PromptVariableProvider
+import app.knotwork.android.domain.repositories.BundledLocalizationRepository
 import app.knotwork.android.domain.usecases.SavePipelineUseCase
 import app.knotwork.android.presentation.ui.common.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -59,7 +61,10 @@ class OrchestratorViewModel @Inject constructor(
     presetUseCases: OrchestratorPresetUseCases,
     nodeSheetSources: OrchestratorNodeSheetSources,
     private val connectionActivity: PipelineConnectionActivity,
+    private val bundledLocalization: BundledLocalizationRepository = BundledLocalizationRepository.NO_OP,
 ) : ViewModel() {
+
+    private var localizedNodeDefaultPrompts: Map<NodeType, String> = emptyMap()
 
     private val _uiState = MutableStateFlow(
         OrchestratorUiState(
@@ -125,7 +130,15 @@ class OrchestratorViewModel @Inject constructor(
         nodeSheet.observeLocalModels()
         library.observeDefaultPipelineId()
         library.observeSurfaceBindingIds()
+        viewModelScope.launch {
+            localizedNodeDefaultPrompts = NodeType.entries.mapNotNull { type ->
+                bundledLocalization.defaultPromptForNodeType(type)?.let { type to it }
+            }.toMap()
+        }
     }
+
+    /** Returns the cached localized default prompt for a newly created node of [type], if any. */
+    fun defaultPromptFor(type: NodeType): String? = localizedNodeDefaultPrompts[type]
 
     /**
      * Adds a new node to the canvas at the specified coordinates.
@@ -143,12 +156,14 @@ class OrchestratorViewModel @Inject constructor(
      * @return The unique identifier assigned to the newly-added node.
      */
     fun addNode(type: NodeType, x: Float, y: Float, label: String = type.name): String {
+        val localizedPrompt = localizedNodeDefaultPrompts[type]
         val newNode = NodeModel(
             id = UUID.randomUUID().toString(),
             type = type,
             label = label,
             x = x,
             y = y,
+            systemPrompt = localizedPrompt ?: DefaultPrompts.getDefaultPromptForNodeType(type),
             cloudProvider = if (type == NodeType.CLOUD) CloudProvider.AUTO_KEY else null,
             contextConfig = NodeContextConfig.defaultForType(type),
         )

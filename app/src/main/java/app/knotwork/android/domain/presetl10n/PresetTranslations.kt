@@ -1,8 +1,10 @@
 package app.knotwork.android.domain.presetl10n
 
 import app.knotwork.android.domain.models.NodeModel
+import app.knotwork.android.domain.models.NodeType
 import app.knotwork.android.domain.models.PipelinePreset
 import app.knotwork.android.domain.models.PromptPreset
+import app.knotwork.android.domain.models.Skill
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -58,20 +60,50 @@ data class PromptPresetTranslation(
 )
 
 /**
- * The bundled presets' texts in one interface language.
+ * The texts of one bundled skill in another language.
  *
- * Bundled presets are JSON assets written in English; localized texts — names,
- * descriptions, node titles, starter prompts, tags, and optional prompt bodies
- * — come from a translation file kept beside them and are applied as they are
- * read. A pipeline made from a preset keeps the words it was made with, like
- * every other name the app gives.
+ * @property name The skill's display name in the skill library and picker.
+ * @property description The skill's short description.
+ * @property instruction Optional localized system instruction for the skill.
+ */
+data class SkillTranslation(
+    val name: TranslatedText? = null,
+    val description: TranslatedText? = null,
+    val instruction: TranslatedText? = null,
+)
+
+/**
+ * Localized fallback/default prompts used outside bundled preset files:
+ * the global Settings system-prompt prefix and per-[NodeType] initial prompts
+ * for newly created nodes in the pipeline editor.
+ *
+ * @property systemPromptPrefix Optional translation of `DefaultPrompts.SYSTEM_PROMPT_PREFIX`.
+ * @property nodePrompts Optional translations keyed by [NodeType.name].
+ */
+data class DefaultPromptTranslations(
+    val systemPromptPrefix: TranslatedText? = null,
+    val nodePrompts: Map<String, TranslatedText> = emptyMap(),
+)
+
+/**
+ * The bundled presets', skills', and default prompts' texts in one interface
+ * language.
+ *
+ * Bundled assets are written in English; localized texts — names, descriptions,
+ * node titles, starter prompts, tags, optional prompt bodies, skills, and
+ * default prompts — come from a single translation file kept beside them
+ * (`assets/presets/l10n/<language>.json`) and are applied as they are read.
  *
  * @property pipelines Pipeline preset translations by preset id.
  * @property prompts Prompt template translations by template id.
+ * @property skills Optional bundled skill translations by skill id.
+ * @property defaults Optional global and per-node-type default prompt translations.
  */
 data class PresetTranslations(
     val pipelines: Map<String, PipelinePresetTranslation> = emptyMap(),
     val prompts: Map<String, PromptPresetTranslation> = emptyMap(),
+    val skills: Map<String, SkillTranslation> = emptyMap(),
+    val defaults: DefaultPromptTranslations = DefaultPromptTranslations(),
 ) {
 
     /**
@@ -124,7 +156,42 @@ data class PresetTranslations(
         )
     }
 
-    /** Constants. */
+    /**
+     * Returns [skill] with its translated texts when it is bundled and covered.
+     * User-authored skills (`!skill.isBundled`) are always returned untouched.
+     *
+     * @param skill A skill row from the repository.
+     * @return The skill in this language, or [skill] itself when nothing applies.
+     */
+    fun translate(skill: Skill): Skill {
+        val translation = skills[skill.id]?.takeIf { skill.isBundled } ?: return skill
+        return skill.copy(
+            name = translation.name.applyTo(skill.name),
+            description = translation.description.applyTo(skill.description),
+            instruction = translation.instruction.applyTo(skill.instruction),
+        )
+    }
+
+    /**
+     * Translates the global system-prompt prefix when its English matches.
+     *
+     * @param english The canonical English `DefaultPrompts.SYSTEM_PROMPT_PREFIX`.
+     * @return The localized prefix, or [english] when not translated.
+     */
+    fun translateSystemPromptPrefix(english: String): String = defaults.systemPromptPrefix.applyTo(english)
+
+    /**
+     * Translates a newly-created node's default prompt for [nodeType] when its
+     * English matches.
+     *
+     * @param nodeType The node type being instantiated.
+     * @param english The canonical English default prompt, or `null` when none exists.
+     * @return The localized default prompt, or [english] when not translated.
+     */
+    fun translateDefaultNodePrompt(nodeType: NodeType, english: String?): String? =
+        english?.let { defaults.nodePrompts[nodeType.name].applyTo(it) }
+
+    /** Constants and configJson rewrite helpers. */
     companion object {
         /** No translation: every preset is shown as it is written, in English. */
         val NONE: PresetTranslations = PresetTranslations()
@@ -141,6 +208,25 @@ data class PresetTranslations(
             "questionTemplate",
             "expression",
         )
+
+        /**
+         * Returns [configJson] with any prompt member matching [source] replaced
+         * by [replacement]; unchanged when none match or when [configJson] is not
+         * valid JSON.
+         */
+        fun rewriteNodeConfigPrompt(configJson: String, source: String, replacement: String): String = try {
+            val config = JSONObject(configJson)
+            var changed = false
+            for (key in CONFIG_PROMPT_KEYS) {
+                if (config.has(key) && config.optString(key) == source) {
+                    config.put(key, replacement)
+                    changed = true
+                }
+            }
+            if (changed) config.toString() else configJson
+        } catch (_: JSONException) {
+            configJson
+        }
 
         private fun TranslatedText?.applyTo(current: String): String =
             if (this != null && source == current) text else current
@@ -166,7 +252,7 @@ data class PresetTranslations(
             return copy(
                 systemPrompt = if (matchesSystem) translation.text else systemPrompt,
                 conditionPrompt = if (matchesCondition) translation.text else conditionPrompt,
-                configJson = configJson?.let { rewriteConfigPrompt(it, translation) },
+                configJson = configJson?.let { rewriteNodeConfigPrompt(it, translation.source, translation.text) },
             )
         }
 
@@ -182,24 +268,6 @@ data class PresetTranslations(
             } else {
                 configJson
             }
-        } catch (_: JSONException) {
-            configJson
-        }
-
-        /**
-         * [configJson] with any prompt member matching [translation].source
-         * replaced by [translation].text; unchanged when none match or invalid JSON.
-         */
-        private fun rewriteConfigPrompt(configJson: String, translation: TranslatedText): String = try {
-            val config = JSONObject(configJson)
-            var changed = false
-            for (key in CONFIG_PROMPT_KEYS) {
-                if (config.has(key) && config.optString(key) == translation.source) {
-                    config.put(key, translation.text)
-                    changed = true
-                }
-            }
-            if (changed) config.toString() else configJson
         } catch (_: JSONException) {
             configJson
         }

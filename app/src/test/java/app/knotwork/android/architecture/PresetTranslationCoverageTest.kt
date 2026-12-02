@@ -229,6 +229,52 @@ class PresetTranslationCoverageTest {
                         }
                     }
                 }
+                val bundledSkills = jsonFiles("presets/skills").associate { file ->
+                    val obj = JSONObject(file.readText())
+                    obj.getString("id") to obj
+                }
+                translations.skills.forEach { (id, skillTr) ->
+                    val raw = bundledSkills[id]
+                    if (raw == null) {
+                        add("skills.$id: no such bundled skill")
+                        return@forEach
+                    }
+                    skillTr.name?.let {
+                        if (it.source != raw.getString("name")) add("skills.$id.name: source English mismatch")
+                    }
+                    skillTr.description?.let {
+                        if (it.source != raw.getString("description")) {
+                            add("skills.$id.description: source English mismatch")
+                        }
+                    }
+                    skillTr.instruction?.let {
+                        if (it.source != raw.getString("instruction")) {
+                            add("skills.$id.instruction: source English mismatch")
+                        }
+                        if (templateVars(it.source) != templateVars(it.text)) {
+                            add("skills.$id.instruction: template variables changed")
+                        }
+                    }
+                }
+                translations.defaults.systemPromptPrefix?.let { prefix ->
+                    val canonical = app.knotwork.android.domain.constants.DefaultPrompts.SYSTEM_PROMPT_PREFIX
+                    if (prefix.source != canonical) {
+                        add("defaults.systemPromptPrefix: source English mismatch")
+                    }
+                }
+                translations.defaults.nodePrompts.forEach { (typeName, promptTr) ->
+                    val nodeType = app.knotwork.android.domain.models.NodeType.entries
+                        .firstOrNull { it.name == typeName }
+                    val canonical = nodeType?.let {
+                        app.knotwork.android.domain.constants.DefaultPrompts.getDefaultPromptForNodeType(it)
+                    }
+                    if (canonical == null || promptTr.source != canonical) {
+                        add("defaults.nodePrompts.$typeName: source English does not match DefaultPrompts")
+                    }
+                    if (templateVars(promptTr.source) != templateVars(promptTr.text)) {
+                        add("defaults.nodePrompts.$typeName: template variables changed")
+                    }
+                }
             }
             assertTrue(problems.report(language), problems.isEmpty())
         }

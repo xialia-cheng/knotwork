@@ -1,17 +1,19 @@
 package app.knotwork.android.domain.usecases
 
 import app.knotwork.android.domain.constants.BundledPresetCatalog
-import app.knotwork.android.domain.constants.DefaultPrompts
 import app.knotwork.android.domain.engine.DefaultPipelineFactory
 import app.knotwork.android.domain.models.PipelineRunStatus
 import app.knotwork.android.domain.models.RunTerminationReason
+import app.knotwork.android.domain.presetl10n.PresetTranslations
 import app.knotwork.android.domain.repositories.AppStateSettings
+import app.knotwork.android.domain.repositories.BundledLocalizationRepository
 import app.knotwork.android.domain.repositories.EntryPointSettings
 import app.knotwork.android.domain.repositories.GenerationSettings
 import app.knotwork.android.domain.repositories.PendingInteractionRepository
 import app.knotwork.android.domain.repositories.PipelineRepository
 import app.knotwork.android.domain.repositories.PipelineRunRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 /**
@@ -44,6 +46,7 @@ class InitializeAppUseCase @Inject constructor(
     private val pipelineRunRepository: PipelineRunRepository,
     private val pendingInteractionRepository: PendingInteractionRepository,
     private val seedBundledSkillsUseCase: SeedBundledSkillsUseCase,
+    private val bundledLocalization: BundledLocalizationRepository = BundledLocalizationRepository.NO_OP,
 ) {
     /**
      * Executes the initialization logic.
@@ -64,7 +67,7 @@ class InitializeAppUseCase @Inject constructor(
 
         if (isFirstLaunch) {
             // Save the default prompt to settings so the user can edit it later.
-            generationSettings.setSystemPromptPrefix(DefaultPrompts.SYSTEM_PROMPT_PREFIX)
+            generationSettings.setSystemPromptPrefix(bundledLocalization.systemPromptPrefixDefault())
 
             // Materialise the bundled local question-and-answer pipeline as the seed; fall back
             // to the code-level factory if the preset asset is unavailable.
@@ -80,6 +83,67 @@ class InitializeAppUseCase @Inject constructor(
 
             // Mark first launch as complete
             appStateSettings.setFirstLaunch(false)
+        } else {
+            migrateUntouchedSystemPromptPrefix()
+            migrateUntouchedPipelineNodePrompts()
+        }
+    }
+
+    /**
+     * Updates a persisted untouched default system-prompt prefix to the active
+     * interface language's default. User-edited prefixes are never overwritten.
+     */
+    private suspend fun migrateUntouchedSystemPromptPrefix() {
+        val current = generationSettings.systemPromptPrefix.firstOrNull() ?: return
+        val target = bundledLocalization.systemPromptPrefixDefault()
+        if (current != target && bundledLocalization.isUntouchedDefaultSystemPromptPrefix(current)) {
+            generationSettings.setSystemPromptPrefix(target)
+        }
+    }
+
+    /**
+     * Conservatively upgrades untouched English node prompts in already-saved
+     * pipelines to the active language's translations when an exact source match
+     * exists. Any node edited by the user is left completely intact.
+     */
+    private suspend fun migrateUntouchedPipelineNodePrompts() {
+        val migrationMap = bundledLocalization.nodePromptMigrationMap()
+        if (migrationMap.isEmpty()) return
+        val pipelines = pipelineRepository.getAllPipelines().firstOrNull() ?: return
+        for (pipeline in pipelines) {
+            var changed = false
+            val updatedNodes = pipeline.nodes.map { node ->
+                val mappedSystem = node.systemPrompt?.let { migrationMap[it] }
+                val mappedCondition = node.conditionPrompt?.let { migrationMap[it] }
+                if (mappedSystem == null && mappedCondition == null) {
+                    node
+                } else {
+                    changed = true
+                    var updatedConfig = node.configJson
+                    if (mappedSystem != null && updatedConfig != null) {
+                        updatedConfig = PresetTranslations.rewriteNodeConfigPrompt(
+                            updatedConfig,
+                            node.systemPrompt,
+                            mappedSystem,
+                        )
+                    }
+                    if (mappedCondition != null && updatedConfig != null) {
+                        updatedConfig = PresetTranslations.rewriteNodeConfigPrompt(
+                            updatedConfig,
+                            node.conditionPrompt,
+                            mappedCondition,
+                        )
+                    }
+                    node.copy(
+                        systemPrompt = mappedSystem ?: node.systemPrompt,
+                        conditionPrompt = mappedCondition ?: node.conditionPrompt,
+                        configJson = updatedConfig,
+                    )
+                }
+            }
+            if (changed) {
+                pipelineRepository.savePipeline(pipeline.copy(nodes = updatedNodes))
+            }
         }
     }
 

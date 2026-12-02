@@ -53,6 +53,7 @@ import app.knotwork.design.components.buttons.KnotworkTextButton
 import app.knotwork.design.components.chips.KnotworkChip
 import app.knotwork.design.components.misc.EmptyState
 import app.knotwork.design.components.pipelineeditor.headerTint
+import app.knotwork.design.components.pipelineeditor.localizedBadgeLabel
 import app.knotwork.design.components.text.Text
 import app.knotwork.design.icons.AppIcons
 import app.knotwork.design.theme.KnotworkTheme
@@ -757,6 +758,7 @@ private fun FieldLabel(label: String) {
 private fun CategoryDropdown(value: String, placeholder: String, onValueChange: (String) -> Unit) {
     val expanded = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(value = false) }
     val nodeTypes = app.knotwork.design.components.pipelineeditor.NodeType.entries
+    val selectedLabel = nodeTypes.firstOrNull { it.name == value }?.localizedBadgeLabel() ?: value
     Box(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -771,7 +773,7 @@ private fun CategoryDropdown(value: String, placeholder: String, onValueChange: 
                 .padding(horizontal = KnotworkTheme.spacing.sp3, vertical = KnotworkTheme.spacing.sp3),
         ) {
             Text(
-                text = value.ifEmpty { placeholder },
+                text = selectedLabel.ifEmpty { placeholder },
                 style = KnotworkTextStyles.BodyBase,
                 color = if (value.isEmpty()) {
                     KnotworkTheme.extended.onSurfaceMuted
@@ -796,7 +798,7 @@ private fun CategoryDropdown(value: String, placeholder: String, onValueChange: 
                 androidx.compose.material3.DropdownMenuItem(
                     text = {
                         Text(
-                            text = nodeType.name,
+                            text = nodeType.localizedBadgeLabel(),
                             // Mono-small so the dropdown items echo the
                             // category pill + tab typography on the
                             // prompt cards.

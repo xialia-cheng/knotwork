@@ -288,57 +288,56 @@ internal object NodeConfigCodec {
      * @param type the catalog node type the form will render for.
      * @param title initial title (typically the node's label or the type's display label).
      */
-    fun defaultFor(type: CatalogNodeType, title: String): NodeConfig = when (type) {
-        CatalogNodeType.INPUT -> InputConfig(title = title)
-        CatalogNodeType.OUTPUT -> OutputConfig(title = title)
-        CatalogNodeType.LITE_RT -> LiteRtConfig(
-            title = title,
-            systemPrompt = DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.LITE_RT).orEmpty(),
-        )
-        CatalogNodeType.CLOUD -> CloudConfig(
-            title = title,
-            systemPrompt = DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.CLOUD).orEmpty(),
-        )
-        CatalogNodeType.INTENT_ROUTER -> IntentRouterConfig(
-            title = title,
-            classifierPrompt = DefaultPrompts
-                .getDefaultPromptForNodeType(DomainNodeType.INTENT_ROUTER)
-                .orEmpty(),
-            classes = listOf(IntentClass(name = "simple"), IntentClass(name = "complex")),
-        )
-        CatalogNodeType.IF_CONDITION -> IfConditionConfig(title = title)
-        CatalogNodeType.CLARIFICATION -> ClarificationConfig(
-            title = title,
-            questionTemplate = DefaultPrompts
-                .getDefaultPromptForNodeType(DomainNodeType.CLARIFICATION)
-                .orEmpty(),
-        )
-        CatalogNodeType.TOOL -> ToolConfig(title = title)
-        CatalogNodeType.DECOMPOSITION -> DecompositionConfig(
-            title = title,
-            planningPrompt = DefaultPrompts
-                .getDefaultPromptForNodeType(DomainNodeType.DECOMPOSITION)
-                .orEmpty(),
-        )
-        CatalogNodeType.QUEUE_PROCESSOR -> QueueProcessorConfig(title = title)
-        CatalogNodeType.EVALUATION -> EvaluationConfig(
-            title = title,
-            criteriaPrompt = DefaultPrompts
-                .getDefaultPromptForNodeType(DomainNodeType.EVALUATION)
-                .orEmpty(),
-        )
-        CatalogNodeType.SUMMARY -> SummaryConfig(
-            title = title,
-            customPrompt = DefaultPrompts
-                .getDefaultPromptForNodeType(DomainNodeType.SUMMARY),
-        )
-        // A fresh PIPELINE node has no target yet — the picker forces the
-        // choice and the validator blocks Save until one is made.
-        CatalogNodeType.PIPELINE -> PipelineConfig(title = title)
-        // A fresh SKILL node has no skill yet — the picker forces the choice
-        // and the validator blocks Save until one is made.
-        CatalogNodeType.SKILL -> SkillConfig(title = title)
-    }
+    fun defaultFor(type: CatalogNodeType, title: String, defaultPromptOverride: String? = null): NodeConfig =
+        when (type) {
+            CatalogNodeType.INPUT -> InputConfig(title = title)
+            CatalogNodeType.OUTPUT -> OutputConfig(title = title)
+            CatalogNodeType.LITE_RT -> LiteRtConfig(
+                title = title,
+                systemPrompt = defaultPromptOverride
+                    ?: DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.LITE_RT).orEmpty(),
+            )
+            CatalogNodeType.CLOUD -> CloudConfig(
+                title = title,
+                systemPrompt = defaultPromptOverride
+                    ?: DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.CLOUD).orEmpty(),
+            )
+            CatalogNodeType.INTENT_ROUTER -> IntentRouterConfig(
+                title = title,
+                classifierPrompt = defaultPromptOverride
+                    ?: DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.INTENT_ROUTER).orEmpty(),
+                classes = listOf(IntentClass(name = "simple"), IntentClass(name = "complex")),
+            )
+            CatalogNodeType.IF_CONDITION -> IfConditionConfig(title = title)
+            CatalogNodeType.CLARIFICATION -> ClarificationConfig(
+                title = title,
+                questionTemplate = defaultPromptOverride
+                    ?: DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.CLARIFICATION).orEmpty(),
+            )
+            CatalogNodeType.TOOL -> ToolConfig(title = title)
+            CatalogNodeType.DECOMPOSITION -> DecompositionConfig(
+                title = title,
+                planningPrompt = defaultPromptOverride
+                    ?: DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.DECOMPOSITION).orEmpty(),
+            )
+            CatalogNodeType.QUEUE_PROCESSOR -> QueueProcessorConfig(title = title)
+            CatalogNodeType.EVALUATION -> EvaluationConfig(
+                title = title,
+                criteriaPrompt = defaultPromptOverride
+                    ?: DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.EVALUATION).orEmpty(),
+            )
+            CatalogNodeType.SUMMARY -> SummaryConfig(
+                title = title,
+                customPrompt = defaultPromptOverride
+                    ?: DefaultPrompts.getDefaultPromptForNodeType(DomainNodeType.SUMMARY),
+            )
+            // A fresh PIPELINE node has no target yet — the picker forces the
+            // choice and the validator blocks Save until one is made.
+            CatalogNodeType.PIPELINE -> PipelineConfig(title = title)
+            // A fresh SKILL node has no skill yet — the picker forces the choice
+            // and the validator blocks Save until one is made.
+            CatalogNodeType.SKILL -> SkillConfig(title = title)
+        }
 
     // ─────────────────────────────────────────────────────────────────────
     // Decode

@@ -204,4 +204,37 @@ class PresetTranslationsTest {
         assertEquals("请简洁回答。", JSONObject(translatedNode.configJson!!).getString("customPrompt"))
         assertEquals("你是一个简洁的助手。", chinese.translate(template).systemPrompt)
     }
+
+    @Test
+    fun `given skill and default prompt translations when translated then bundled skills and defaults update`() {
+        val chinese = PresetTranslations(
+            skills = mapOf(
+                "summarizer" to SkillTranslation(
+                    name = TranslatedText("Summarizer", "摘要助手"),
+                    description = TranslatedText("Short summary.", "简短摘要。"),
+                    instruction = TranslatedText("Summarize text.", "总结文本。"),
+                ),
+            ),
+            defaults = DefaultPromptTranslations(
+                systemPromptPrefix = TranslatedText("Helper.", "助手。"),
+                nodePrompts = mapOf("LITE_RT" to TranslatedText("Helper.", "助手。")),
+            ),
+        )
+        val bundledSkill = app.knotwork.android.domain.models.Skill(
+            id = "summarizer",
+            name = "Summarizer",
+            description = "Short summary.",
+            instruction = "Summarize text.",
+            isBundled = true,
+        )
+        val userSkill = bundledSkill.copy(isBundled = false)
+
+        val translatedSkill = chinese.translate(bundledSkill)
+        assertEquals("摘要助手", translatedSkill.name)
+        assertEquals("简短摘要。", translatedSkill.description)
+        assertEquals("总结文本。", translatedSkill.instruction)
+        assertSame(userSkill, chinese.translate(userSkill))
+        assertEquals("助手。", chinese.translateSystemPromptPrefix("Helper."))
+        assertEquals("助手。", chinese.translateDefaultNodePrompt(NodeType.LITE_RT, "Helper."))
+    }
 }

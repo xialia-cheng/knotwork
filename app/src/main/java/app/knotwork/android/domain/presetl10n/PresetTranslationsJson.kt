@@ -47,9 +47,11 @@ object PresetTranslationsJson {
     /** The language every bundled preset is written in. */
     const val SOURCE_LANGUAGE: String = "en"
 
-    private val ROOT_KEYS = setOf("formatVersion", "language", "pipelines", "prompts")
+    private val ROOT_KEYS = setOf("formatVersion", "language", "pipelines", "prompts", "skills", "defaults")
     private val PIPELINE_KEYS = setOf("name", "description", "nodes", "nodePrompts", "samplePrompts")
     private val PROMPT_KEYS = setOf("name", "description", "tags", "systemPrompt")
+    private val SKILL_KEYS = setOf("name", "description", "instruction")
+    private val DEFAULTS_KEYS = setOf("systemPromptPrefix", "nodePrompts")
 
     /**
      * Parses a translation file.
@@ -82,6 +84,12 @@ object PresetTranslationsJson {
             prompts = root.objectMembers("prompts").mapValues { (id, value) ->
                 promptTranslation(value.asObject("prompts.$id"), "prompts.$id", pair)
             },
+            skills = root.objectMembers("skills").mapValues { (id, value) ->
+                skillTranslation(value.asObject("skills.$id"), "skills.$id", pair)
+            },
+            defaults = root.opt("defaults")?.let {
+                defaultsTranslation(it.asObject("defaults"), "defaults", pair)
+            } ?: DefaultPromptTranslations(),
         )
     }
 
@@ -107,6 +115,25 @@ object PresetTranslationsJson {
             description = json.optionalPair("description", where, pair),
             tags = json.pairList("tags", where, pair),
             systemPrompt = json.optionalPair("systemPrompt", where, pair),
+        )
+    }
+
+    private fun skillTranslation(json: JSONObject, where: String, pair: TextPair): SkillTranslation {
+        json.requireOnly(SKILL_KEYS, where)
+        return SkillTranslation(
+            name = json.optionalPair("name", where, pair),
+            description = json.optionalPair("description", where, pair),
+            instruction = json.optionalPair("instruction", where, pair),
+        )
+    }
+
+    private fun defaultsTranslation(json: JSONObject, where: String, pair: TextPair): DefaultPromptTranslations {
+        json.requireOnly(DEFAULTS_KEYS, where)
+        return DefaultPromptTranslations(
+            systemPromptPrefix = json.optionalPair("systemPromptPrefix", where, pair),
+            nodePrompts = json.objectMembers("nodePrompts").mapValues { (nodeType, value) ->
+                pair.read(value, "$where.nodePrompts.$nodeType")
+            },
         )
     }
 
