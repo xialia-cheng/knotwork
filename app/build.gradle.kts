@@ -207,8 +207,8 @@ android {
         resValue("string", "shortcut_target_package", applicationId!!)
         minSdk = 34
         targetSdk = 37
-        versionCode = 29
-        versionName = "1.1.5"
+        versionCode = 30
+        versionName = "1.1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

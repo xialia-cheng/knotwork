@@ -10,6 +10,16 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-02
+
+### Added
+
+- Added HTTP `Range` resumable APK downloads (`206` append, `200` overwrite fallback, `416` verify-or-retry) with full-file SHA-256 verification and `.part` preservation across transient network interruptions, plus retaining the target release on `AppUpdateStatus.Failed` so retrying resumes directly without restarting from 0%.
+
+### Fixed
+
+- Fixed long GitHub Release notes pushing the About software-update card controls off-screen by collapsing release notes to 3 lines by default (tap to expand in a bounded `160.dp` scrollable region) and placing the primary download/install buttons prominently below the status and progress bar.
+
 ## [1.1.5] - 2026-12-02
 
 ### Changed
@@ -7313,7 +7323,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.5...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.6...HEAD
+[1.1.6]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.6
 [1.1.5]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.5
 [1.1.4]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.4
 [1.1.3]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.3

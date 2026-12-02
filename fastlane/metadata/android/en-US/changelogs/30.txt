@@ -1,0 +1,1 @@
+Zhiwen 1.1.6: fixed long release notes pushing update buttons off-screen in About (3-line collapsible notes) and added HTTP Range resumable APK downloads so retries continue without restarting from 0%.

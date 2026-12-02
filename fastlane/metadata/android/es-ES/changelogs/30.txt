@@ -1,0 +1,1 @@
+Zhiwen 1.1.6: corrección de las notas largas que desplazaban los botones de actualización y descarga reanudable por HTTP Range para continuar sin empezar desde 0%.
