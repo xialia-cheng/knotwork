@@ -10,6 +10,12 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-02
+
+### Changed
+
+- Replaced the new-chat placeholder icon with the Zhiwen knot, using colors from the active theme.
+
 ## [1.1.4] - 2026-12-02
 
 ### Added
@@ -7307,7 +7313,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.4...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.5...HEAD
+[1.1.5]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.5
 [1.1.4]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.4
 [1.1.3]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.3
 [1.1.2]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.2

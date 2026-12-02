@@ -1,0 +1,1 @@
+La pantalla de chat nuevo muestra el símbolo de Zhiwen con los colores del tema activo.
