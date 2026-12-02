@@ -227,6 +227,43 @@ class AppUpdateRepositoryImplTest {
         assertTrue(updatesDir.listFiles().orEmpty().isEmpty())
     }
 
+    @Test
+    fun `downloadAndVerifyApk resumes via HTTP Range when part file already exists`() = runTest {
+        val part1 = "first-half-of-apk-".encodeToByteArray()
+        val part2 = "second-half-of-apk-payload".encodeToByteArray()
+        val fullApk = part1 + part2
+        val expectedSha = MessageDigest.getInstance("SHA-256")
+            .digest(fullApk)
+            .joinToString(separator = "") { "%02x".format(it) }
+
+        val release = sampleRelease(
+            assetUrl = server.url("/download/resumable.apk").toString(),
+            sha256 = expectedSha,
+            size = fullApk.size.toLong(),
+        )
+        val updatesDir = File(tempFolder.root, TransientCacheDirectory.APP_UPDATE.dirName).apply { mkdirs() }
+        val partFile = File(updatesDir, "knotwork-update-stable-${expectedSha.take(16)}.apk.part")
+        partFile.writeBytes(part1)
+
+        server.enqueue(
+            MockResponse.Builder()
+                .code(206)
+                .body(Buffer().write(part2))
+                .build(),
+        )
+
+        val progress = mutableListOf<Long>()
+        val result = repository.downloadAndVerifyApk(release) { downloaded, _ ->
+            progress.add(downloaded)
+        }
+
+        assertTrue(result is AppUpdateDownloadResult.VerifiedApk)
+        val recorded = server.takeRequest()
+        assertEquals("bytes=${part1.size}-", recorded.headers["Range"])
+        assertEquals(fullApk.size.toLong(), progress.last())
+        assertTrue(File((result as AppUpdateDownloadResult.VerifiedApk).filePath).readBytes().contentEquals(fullApk))
+    }
+
     private fun sampleRelease(assetUrl: String, sha256: String, size: Long): AppUpdateRelease = AppUpdateRelease(
         channel = AppUpdateChannel.STABLE,
         tag = "v0.15.0",

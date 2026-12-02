@@ -166,8 +166,7 @@ class AppUpdateRepositoryImpl internal constructor(
             return AppUpdateDownloadResult.VerifiedApk(release = release, filePath = finalFile.absolutePath)
         }
 
-        cleanupPreviousApks(updatesDir = updatesDir, keepFile = finalFile)
-        partFile.delete()
+        cleanupPreviousApks(updatesDir = updatesDir, keepFiles = setOf(finalFile, partFile))
 
         val downloadUrl = UpdateManifestParser.applyMirrorProxy(
             url = release.assetUrl,
@@ -192,7 +191,11 @@ class AppUpdateRepositoryImpl internal constructor(
                 }
             }
             is AppUpdateNetworkClient.BinaryDownloadResponse.Error -> {
-                partFile.delete()
+                if (download.reason == AppUpdateFailure.CHECKSUM_MISMATCH ||
+                    download.reason == AppUpdateFailure.INVALID_MANIFEST
+                ) {
+                    partFile.delete()
+                }
                 AppUpdateDownloadResult.Failure(error = download.reason, message = download.detail)
             }
         }
@@ -317,9 +320,10 @@ class AppUpdateRepositoryImpl internal constructor(
         }
     }
 
-    private fun cleanupPreviousApks(updatesDir: File, keepFile: File) {
+    private fun cleanupPreviousApks(updatesDir: File, keepFiles: Set<File>) {
+        val keepPaths = keepFiles.mapTo(HashSet()) { it.absolutePath }
         updatesDir.listFiles()?.forEach { child ->
-            if (child.absolutePath != keepFile.absolutePath) {
+            if (child.absolutePath !in keepPaths) {
                 child.deleteRecursively()
             }
         }

@@ -165,8 +165,11 @@ class AppUpdateCoordinatorImpl internal constructor(
                         downloadNotifier.showCompleted(result.release.displayVersionLabel(), result.filePath)
                         AppUpdateStatus.ReadyToInstall(release = result.release, filePath = result.filePath)
                     }
-                    is AppUpdateDownloadResult.Failure ->
-                        AppUpdateStatus.Failed(reason = result.error, detail = result.message)
+                    is AppUpdateDownloadResult.Failure -> AppUpdateStatus.Failed(
+                        reason = result.error,
+                        detail = result.message,
+                        release = release,
+                    )
                 }
             } finally {
                 if (!completedWithApk) downloadNotifier.cancel()

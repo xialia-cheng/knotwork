@@ -153,7 +153,16 @@ fun AboutScreen(
                     }
                     is AppUpdateStatus.ReadyToInstall -> launchVerifiedInstall(current.filePath)
                     is AppUpdateStatus.Checking, is AppUpdateStatus.Downloading -> Unit
-                    is AppUpdateStatus.Idle, is AppUpdateStatus.UpToDate, is AppUpdateStatus.Failed ->
+                    is AppUpdateStatus.Failed -> {
+                        val failedRelease = current.release
+                        if (failedRelease != null) {
+                            launchInstallOnReady = true
+                            updateViewModel.downloadUpdate(failedRelease)
+                        } else {
+                            updateViewModel.checkForUpdatesNow()
+                        }
+                    }
+                    is AppUpdateStatus.Idle, is AppUpdateStatus.UpToDate ->
                         updateViewModel.checkForUpdatesNow()
                 }
             },
@@ -162,6 +171,7 @@ fun AboutScreen(
                     is AppUpdateStatus.UpdateAvailable -> current.release.releasePageUrl
                     is AppUpdateStatus.ReadyToInstall -> current.release.releasePageUrl
                     is AppUpdateStatus.Downloading -> current.release.releasePageUrl
+                    is AppUpdateStatus.Failed -> current.release?.releasePageUrl ?: AboutLinks.DOWNLOAD_URL
                     else -> AboutLinks.DOWNLOAD_URL
                 }
                 runCatching {
@@ -202,8 +212,8 @@ private fun buildAboutUpdateCardState(updateState: AppUpdateCoordinatorState): A
     }
     val statusText = resolveUpdateStatusText(updateState)
     val detailText = when (status) {
-        is AppUpdateStatus.UpdateAvailable -> status.release.releaseNotes.takeIf { it.isNotBlank() }
-        is AppUpdateStatus.ReadyToInstall -> status.release.releaseNotes.takeIf { it.isNotBlank() }
+        is AppUpdateStatus.UpdateAvailable -> compactReleaseNotes(status.release.releaseNotes)
+        is AppUpdateStatus.ReadyToInstall -> compactReleaseNotes(status.release.releaseNotes)
         is AppUpdateStatus.Failed -> resolveUpdateErrorText(status.reason)
         else -> null
     }
@@ -288,6 +298,13 @@ private fun resolveUpdateErrorText(reason: AppUpdateFailure): String = when (rea
     AppUpdateFailure.INSTALL_PERMISSION_REQUIRED -> stringResource(R.string.app_update_error_permission)
     AppUpdateFailure.INSTALL_LAUNCH_FAILED -> stringResource(R.string.app_update_error_install_launch)
 }
+
+private fun compactReleaseNotes(raw: String): String? = raw
+    .lineSequence()
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
+    .joinToString(separator = "\n")
+    .ifBlank { null }
 
 private val ABOUT_ICON_SIZE = 64.dp
 private val ABOUT_ICON_CORNER_RADIUS = 16.dp

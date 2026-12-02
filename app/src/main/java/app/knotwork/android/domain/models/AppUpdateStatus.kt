@@ -45,6 +45,11 @@ sealed interface AppUpdateStatus {
      *
      * @property reason Structured failure classification.
      * @property detail Optional diagnostic detail (not shown directly as untranslated UI).
+     * @property release Optional release that failed to download, enabling direct resume on retry.
      */
-    data class Failed(val reason: AppUpdateFailure, val detail: String? = null) : AppUpdateStatus
+    data class Failed(
+        val reason: AppUpdateFailure,
+        val detail: String? = null,
+        val release: AppUpdateRelease? = null,
+    ) : AppUpdateStatus
 }

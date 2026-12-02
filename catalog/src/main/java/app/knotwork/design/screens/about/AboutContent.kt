@@ -5,7 +5,9 @@ package app.knotwork.design.screens.about
 import android.content.res.ColorStateList
 import android.widget.ProgressBar
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,9 +15,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,10 +29,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.knotwork.design.components.brand.KnotworkAppIconTile
@@ -194,6 +204,7 @@ private fun VersionCard(state: AboutViewState, strings: AboutStrings) {
 
 @Composable
 private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) {
+    var detailExpanded by remember(update.detailText) { mutableStateOf(false) }
     AboutCard {
         SectionLabel(text = update.sectionTitle)
         Text(
@@ -202,11 +213,26 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
             color = MaterialTheme.colorScheme.onSurface,
         )
         update.detailText?.let { detail ->
-            Text(
-                text = detail,
-                style = KnotworkTextStyles.Caption,
-                color = KnotworkTheme.extended.onSurfaceMuted,
-            )
+            val detailModifier = if (detailExpanded) {
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = UPDATE_DETAIL_EXPANDED_MAX_HEIGHT)
+                    .verticalScroll(rememberScrollState())
+                    .clickable { detailExpanded = false }
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { detailExpanded = true }
+            }
+            Box(modifier = detailModifier) {
+                Text(
+                    text = detail,
+                    style = KnotworkTextStyles.Caption,
+                    color = KnotworkTheme.extended.onSurfaceMuted,
+                    maxLines = if (detailExpanded) Int.MAX_VALUE else UPDATE_DETAIL_COLLAPSED_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         if (update.isActionInProgress) {
             val progress = update.progressFraction
@@ -231,6 +257,26 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
                 },
                 modifier = Modifier.fillMaxWidth().height(UPDATE_PROGRESS_HEIGHT),
             )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KnotworkPrimaryButton(
+                text = update.primaryActionLabel,
+                onClick = callbacks.onTriggerUpdateAction,
+                enabled = update.primaryActionEnabled,
+                loading = update.isActionInProgress,
+                size = KnotworkButtonSize.Sm,
+            )
+            update.releasePageActionLabel?.let { pageLabel ->
+                KnotworkSecondaryButton(
+                    text = pageLabel,
+                    onClick = callbacks.onOpenUpdateReleasePage,
+                    size = KnotworkButtonSize.Sm,
+                )
+            }
         }
         Spacer(modifier = Modifier.height(KnotworkTheme.spacing.sp1))
         Text(
@@ -262,26 +308,6 @@ private fun UpdateCard(update: AboutUpdateCardState, callbacks: AboutCallbacks) 
                 onToggle = { callbacks.onToggleMirrorProxy(!update.mirrorProxyEnabled) },
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            KnotworkPrimaryButton(
-                text = update.primaryActionLabel,
-                onClick = callbacks.onTriggerUpdateAction,
-                enabled = update.primaryActionEnabled,
-                loading = update.isActionInProgress,
-                size = KnotworkButtonSize.Sm,
-            )
-            update.releasePageActionLabel?.let { pageLabel ->
-                KnotworkSecondaryButton(
-                    text = pageLabel,
-                    onClick = callbacks.onOpenUpdateReleasePage,
-                    size = KnotworkButtonSize.Sm,
-                )
-            }
-        }
     }
 }
 
@@ -308,6 +334,8 @@ private fun DownloadCard(links: AboutDownloadLinks, callbacks: AboutCallbacks) {
 }
 
 private val UPDATE_PROGRESS_HEIGHT = 12.dp
+private const val UPDATE_DETAIL_COLLAPSED_LINES = 3
+private val UPDATE_DETAIL_EXPANDED_MAX_HEIGHT = 160.dp
 private const val NATIVE_PROGRESS_MAX = 1000
 
 @Composable
