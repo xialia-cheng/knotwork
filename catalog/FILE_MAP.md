@@ -156,6 +156,7 @@ Paths below are relative to `src/main/java/app/knotwork/design/`.
     - `NodeType.kt` - enum of the 12 editor node types (Input, Output, LiteRT, Cloud, IntentRouter, IfCondition, Clarification, Tool, Decomposition, QueueProcessor, Evaluation, Summary).
     - `NodeTypeColors.kt` - composables mapping `NodeType` to header tint, luminance-banded foreground, and display label.
     - `NodeTypeGroup.kt` - What a node type is for, as the node-type picker groups the types.
+    - `NodeTypeLabels.kt` - Returns the localized badge/dropdown label for a catalog `NodeType`.
     - `NodeTypePickerSheetBody.kt` - The body of an "Add node" sheet for the pipeline editor: every node type, grouped by what it is for, each with its name and one-line description, and a search over them.
     - `NodeTypeSearch.kt` - The node-type picker's search: which types a query keeps, grouped as the picker lists them.
     - `NodeTypeText.kt` - The string resources holding one node type's name and its one-line description — the app's own text for the type.

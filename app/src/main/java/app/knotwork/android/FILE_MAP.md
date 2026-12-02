@@ -276,6 +276,7 @@ Only Kotlin files appear inside the generated blocks.
     - `AssetBundledSkillSource.kt` - Asset-backed `BundledSkillSource`: lists the JSON files under `assets/presets/skills`, parses each via `SkillJsonSerializer` on the IO dispatcher, skipping malformed files.
     - `BackgroundPromptRepositoryImpl.kt` - `BackgroundPromptRepository` over the `background_prompts` table of the encrypted database.
     - `BestEffortStore.kt` - Shared `absorbingStoreFailure` helper implementing the best-effort persistence contract (absorb storage failures, re-throw `CancellationException` first) reused by the run-record and run-trace repositories.
+    - `BundledLocalizationRepositoryImpl.kt` - `BundledLocalizationRepository` backed by `AppLanguageRepository` and `BundledPresetTranslations` (`assets/presets/l10n/<language>.json`).
     - `BundledPresetTranslations.kt` - Reads the bundled presets' translations, `assets/presets/l10n/<language>.json`.
     - `BundledSkillSource.kt` - Interface reading the bundled skills under `assets/presets/skills` (split from its impl so the repository seed path is unit-testable with a fake).
     - `ChatRepositoryImpl.kt` - Chat repository implementation.
@@ -667,6 +668,7 @@ Only Kotlin files appear inside the generated blocks.
     - `AppUpdateRepository.kt` - Checks GitHub Releases for app updates and downloads verified APK assets.
     - `BackgroundPromptRepository.kt` - The prompts of background runs waiting in the scheduler, kept in the encrypted database rather than handed to the background runtime.
     - `BundledDocumentationRepository.kt` - Access to the documentation that ships inside the APK.
+    - `BundledLocalizationRepository.kt` - Domain gateway for localized default prompts and upgrade-migration maps backed by `assets/presets/l10n/<language>.json`.
     - `ChatRepository.kt` - Chat repository interface.
     - `ClarificationRepository.kt` - Bridges the agent (suspending until the user answers) and the UI (publishing the pending question, forwarding the reply).
     - `CrashReportingRepository.kt` - Domain gateway for anonymous crash reporting (opt-in). All methods are no-op until `PrivacySettings.crashReportingEnabled` becomes `true`.
