@@ -5,7 +5,7 @@ agent for Android: what data the app handles, how it is protected, what is sent
 off-device when the user opts in to crash reporting, and how to report a
 vulnerability you discover.
 
-The current stable release is **1.1.3**. For an in-place upgrade, keep the
+The current stable release is **1.1.4**. For an in-place upgrade, keep the
 same application package and signing key. Use encrypted backup and restore
 to move data between the historical preview, Debug and stable packages.
 

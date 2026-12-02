@@ -1,0 +1,1 @@
+Zhiwen 1.1.4: unified bundled localization for skills and default prompts (Settings prefix, new editor nodes, safe upgrade migration) and localized remaining NodeType badges across all languages.

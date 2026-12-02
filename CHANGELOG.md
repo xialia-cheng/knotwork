@@ -10,6 +10,19 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-02
+
+### Added
+
+- Unified all bundled content and default prompt localization (`pipelines`, `prompts`, `skills`, and `defaults`) under `assets/presets/l10n/<language>.json` behind a domain-layer `BundledLocalizationRepository` gateway, with full Chinese translations for all 3 bundled skills, the global system-prompt prefix, and all 7 node-type default prompts.
+- Added safe, exact-match upgrade migration on launch so existing users upgrading in Chinese mode automatically receive localized default system-prompt prefixes and untouched bundled pipeline node prompts without clearing data or touching user-edited prompts.
+
+### Changed
+
+- Localized the global system-prompt prefix fallback across first launch, Settings reset, and runtime language switching (`GenerationSettingsStore`).
+- Localized newly created pipeline editor node default prompts (`OrchestratorViewModel` / `NodeConfigCodec`).
+- Localized the remaining `NodeType` dropdown and badge pills in `PromptLibraryContent` and `PromptPresetPickerSheet` across all four shipped languages (`en`, `zh`, `es`, `ru`).
+
 ## [1.1.3] - 2026-12-02
 
 ### Added
@@ -7294,7 +7307,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.4...HEAD
+[1.1.4]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.4
 [1.1.3]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.3
 [1.1.2]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.2
 [1.1.1]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.1

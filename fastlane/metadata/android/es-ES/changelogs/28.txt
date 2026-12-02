@@ -1,0 +1,1 @@
+Zhiwen 1.1.4: localización unificada de habilidades y prompts predeterminados (prefijo en Ajustes, nuevos nodos del editor y migración segura) y localización de insignias de tipo de nodo.
