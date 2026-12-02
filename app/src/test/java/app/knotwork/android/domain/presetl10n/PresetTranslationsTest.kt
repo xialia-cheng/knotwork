@@ -7,6 +7,7 @@ import app.knotwork.android.domain.models.PipelinePreset
 import app.knotwork.android.domain.models.PipelineSamplePrompt
 import app.knotwork.android.domain.models.PresetCategory
 import app.knotwork.android.domain.models.PromptPreset
+import app.knotwork.android.domain.models.Skill
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -220,7 +221,7 @@ class PresetTranslationsTest {
                 nodePrompts = mapOf("LITE_RT" to TranslatedText("Helper.", "助手。")),
             ),
         )
-        val bundledSkill = app.knotwork.android.domain.models.Skill(
+        val bundledSkill = Skill(
             id = "summarizer",
             name = "Summarizer",
             description = "Short summary.",

@@ -1,7 +1,9 @@
 package app.knotwork.android.architecture
 
+import app.knotwork.android.domain.constants.DefaultPrompts
 import app.knotwork.android.domain.constants.PipelineConstants
 import app.knotwork.android.domain.constants.PromptPresetConstants
+import app.knotwork.android.domain.models.NodeType
 import app.knotwork.android.domain.models.PipelinePreset
 import app.knotwork.android.domain.models.PipelinePresetImportOutcome
 import app.knotwork.android.domain.models.PromptPreset
@@ -257,17 +259,14 @@ class PresetTranslationCoverageTest {
                     }
                 }
                 translations.defaults.systemPromptPrefix?.let { prefix ->
-                    val canonical = app.knotwork.android.domain.constants.DefaultPrompts.SYSTEM_PROMPT_PREFIX
+                    val canonical = DefaultPrompts.SYSTEM_PROMPT_PREFIX
                     if (prefix.source != canonical) {
                         add("defaults.systemPromptPrefix: source English mismatch")
                     }
                 }
                 translations.defaults.nodePrompts.forEach { (typeName, promptTr) ->
-                    val nodeType = app.knotwork.android.domain.models.NodeType.entries
-                        .firstOrNull { it.name == typeName }
-                    val canonical = nodeType?.let {
-                        app.knotwork.android.domain.constants.DefaultPrompts.getDefaultPromptForNodeType(it)
-                    }
+                    val nodeType = NodeType.entries.firstOrNull { it.name == typeName }
+                    val canonical = nodeType?.let { DefaultPrompts.getDefaultPromptForNodeType(it) }
                     if (canonical == null || promptTr.source != canonical) {
                         add("defaults.nodePrompts.$typeName: source English does not match DefaultPrompts")
                     }
