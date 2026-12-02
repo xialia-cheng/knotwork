@@ -300,8 +300,7 @@ class PresetTranslationCoverageTest {
         .filter { it.isFile && it.extension == "json" }
         .sortedBy { it.name }
 
-    private fun templateVars(text: String): Set<String> =
-        TEMPLATE_VAR.findAll(text).map { it.value }.toSet()
+    private fun templateVars(text: String): Set<String> = TEMPLATE_VAR.findAll(text).map { it.value }.toSet()
 
     private companion object {
         const val MIN_PIPELINE_PRESETS = 15
