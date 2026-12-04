@@ -1,11 +1,15 @@
 package app.knotwork.android.domain.usecases
 
+import app.knotwork.android.domain.engine.structured.StructuredInferenceClient
 import app.knotwork.android.domain.engine.structured.StructuredOutputGate
 import app.knotwork.android.domain.models.AgentTool
 import app.knotwork.android.domain.models.NodeType
 import app.knotwork.android.domain.models.ToolSource
 import app.knotwork.android.domain.repositories.ToolRepository
+import app.knotwork.android.domain.repositories.WebSearchAvailability
+import app.knotwork.android.domain.services.PipelineGenerationMode
 import app.knotwork.android.domain.services.PipelineGenerationModel
+import app.knotwork.android.domain.services.PipelineModelSelection
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -189,7 +193,8 @@ class GeneratePipelineFromPromptUseCaseTest {
     @Test
     fun `a transport failure is returned as a failure, not as a crash`() = runTest {
         val model = object : PipelineGenerationModel {
-            override suspend fun complete(prompt: String): String = throw IOException("network down")
+            override suspend fun open(selection: PipelineModelSelection): StructuredInferenceClient =
+                throw IOException("network down")
         }
 
         val result = useCase(model)("把长文总结成三点")
@@ -201,7 +206,8 @@ class GeneratePipelineFromPromptUseCaseTest {
     @Test
     fun `cancellation escapes instead of being turned into a failure`() = runTest {
         val model = object : PipelineGenerationModel {
-            override suspend fun complete(prompt: String): String = throw CancellationException("stop")
+            override suspend fun open(selection: PipelineModelSelection): StructuredInferenceClient =
+                throw CancellationException("stop")
         }
 
         var thrown: Throwable? = null
@@ -215,29 +221,83 @@ class GeneratePipelineFromPromptUseCaseTest {
         assertTrue(thrown is CancellationException)
     }
 
+    @Test
+    fun `invalid local drafts use at most three compact attempts`() = runTest {
+        val model = ScriptedModel(listOf(GARBAGE))
+        val local = PipelineDraftOptions(PipelineModelSelection.OnDevice("/model.litertlm"))
+
+        val result = useCase(model)("总结内容", options = local)
+
+        assertTrue(result.isFailure)
+        assertEquals(3, model.prompts.size)
+        assertTrue(model.prompts.none { it.contains("精简示例") })
+    }
+
+    @Test
+    fun `web search uses a bounded tool loop and explicitly gives the report its evidence`() = runTest {
+        val model = ScriptedModel(listOf("""{"name":"史料检索","focus":"覆盖档案与学术研究"}"""))
+        val mode =
+            PipelineDraftOptions(PipelineModelSelection.OnDevice("/model.litertlm"), PipelineGenerationMode.WEB_SEARCH)
+
+        val draft = useCase(model, search = WebSearchAvailability.READY)("检索史料", options = mode).getOrThrow()
+
+        val tool = draft.nodes.single { it.id == "search" }
+        val report = draft.nodes.single { it.id == "report" }
+        assertEquals("serpapi_web_search", tool.toolName)
+        assertEquals(true, tool.alwaysConfirm)
+        assertEquals(6, draft.nodes.single { it.id == "queries" }.maxSubtasks)
+        assertTrue(draft.connections.any { it.sourceNodeId == "search" && it.targetNodeId == "queue" })
+        assertTrue(
+            report.contextConfig.originalTask && report.contextConfig.nodeInput && report.contextConfig.toolResults,
+        )
+        assertEquals("/model.litertlm", report.modelPath)
+    }
+
+    @Test
+    fun `blocked search cannot yield a web draft and plan only contains no tool`() = runTest {
+        val model = ScriptedModel(listOf("""{"name":"史料检索","focus":"覆盖档案"}"""))
+        val mode =
+            PipelineDraftOptions(PipelineModelSelection.OnDevice("/model.litertlm"), PipelineGenerationMode.WEB_SEARCH)
+        val generator = useCase(model, search = WebSearchAvailability.NETWORK_BLOCKED)
+
+        assertTrue(generator("检索史料", options = mode).exceptionOrNull() is PipelineSearchUnavailable)
+        assertTrue(model.prompts.isEmpty())
+
+        val plan = generator("检索史料", options = mode.copy(mode = PipelineGenerationMode.SEARCH_PLAN)).getOrThrow()
+        assertTrue(plan.nodes.none { it.type == NodeType.TOOL })
+    }
+
     private fun String.replaceCloudNode(type: String, key: String, value: String): String =
         replace("\"type\": \"CLOUD\"", "\"type\": \"$type\"")
             .replace("\"systemPrompt\": \"把输入总结成三点。\"", "\"$key\": \"$value\"")
 
     /** Builds the use case with a real gate, a scripted model and no-op collaborators. */
-    private fun useCase(model: PipelineGenerationModel, tools: List<AgentTool> = emptyList()) =
-        GeneratePipelineFromPromptUseCase(
-            gate = StructuredOutputGate(),
-            model = model,
-            compositionValidator = mockk {
-                coEvery { validate(any()) } returns emptyList()
-            },
-            toolRepository = mockk<ToolRepository>(relaxed = true).also { repository ->
-                coEvery { repository.getAvailableTools() } returns tools
-            },
-        )
+    private fun useCase(
+        model: PipelineGenerationModel,
+        tools: List<AgentTool> = emptyList(),
+        search: WebSearchAvailability = WebSearchAvailability.NOT_CONFIGURED,
+    ) = GeneratePipelineFromPromptUseCase(
+        gate = StructuredOutputGate(),
+        model = model,
+        compositionValidator = mockk {
+            coEvery { validate(any()) } returns emptyList()
+        },
+        toolRepository = mockk<ToolRepository>(relaxed = true).also { repository ->
+            coEvery { repository.getAvailableTools() } returns tools
+            coEvery { repository.webSearchAvailability() } returns search
+        },
+    )
 
     /** A gateway that replays a script, one reply per call. */
-    private class ScriptedModel(private val replies: List<String>) : PipelineGenerationModel {
+    private class ScriptedModel(private val replies: List<String>) :
+        PipelineGenerationModel,
+        StructuredInferenceClient {
         val prompts = mutableListOf<String>()
         private var index = 0
 
-        override suspend fun complete(prompt: String): String {
+        override suspend fun open(selection: PipelineModelSelection): StructuredInferenceClient = this
+
+        override suspend fun infer(prompt: String, temperature: Float?): String {
             prompts += prompt
             return replies.getOrElse(index++) { replies.last() }
         }

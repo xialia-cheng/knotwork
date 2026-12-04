@@ -62,15 +62,19 @@ object PipelineGenerationPromptBuilder {
      * @param revision An additional change stacked on [demand] ("再改一句"), or `null`
      *   / blank when none was given.
      * @param mcpTools The connected MCP tools, in the user's server order.
+     * @param compact Omits the long example for a local model with a smaller context.
      * @return The complete prompt.
      */
-    fun buildInitial(demand: String, revision: String?, mcpTools: List<AgentTool>): String = buildString {
-        append(commonPrompt(demand, revision, mcpTools))
-        append("\n\n")
-        append(OUTPUT_RULES)
-        append("\n\n")
-        append(EXAMPLE)
-    }
+    fun buildInitial(demand: String, revision: String?, mcpTools: List<AgentTool>, compact: Boolean = false): String =
+        buildString {
+            append(commonPrompt(demand, revision, mcpTools))
+            append("\n\n")
+            append(OUTPUT_RULES)
+            if (!compact) {
+                append("\n\n")
+                append(EXAMPLE)
+            }
+        }
 
     /**
      * Renders a corrective prompt: the same task and rules, plus the previous reply and
@@ -82,6 +86,7 @@ object PipelineGenerationPromptBuilder {
      * @param previousOutput The reply that failed. Kept verbatim (bounded) so the model
      *   corrects its own output instead of re-inventing the pipeline.
      * @param problems The validation findings, one sentence each.
+     * @param compact Shortens the previous output for local inference.
      * @return The complete prompt.
      */
     fun buildCorrection(
@@ -90,6 +95,7 @@ object PipelineGenerationPromptBuilder {
         mcpTools: List<AgentTool>,
         previousOutput: String,
         problems: List<String>,
+        compact: Boolean = false,
     ): String = buildString {
         append(commonPrompt(demand, revision, mcpTools))
         append("\n\n")
@@ -103,7 +109,7 @@ object PipelineGenerationPromptBuilder {
         append("\n\n")
         append(PREVIOUS_OUTPUT_HEADER)
         append('\n')
-        append(previousOutput.take(MAX_PREVIOUS_OUTPUT_CHARS))
+        append(previousOutput.take(if (compact) COMPACT_PREVIOUS_OUTPUT_CHARS else MAX_PREVIOUS_OUTPUT_CHARS))
     }
 
     /** The task, the node catalogue and the connected-tool list — shared by both prompts. */
@@ -150,6 +156,8 @@ object PipelineGenerationPromptBuilder {
 
     /** Matches the whitespace runs [toSingleLine] collapses. */
     private val WHITESPACE = Regex("\\s+")
+
+    private const val COMPACT_PREVIOUS_OUTPUT_CHARS = 1024
 
     private const val PREAMBLE =
         "你是「织问」的流程设计助手：把用户的一句话需求，设计成一条可运行的节点流程。\n" +

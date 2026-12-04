@@ -84,6 +84,7 @@ data class OrchestratorUiState(
     val feedbackMessage: UiText? = null,
     val pendingEditorNavigation: Boolean = false,
     val pendingExitAfterSave: Boolean = false,
+    val saveNotice: PipelineSaveNotice? = null,
     val defaultPipelineId: String? = null,
     val shareTargetPipelineId: String? = null,
     val quickSettingsTilePipelineId: String? = null,
@@ -169,3 +170,11 @@ sealed interface PromptPreviewState {
      */
     data class Ready(val segments: List<PromptSegment>) : PromptPreviewState
 }
+
+/**
+ * A single save confirmation owned by the destination that will display it.
+ *
+ * @property id A unique sequence number in this editor session.
+ * @property returnsToLibrary Whether the editor returns to the library on success.
+ */
+data class PipelineSaveNotice(val id: Long, val returnsToLibrary: Boolean)

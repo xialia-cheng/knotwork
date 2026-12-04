@@ -130,12 +130,14 @@ interface LlmInferenceEngine {
      *   and a seed derived from the run seed, or the fixed repair sampling — so
      *   the call can be recorded and repeated (see [NodeInference]); `null` is
      *   for work outside a run, where nothing is recorded.
+     * @param expectedModelPath When provided, check the selected model while holding the engine lock.
      * @return A [Flow] of strings representing the generated tokens as they are produced.
      */
     fun generateResponseStream(
         prompt: String,
         imagePath: String? = null,
         sampling: LocalSampling? = null,
+        expectedModelPath: String? = null,
     ): Flow<String>
 
     /**

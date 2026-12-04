@@ -154,7 +154,17 @@ class NodeInputComposer private constructor(
         // the history it replays.
         val hasToolText = toolResults.isNotEmpty() || chatHistoryView.liveWindow.any { it.role == Role.SYSTEM }
         val toolResultCharBudget = if (hasToolText && feedsOnDeviceModel(node)) {
-            sources.toolSettings.workspaceReadTokenBudget.first() * ChatHistoryWindowPlanner.CHARS_PER_TOKEN
+            val readBudget =
+                sources.toolSettings.workspaceReadTokenBudget.first() * ChatHistoryWindowPlanner.CHARS_PER_TOKEN
+            // A search report shares the local evidence budget across all queries.
+            if (node.contextConfig.toolResults &&
+                toolResults.isNotEmpty() &&
+                toolResults.all { it.toolName == WebSearchTool.TOOL_NAME }
+            ) {
+                (readBudget / toolResults.size).coerceAtLeast(1)
+            } else {
+                readBudget
+            }
         } else {
             null
         }

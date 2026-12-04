@@ -15,6 +15,9 @@ interface ToolRepository {
      */
     suspend fun getAvailableTools(): List<AgentTool>
 
+    /** Checks the fixed web search tool's saved configuration and policies without connecting. */
+    suspend fun webSearchAvailability(): WebSearchAvailability = WebSearchAvailability.NOT_CONFIGURED
+
     /**
      * Retrieves a list of all available local tools (AppFunctions), ignoring their disabled state.
      *
@@ -87,4 +90,19 @@ interface ToolRepository {
      * any of the active sources.
      */
     suspend fun getRisk(toolName: String, arguments: String = ""): ToolRisk
+}
+
+/** Local readiness for the dedicated web search workflow. */
+enum class WebSearchAvailability {
+    /** The local settings permit a call to the configured service. */
+    READY,
+
+    /** The official MCP endpoint or its credential is missing. */
+    NOT_CONFIGURED,
+
+    /** The search tool or server has been disabled or disallowed. */
+    DISABLED,
+
+    /** The current network policy prevents tool requests. */
+    NETWORK_BLOCKED,
 }

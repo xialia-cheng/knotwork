@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -19,6 +21,8 @@ import app.knotwork.design.KnotworkRoborazziOptions
 import app.knotwork.design.theme.KnotworkTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,13 +39,32 @@ class CanvasHighlightSnapshotTest {
     @Test
     fun arrowTipStopsOutsidePortAtAnyZoom() {
         val end = Offset(50f, 100f)
-        val tangent = Offset(0.6f, 0.8f)
-        for (scale in listOf(0.4f, 1f, 2f)) {
-            val radius = NodePortGeometry.DOT_RADIUS * scale
-            val tip = canvasArrowTip(end, tangent, radius, 3.5f)
-            assertEquals(end.x - tangent.x * (radius + 3.5f), tip.x, 0.0001f)
-            assertEquals(end.y - tangent.y * (radius + 3.5f), tip.y, 0.0001f)
+        val path = Path().apply {
+            moveTo(10f, 0f)
+            cubicTo(10f, 50f, 50f, 50f, end.x, end.y)
         }
+        val measure = PathMeasure().apply { setPath(path, forceClosed = false) }
+        for (scale in listOf(0.4f, 1f, 2f)) {
+            val clearance = NodePortGeometry.DOT_RADIUS * scale + 1f
+            val arrow = requireNotNull(measure.edgeArrow(end, clearance, 12f, 3.5f, 1f))
+            assertEquals(clearance, (end - arrow.tip).getDistance(), 0.02f)
+            val base = measure.getPosition(arrow.stemLength)
+            val midpoint = (arrow.left + arrow.right) / 2f
+            assertEquals(base.x, midpoint.x, 0.001f)
+            assertEquals(base.y, midpoint.y, 0.001f)
+            assertTrue(arrow.stemLength < measure.length - clearance)
+        }
+    }
+
+    @Test
+    fun shortEdgeKeepsItsLineWithoutAnArrow() {
+        val end = Offset(0f, 10f)
+        val path = Path().apply {
+            moveTo(0f, 0f)
+            lineTo(end.x, end.y)
+        }
+        val measure = PathMeasure().apply { setPath(path, forceClosed = false) }
+        assertNull(measure.edgeArrow(end, 6f, 10f, 3.5f, 1f))
     }
 
     @Test fun light() = capture(false)

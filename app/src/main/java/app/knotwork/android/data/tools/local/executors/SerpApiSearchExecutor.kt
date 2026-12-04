@@ -12,6 +12,7 @@ import app.knotwork.android.domain.models.ToolExecutionContext
 import app.knotwork.android.domain.models.ToolRisk
 import app.knotwork.android.domain.repositories.LocalToolExecutor
 import app.knotwork.android.domain.repositories.ToolSettings
+import app.knotwork.android.domain.repositories.WebSearchAvailability
 import app.knotwork.android.domain.text.SearchCitationMarkdownFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -58,6 +59,14 @@ class SerpApiSearchExecutor @Inject constructor(
             // The remote exception can include request details or credentials.
             failure(classifyFailure(e))
         }
+    }
+
+    /** Evaluates local preconditions without fetching a catalogue or sending a query. */
+    suspend fun availability(): WebSearchAvailability {
+        if (networkGate.networkToolRefusal(toolName) != null) return WebSearchAvailability.NETWORK_BLOCKED
+        if (toolName in settings.disabledAppFunctions.first()) return WebSearchAvailability.DISABLED
+        val config = configuredServer(settings.mcpServers.first()) ?: return WebSearchAvailability.NOT_CONFIGURED
+        return if (serverRefusal(config) == null) WebSearchAvailability.READY else WebSearchAvailability.DISABLED
     }
 
     private suspend fun preconditionFailure(): String? {

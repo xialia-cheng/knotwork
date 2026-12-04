@@ -5,15 +5,22 @@ import androidx.lifecycle.viewModelScope
 import app.knotwork.android.R
 import app.knotwork.android.domain.engine.CloudErrorSanitizer
 import app.knotwork.android.domain.engine.CloudStreamCutOffException
+import app.knotwork.android.domain.models.CloudProvider
 import app.knotwork.android.domain.models.GeneratedPipelineDraft
 import app.knotwork.android.domain.models.PipelineGraph
+import app.knotwork.android.domain.repositories.WebSearchAvailability
+import app.knotwork.android.domain.services.PipelineGenerationMode
 import app.knotwork.android.domain.services.PipelineGenerationUnavailableException
+import app.knotwork.android.domain.services.PipelineModelSelection
 import app.knotwork.android.domain.usecases.GeneratePipelineFromPromptUseCase
+import app.knotwork.android.domain.usecases.PipelineDraftOptions
 import app.knotwork.android.domain.usecases.PipelineGenerationException
+import app.knotwork.android.domain.usecases.PipelineSearchUnavailable
 import app.knotwork.android.domain.usecases.SaveGeneratedPipelineUseCase
 import app.knotwork.android.presentation.ui.common.UiText
 import app.knotwork.android.presentation.ui.pipeline.editor.core.AutoLayout
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +29,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/**
+ * A generation engine and the model identifier shown in the picker.
+ *
+ * @property selection The inference engine selected from this entry.
+ * @property label The model name displayed to the user.
+ */
+data class PipelineModelChoice(val selection: PipelineModelSelection, val label: String)
 
 /**
  * State of the *generate a pipeline from one sentence* dialog.
@@ -33,6 +48,8 @@ import javax.inject.Inject
  * library.
  *
  * @property isOpen Whether the dialog is shown.
+ * @property choices The configured engines offered for generation and research.
+ * @property options The chosen engines and draft mode.
  * @property demand The one-sentence request being edited.
  * @property revision The accumulated "再改一句" changes, newline-joined.
  * @property isGenerating A generation call is in flight.
@@ -48,6 +65,8 @@ import javax.inject.Inject
  */
 data class PipelineGenerationUiState(
     val isOpen: Boolean = false,
+    val choices: List<PipelineModelChoice> = emptyList(),
+    val options: PipelineDraftOptions? = null,
     val demand: String = "",
     val revision: String = "",
     val isGenerating: Boolean = false,
@@ -86,12 +105,21 @@ class PipelineGenerationViewModel @Inject constructor(
     private var saveJob: Job? = null
 
     /** Opens the dialog with a clean draft, keeping the text the user already wrote. */
-    fun open() {
+    fun open(choices: List<PipelineModelChoice>) {
         generationJob?.cancel()
         generationJob = null
         saveJob?.cancel()
         saveJob = null
-        _uiState.update { previous -> PipelineGenerationUiState(isOpen = true, demand = previous.demand) }
+        val preferred = choices.firstOrNull { it.selection == PipelineModelSelection.Cloud(CloudProvider.DEEPSEEK) }
+            ?: choices.firstOrNull { it.selection is PipelineModelSelection.OnDevice }
+        _uiState.update { previous ->
+            PipelineGenerationUiState(
+                isOpen = true,
+                demand = previous.demand,
+                choices = choices,
+                options = preferred?.let { PipelineDraftOptions(it.selection) },
+            )
+        }
     }
 
     /**
@@ -105,6 +133,17 @@ class PipelineGenerationViewModel @Inject constructor(
         saveJob?.cancel()
         saveJob = null
         _uiState.update { previous -> PipelineGenerationUiState(demand = previous.demand) }
+    }
+
+    /** Changing the engine or mode requires a new preview. */
+    fun updateOptions(options: PipelineDraftOptions) {
+        _uiState.update { state ->
+            if (state.isGenerating || state.isSaving || state.options == options) {
+                state
+            } else {
+                state.copy(options = options, draft = null, previewGraph = null, plan = null, errorMessage = null)
+            }
+        }
     }
 
     /** Updates the request text. */
@@ -156,6 +195,7 @@ class PipelineGenerationViewModel @Inject constructor(
             _uiState.update { it.copy(errorMessage = UiText(R.string.orchestrator_generate_blank_demand)) }
             return
         }
+        val options = _uiState.value.options ?: return
         generationJob?.cancel()
         generationJob = viewModelScope.launch {
             _uiState.update {
@@ -166,7 +206,8 @@ class PipelineGenerationViewModel @Inject constructor(
                     errorMessage = null,
                 )
             }
-            val result = generatePipeline(demand, nextRevision)
+            val result = generatePipeline(demand, nextRevision, options)
+            if (!isActive) return@launch
             result.fold(
                 onSuccess = { draft -> showDraft(draft, nextRevision) },
                 onFailure = { error ->
@@ -195,7 +236,11 @@ class PipelineGenerationViewModel @Inject constructor(
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
-            val result = saveGeneratedPipeline(draft)
+            val result = if (state.options?.mode == PipelineGenerationMode.WEB_SEARCH) {
+                saveSearchDraft(draft)
+            } else {
+                saveGeneratedPipeline(draft)
+            }
             if (!isActive) return@launch
             result.fold(
                 onSuccess = { saved ->
@@ -213,13 +258,30 @@ class PipelineGenerationViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = OrchestratorErrorText.forSave(error, preview)
-                                ?: UiText(R.string.errors_generic_unexpected),
+                            errorMessage = if (error is PipelineSearchUnavailable) {
+                                generationFailureText(error)
+                            } else {
+                                OrchestratorErrorText.forSave(error, preview)
+                                    ?: UiText(R.string.errors_generic_unexpected)
+                            },
                         )
                     }
                 },
             )
         }
+    }
+
+    private suspend fun saveSearchDraft(draft: GeneratedPipelineDraft): Result<PipelineGraph> = try {
+        val availability = generatePipeline.webSearchAvailability()
+        if (availability == WebSearchAvailability.READY) {
+            saveGeneratedPipeline(draft)
+        } else {
+            Result.failure(PipelineSearchUnavailable(availability))
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     /** Host acknowledgement: the saved pipeline id has been acted on. */
@@ -267,7 +329,20 @@ class PipelineGenerationViewModel @Inject constructor(
     /** Maps typed or sanitized generation failures into localized dialog copy. */
     private fun generationFailureText(error: Throwable): UiText = when (error) {
         is PipelineGenerationUnavailableException ->
-            UiText(R.string.orchestrator_generate_error_unavailable)
+            UiText(
+                if (error.selection is PipelineModelSelection.OnDevice) {
+                    R.string.orchestrator_generate_local_unavailable
+                } else {
+                    R.string.orchestrator_generate_error_unavailable
+                },
+            )
+        is PipelineSearchUnavailable -> UiText(
+            when (error.availability) {
+                WebSearchAvailability.NETWORK_BLOCKED -> R.string.orchestrator_generate_search_blocked
+                WebSearchAvailability.DISABLED -> R.string.orchestrator_generate_search_disabled
+                else -> R.string.orchestrator_generate_search_missing
+            },
+        )
         is CloudStreamCutOffException ->
             UiText(R.string.orchestrator_generate_error_cut_off)
         is PipelineGenerationException -> when (error.reason) {

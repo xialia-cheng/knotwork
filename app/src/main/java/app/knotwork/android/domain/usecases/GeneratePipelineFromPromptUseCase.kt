@@ -3,6 +3,7 @@ package app.knotwork.android.domain.usecases
 import app.knotwork.android.domain.engine.structured.GateResult
 import app.knotwork.android.domain.engine.structured.StructuredInferenceClient
 import app.knotwork.android.domain.engine.structured.StructuredOutputGate
+import app.knotwork.android.domain.models.CloudProvider
 import app.knotwork.android.domain.models.GeneratedPipelineDraft
 import app.knotwork.android.domain.models.ImportProblem
 import app.knotwork.android.domain.models.NodeType
@@ -11,9 +12,14 @@ import app.knotwork.android.domain.models.PipelineValidationError
 import app.knotwork.android.domain.models.ToolSource
 import app.knotwork.android.domain.pipelineio.PipelineJsonSerializer
 import app.knotwork.android.domain.repositories.ToolRepository
+import app.knotwork.android.domain.repositories.WebSearchAvailability
 import app.knotwork.android.domain.services.PipelineCompositionValidator
+import app.knotwork.android.domain.services.PipelineGenerationMode
 import app.knotwork.android.domain.services.PipelineGenerationModel
 import app.knotwork.android.domain.services.PipelineGenerationPromptBuilder
+import app.knotwork.android.domain.services.PipelineModelSelection
+import app.knotwork.android.domain.services.PipelineSearchBrief
+import app.knotwork.android.domain.services.PipelineSearchDraft
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -36,7 +42,7 @@ import javax.inject.Inject
  * therefore cannot overwrite a stored pipeline — it never touches the repository at
  * all.
  *
- * **Why the model gateway is injected.** The production gateway is DeepSeek Flash, but
+ * **Why the model gateway is injected.** The gateway uses the selected engine, and
  * a JVM test needs neither network nor key: it scripts replies through
  * [PipelineGenerationModel] and exercises every path of this loop.
  *
@@ -54,7 +60,7 @@ import javax.inject.Inject
  *    at most `MAX_VALIDATION_ATTEMPTS * (MAX_PARSE_REPAIRS + 1)` model calls.
  *
  * @property gate The validate-and-repair gate the prompt runs through.
- * @property model The one-call model seam (DeepSeek Flash in production).
+ * @property model Resolves the selected structured inference client for each draft.
  * @property compositionValidator Cross-pipeline checks, needed here because a reply can
  *   name another pipeline through a PIPELINE node.
  * @property toolRepository Supplies the connected MCP tools the prompt lists.
@@ -72,13 +78,33 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
      * @param demand The user's one-sentence request.
      * @param revision An optional additional change stacked on [demand] ("再改一句");
      *   blank means none.
+     * @param options The draft engine, generation mode, and search workflow engine.
      * @return [Result.success] with the draft, or [Result.failure] carrying
      *   [PipelineGenerationException] (the reply never became a runnable pipeline) or
      *   the transport exception of the model call.
      * @throws CancellationException when the caller cancels — cancellation is never
      *   converted into a failed [Result].
      */
-    suspend operator fun invoke(demand: String, revision: String = ""): Result<GeneratedPipelineDraft> {
+    suspend operator fun invoke(
+        demand: String,
+        revision: String = "",
+        options: PipelineDraftOptions = PipelineDraftOptions(PipelineModelSelection.Cloud(CloudProvider.DEEPSEEK)),
+    ): Result<GeneratedPipelineDraft> = try {
+        generate(demand, revision, options)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /** Reads the fixed search dependency without making a remote request. */
+    suspend fun webSearchAvailability(): WebSearchAvailability = toolRepository.webSearchAvailability()
+
+    private suspend fun generate(
+        demand: String,
+        revision: String,
+        options: PipelineDraftOptions,
+    ): Result<GeneratedPipelineDraft> {
         val demandText = demand.trim()
         if (demandText.isEmpty()) {
             return Result.failure(
@@ -89,39 +115,62 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
             )
         }
 
-        val mcpTools = availableMcpTools()
-        val allowedToolNames = mcpTools.asSequence()
+        if (options.mode == PipelineGenerationMode.WEB_SEARCH) {
+            val availability = webSearchAvailability()
+            if (availability != WebSearchAvailability.READY) {
+                return Result.failure(PipelineSearchUnavailable(availability))
+            }
+        }
+        val inference = model.open(options.generator)
+        if (options.mode != PipelineGenerationMode.GENERAL) {
+            return Result.success(generateSearch(demandText, revision, options, inference))
+        }
+        return generateGeneral(demandText, revision, inference, options.generator is PipelineModelSelection.OnDevice)
+    }
+
+    private suspend fun generateGeneral(
+        demandText: String,
+        revision: String,
+        inference: StructuredInferenceClient,
+        local: Boolean,
+    ): Result<GeneratedPipelineDraft> {
+        // Discovering MCP tools can connect to their servers. Local drafting performs no discovery.
+        val tools = if (local) emptyList() else availableMcpTools()
+        val allowedToolNames = tools.asSequence()
             .filter { it.name.isNotBlank() }
             .take(PipelineGenerationPromptBuilder.MAX_LISTED_TOOLS)
             .map { it.name }
             .toSet()
-        val inference = object : StructuredInferenceClient {
-            override suspend fun infer(prompt: String, temperature: Float?): String = model.complete(prompt)
-        }
-        var prompt = PipelineGenerationPromptBuilder.buildInitial(demandText, revision, mcpTools)
+        var prompt = PipelineGenerationPromptBuilder.buildInitial(demandText, revision, tools, compact = local)
         var lastProblems: List<String> = emptyList()
 
         for (attempt in 0 until MAX_VALIDATION_ATTEMPTS) {
-            val outcome = try {
-                gate.runJson(
-                    inference = inference,
-                    prompt = prompt,
-                    serializer = GeneratedPipelineJson.serializer(),
-                    nodeName = NODE_NAME,
-                    maxRepairs = MAX_PARSE_REPAIRS,
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                return Result.failure(e)
-            }
+            val outcome = gate.runJson(
+                inference = inference,
+                prompt = prompt,
+                serializer = GeneratedPipelineJson.serializer(),
+                nodeName = NODE_NAME,
+                maxRepairs = if (local) 0 else MAX_PARSE_REPAIRS,
+            )
             when (outcome) {
-                is GateResult.Failed -> return Result.failure(
-                    PipelineGenerationException(
-                        reason = PipelineGenerationException.Reason.INVALID_JSON,
-                        message = "The model did not return readable JSON: ${outcome.lastError}",
-                    ),
-                )
+                is GateResult.Failed -> {
+                    if (!local || attempt == MAX_VALIDATION_ATTEMPTS - 1) {
+                        return Result.failure(
+                            PipelineGenerationException(
+                                PipelineGenerationException.Reason.INVALID_JSON,
+                                "The model did not return readable JSON: ${outcome.lastError}",
+                            ),
+                        )
+                    }
+                    prompt = PipelineGenerationPromptBuilder.buildCorrection(
+                        demandText,
+                        revision,
+                        tools,
+                        previousOutput = "",
+                        problems = listOf(outcome.lastError),
+                        compact = true,
+                    )
+                }
                 is GateResult.Success -> {
                     when (val inspection = inspect(outcome.value, allowedToolNames)) {
                         is Inspection.Accepted -> return Result.success(inspection.draft)
@@ -132,9 +181,10 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
                                 prompt = PipelineGenerationPromptBuilder.buildCorrection(
                                     demand = demandText,
                                     revision = revision,
-                                    mcpTools = mcpTools,
+                                    mcpTools = tools,
                                     previousOutput = encodeJson(outcome.value),
                                     problems = inspection.problems,
+                                    compact = local,
                                 )
                             }
                         }
@@ -148,6 +198,38 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
                 message = lastProblems.joinToString(separator = "; "),
             ),
         )
+    }
+
+    private suspend fun generateSearch(
+        demand: String,
+        revision: String,
+        options: PipelineDraftOptions,
+        inference: StructuredInferenceClient,
+    ): GeneratedPipelineDraft {
+        val reply = gate.runJson(
+            inference = inference,
+            prompt = PipelineSearchDraft.prompt(demand, revision),
+            serializer = PipelineSearchBrief.serializer(),
+            nodeName = NODE_NAME,
+            maxRepairs = MAX_PARSE_REPAIRS,
+        )
+        val brief = when (reply) {
+            is GateResult.Success -> reply.value
+            is GateResult.Failed -> throw PipelineGenerationException(
+                PipelineGenerationException.Reason.INVALID_JSON,
+                reply.lastError,
+            )
+        }
+        val draft = PipelineSearchDraft.build(brief, options.mode, options.runtimeModel)
+        val graph = draft.toGraph(id = DOCUMENT_PLACEHOLDER_ID)
+        val errors = graph.validate() + compositionValidator.validate(graph)
+        if (errors.isNotEmpty()) {
+            throw PipelineGenerationException(
+                PipelineGenerationException.Reason.INVALID_PIPELINE,
+                errors.joinToString(separator = "; ") { it.describe() },
+            )
+        }
+        return draft
     }
 
     /**
@@ -281,6 +363,26 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
         private val JSON = Json { ignoreUnknownKeys = true }
     }
 }
+
+/**
+ * Selections for a draft and the executable workflow it creates.
+ *
+ * @property generator The engine used for the draft and its repairs.
+ * @property mode The type of workflow the user asked to create.
+ * @property runtimeModel The engine used when a generated research workflow runs.
+ */
+data class PipelineDraftOptions(
+    val generator: PipelineModelSelection,
+    val mode: PipelineGenerationMode = PipelineGenerationMode.GENERAL,
+    val runtimeModel: PipelineModelSelection = generator,
+)
+
+/**
+ * A search draft cannot be generated or saved with the current settings.
+ *
+ * @property availability The unmet dependency shown to the user.
+ */
+class PipelineSearchUnavailable(val availability: WebSearchAvailability) : IllegalStateException()
 
 /**
  * One failed generation: every reply within the budget was unreadable or did not

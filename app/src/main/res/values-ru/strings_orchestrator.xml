@@ -80,7 +80,7 @@
     <string name="orchestrator_library_speed_dial_from_sentence">Из фразы</string>
     <string name="orchestrator_generate_title">Создать пайплайн</string>
     <string name="orchestrator_generate_prompt_label">Опишите, что должен делать пайплайн</string>
-    <string name="orchestrator_generate_network_notice">При генерации в DeepSeek отправляются ваше описание, а также имена и описания инструментов MCP из списка. Запросы и повторные попытки могут расходовать квоту API.</string>
+    <string name="orchestrator_generate_network_notice">При создании черновика описание и метаданные перечисленных инструментов MCP отправляются в %1$s. Запросы и повторы могут расходовать квоту API.</string>
     <string name="orchestrator_generate_loading">Создаём…</string>
     <string name="orchestrator_generate_preview_heading">Предпросмотр</string>
     <string name="orchestrator_generate_plan_heading">План</string>
@@ -198,8 +198,24 @@
         <item quantity="other">Импортировано %d пайплайна</item>
     </plurals>
     <string name="orchestrator_library_export_bundle_success">Экспортировано: %1$s</string>
-    <string name="orchestrator_generate_error_unavailable">DeepSeek недоступен. Добавьте API-ключ DeepSeek в настройках или проверьте сетевые ограничения.</string>
-    <string name="orchestrator_generate_error_cut_off">Ответ DeepSeek прервался до завершения. Попробуйте сгенерировать снова.</string>
-    <string name="orchestrator_generate_error_invalid_json">DeepSeek не вернул корректную структуру пайплайна. Попробуйте переформулировать запрос или повторить.</string>
+    <string name="orchestrator_generate_error_unavailable">Выбранный поставщик недоступен. Проверьте его конфигурацию и сетевые ограничения в настройках.</string>
+    <string name="orchestrator_generate_error_cut_off">Ответ модели прервался до завершения. Попробуйте сгенерировать снова.</string>
+    <string name="orchestrator_generate_error_invalid_json">Выбранная модель не вернула корректную структуру пайплайна. Попробуйте переформулировать запрос или повторить.</string>
     <string name="orchestrator_generate_error_invalid_pipeline">Не удалось собрать рабочий пайплайн из черновика. Попробуйте уточнить описание.</string>
+    <string name="orchestrator_generate_model">Модель генерации</string>
+    <string name="orchestrator_generate_choose_model">Выберите модель</string>
+    <string name="orchestrator_generate_run_model">Модель выполнения</string>
+    <string name="orchestrator_generate_no_models">Включите локальную модель или настройте поставщика в настройках.</string>
+    <string name="orchestrator_generate_local_notice">Черновик создаётся на устройстве.</string>
+    <string name="orchestrator_generate_mode">Режим генерации</string>
+    <string name="orchestrator_generate_mode_general">Обычный пайплайн</string>
+    <string name="orchestrator_generate_mode_online">Поиск в интернете</string>
+    <string name="orchestrator_generate_mode_plan">Только план поиска</string>
+    <string name="orchestrator_generate_no_tools">В черновике нет вызовов инструментов.</string>
+    <string name="orchestrator_generate_tools">Используемые инструменты: %1$s</string>
+    <string name="orchestrator_generate_search_context">Каждый запрос требует подтверждения. В отчёт передаются исходная задача, результат предыдущего шага и результаты инструментов.</string>
+    <string name="orchestrator_generate_search_missing">Настройте сервер SerpApi MCP в разделе инструментов или выберите «Только план поиска».</string>
+    <string name="orchestrator_generate_search_disabled">Поиск SerpApi отключён или ограничен. Проверьте инструменты или выберите «Только план поиска».</string>
+    <string name="orchestrator_generate_search_blocked">Доступ к сети для поиска заблокирован. Проверьте настройки или выберите «Только план поиска».</string>
+    <string name="orchestrator_generate_local_unavailable">Выбранная локальная модель недоступна. Проверьте активную модель в разделе моделей.</string>
 </resources>

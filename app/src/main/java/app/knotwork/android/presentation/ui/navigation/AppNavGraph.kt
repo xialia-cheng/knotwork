@@ -293,7 +293,12 @@ fun AppNavGraph(
                 val orchestratorViewModel: OrchestratorViewModel = hiltViewModel(parentEntry)
                 PipelineEditorScreen(
                     viewModel = orchestratorViewModel,
-                    onBack = { navController.popBackStack() },
+                    onBack = {
+                        if (navController.previousBackStackEntry?.destination?.route != NavRoutes.PIPELINE_LIBRARY) {
+                            orchestratorViewModel.discardLibrarySaveNotice()
+                        }
+                        navController.popBackStack()
+                    },
                 )
             }
             composable(
@@ -315,7 +320,12 @@ fun AppNavGraph(
                 }
                 PipelineEditorScreen(
                     viewModel = orchestratorViewModel,
-                    onBack = { navController.popBackStack() },
+                    onBack = {
+                        if (navController.previousBackStackEntry?.destination?.route != NavRoutes.PIPELINE_LIBRARY) {
+                            orchestratorViewModel.discardLibrarySaveNotice()
+                        }
+                        navController.popBackStack()
+                    },
                 )
             }
         }

@@ -89,6 +89,7 @@ internal class GoldenModel(
             prompt: String,
             imagePath: String?,
             sampling: LocalSampling?,
+            expectedModelPath: String?,
         ): Flow<String> = flow { chunks(answer("local", prompt, sampling.describe(), imagePath)).forEach { emit(it) } }
 
         override fun close() = log.record("model.close")

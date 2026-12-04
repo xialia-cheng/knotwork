@@ -62,6 +62,10 @@ import app.knotwork.android.domain.services.ApprovalNotifier
 import app.knotwork.android.domain.services.CeilingNotifier
 import app.knotwork.android.domain.services.ClarificationNotifier
 import app.knotwork.android.domain.services.NativeMemorySampler
+import app.knotwork.android.domain.services.PipelineGenerationMode
+import app.knotwork.android.domain.services.PipelineModelSelection
+import app.knotwork.android.domain.services.PipelineSearchBrief
+import app.knotwork.android.domain.services.PipelineSearchDraft
 import app.knotwork.android.domain.usecases.ApprovalRequestContextFixtures
 import app.knotwork.android.domain.usecases.EvaluateIfConditionUseCase
 import app.knotwork.android.domain.usecases.LoadModelUseCase
@@ -143,6 +147,7 @@ class SerpApiWorkflowTest {
             every { toolApprovalPolicy } returns flowOf(ToolApprovalPolicy.NeverPrompt)
             every { toolCallTimeoutMs } returns flowOf(60_000L)
             every { structuredOutputMaxRepairs } returns flowOf(2)
+            every { systemPromptPrefix } returns flowOf("")
             every { workspaceReadTokenBudget } returns flowOf(2_000)
             every { pipelineMaxNestingDepth } returns flowOf(3)
             every { pipelineMaxSteps } returns flowOf(50)
@@ -165,7 +170,9 @@ class SerpApiWorkflowTest {
         val pipelineRunRepository = mockk<PipelineRunRepository>(relaxed = true)
         val runTraceRepository = mockk<RunTraceRepository>(relaxed = true)
         val crashReportingRepository = mockk<CrashReportingRepository>(relaxed = true)
-        val localModelRepository = mockk<LocalModelRepository>(relaxed = true)
+        val localModelRepository = mockk<LocalModelRepository>(relaxed = true) {
+            every { getAllModels() } returns flowOf(emptyList())
+        }
         val toolRepository = ToolRepositoryImpl(
             toolSettings = settingsRepository,
             networkSettings = settingsRepository,
@@ -212,7 +219,7 @@ class SerpApiWorkflowTest {
         lateinit var engineRef: GraphExecutionEngine
         val nodeExecutorFactory = NodeExecutorFactory(
             inputNodeExecutor = InputNodeExecutor(),
-            outputNodeExecutor = OutputNodeExecutor(llmEngine, loadModelUseCase, chatRepository, mockk(relaxed = true)),
+            outputNodeExecutor = OutputNodeExecutor(llmEngine, loadModelUseCase, chatRepository, localModelRepository),
             ifConditionNodeExecutor = IfConditionNodeExecutor(mockk<EvaluateIfConditionUseCase>(relaxed = true)),
             toolNodeExecutor = toolNodeExecutor,
             liteRtNodeExecutor = LiteRtNodeExecutor(
@@ -308,6 +315,53 @@ class SerpApiWorkflowTest {
             val completed = states.filterIsInstance<AgentOrchestratorState.Completed>().single()
             assertEquals(agentMsg.content, completed.finalResponse)
         }
+
+    @Test
+    fun `research draft sends each query separately and supplies both tool results to its report`() = runTest {
+        val sent = mutableListOf<String>()
+        val original = "晚清学术资料"
+        val first = "archive registry"
+        val second = "scholarly bibliography"
+        val sources = mapOf(first to "https://example.com/archive", second to "https://example.com/journal")
+        coEvery { mcpClient.executeTool("search", any()) } coAnswers {
+            val query = JSONObject(secondArg<String>()).getJSONObject("params").getString("q")
+            sent += query
+            """{"organic_results":[{"title":"$query","link":"${sources.getValue(query)}","snippet":"Evidence"}]}"""
+        }
+        every { llmEngine.generateResponseStream(any(), any(), any()) } answers {
+            val prompt = firstArg<String>()
+            if (prompt.contains("JSON 字符串数组")) {
+                flowOf("""["$first","$second"]""")
+            } else {
+                assertTrue(prompt.contains(original))
+                assertTrue(prompt.contains("Tool Results"))
+                sources.values.forEach { assertTrue(prompt.contains(it)) }
+                flowOf(sources.values.joinToString(separator = "\n"))
+            }
+        }
+        val draft = PipelineSearchDraft.build(
+            PipelineSearchBrief("史料检索", "查找史料与论文"),
+            PipelineGenerationMode.WEB_SEARCH,
+            PipelineModelSelection.OnDevice("/fixture.litertlm"),
+        )
+        val states = mutableListOf<AgentOrchestratorState>()
+        val job = launch { engine("session-research", original, draft.toGraph("research")).toList(states) }
+
+        for (query in listOf(first, second)) {
+            runCurrent()
+            val waiting = states.filterIsInstance<AgentOrchestratorState.WaitingForApproval>().last()
+            assertEquals(query, JSONObject(waiting.arguments).getString("query"))
+            assertTrue(engine.resumeWithApproval("session-research", waiting.requestId, isApproved = true))
+        }
+        advanceUntilIdle()
+        job.join()
+
+        assertEquals(listOf(first, second), sent)
+        val errors = states.filterIsInstance<AgentOrchestratorState.Error>()
+        assertTrue("Pipeline errors: $errors", errors.isEmpty())
+        val completed = states.filterIsInstance<AgentOrchestratorState.Completed>().single()
+        sources.values.forEach { assertTrue(completed.finalResponse.contains(it)) }
+    }
 
     @Test
     fun `nested serpapi sub-pipeline preserves structured JSON to parent while parent chat output formats links`() =

@@ -401,10 +401,14 @@ class LiteRTLlmEngine @Inject constructor(
      *   user's sampler and a fresh seed (see [userConversationConfig]).
      * @return A [Flow] of strings representing the generated tokens as they are produced.
      */
-    override fun generateResponseStream(prompt: String, imagePath: String?, sampling: LocalSampling?): Flow<String> =
-        // With an image, the message is a multimodal [Contents] (image then text);
+    override fun generateResponseStream(
+        prompt: String,
+        imagePath: String?,
+        sampling: LocalSampling?,
+        expectedModelPath: String?,
+    ): Flow<String> = // With an image, the message is a multimodal [Contents] (image then text);
         // without, the plain-string overload keeps the text path byte-identical.
-        streamConversation(sampling) { conversation, callback ->
+        streamConversation(sampling, expectedModelPath) { conversation, callback ->
             if (imagePath == null) {
                 conversation.sendMessageAsync(prompt, callback)
             } else {
@@ -460,9 +464,13 @@ class LiteRTLlmEngine @Inject constructor(
      */
     private fun streamConversation(
         sampling: LocalSampling?,
+        expectedModelPath: String? = null,
         sendMessage: (Conversation, MessageCallback) -> Unit,
     ): Flow<String> = flow {
         generationMutex.withLock {
+            check(expectedModelPath == null || expectedModelPath == currentModelPath) {
+                "The active on-device model changed during generation."
+            }
             // Read the native engine handle inside the lock so it cannot be
             // freed by a concurrent unload between the null-check and use.
             val currentEngine = engine

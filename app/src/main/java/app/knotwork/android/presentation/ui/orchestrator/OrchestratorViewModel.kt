@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -63,6 +64,8 @@ class OrchestratorViewModel @Inject constructor(
     private val connectionActivity: PipelineConnectionActivity,
     private val bundledLocalization: BundledLocalizationRepository = BundledLocalizationRepository.NO_OP,
 ) : ViewModel() {
+
+    private var nextSaveNoticeId = 0L
 
     private var localizedNodeDefaultPrompts: Map<NodeType, String> = emptyMap()
 
@@ -329,10 +332,13 @@ class OrchestratorViewModel @Inject constructor(
         // user did between the tap and the dispatch, and then record THAT as
         // the persisted baseline — quietly marking an edit as saved that never
         // reached storage.
-        val saved = _uiState.value.currentPipeline
+        val beforeSave = _uiState.value
+        if (beforeSave.isLoading) return
+        val saved = beforeSave.currentPipeline
+        _uiState.update { it.copy(isLoading = true, pendingExitAfterSave = false) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, pendingExitAfterSave = false) }
             val result = savePipelineUseCase(saved)
+            val notice = if (result.isSuccess) PipelineSaveNotice(++nextSaveNoticeId, exitOnSuccess) else null
             _uiState.update { state ->
                 state.copy(
                     isLoading = false,
@@ -341,16 +347,7 @@ class OrchestratorViewModel @Inject constructor(
                     // now: an edit made while the save was in flight is still
                     // unsaved, and saying otherwise is how work goes missing.
                     persistedPipeline = if (result.isSuccess) saved else state.persistedPipeline,
-                    // Confirmation follows the outcome. The editor's overflow
-                    // used to announce "Pipeline saved." the moment the item was
-                    // tapped, so a save the validator rejected reported success
-                    // and failure at once — invisible until the toolbar started
-                    // carrying an Unsaved marker to contradict it.
-                    feedbackMessage = if (result.isSuccess) {
-                        UiText(R.string.pipeline_editor_save_done)
-                    } else {
-                        state.feedbackMessage
-                    },
+                    saveNotice = notice,
                     pendingExitAfterSave = exitOnSuccess && result.isSuccess,
                     errorMessage = result.exceptionOrNull()?.let(::saveErrorText),
                 )
@@ -383,6 +380,18 @@ class OrchestratorViewModel @Inject constructor(
      */
     fun consumePendingExitAfterSave() {
         _uiState.update { it.copy(pendingExitAfterSave = false) }
+    }
+
+    /** Acknowledges a save only if the requested notice is still pending. */
+    fun consumeSaveNotice(notice: PipelineSaveNotice): Boolean = _uiState.getAndUpdate { state ->
+        if (state.saveNotice == notice) state.copy(saveNotice = null) else state
+    }.saveNotice == notice
+
+    /** Drops a library confirmation when the editor returns to another destination. */
+    fun discardLibrarySaveNotice() {
+        _uiState.update { state ->
+            if (state.saveNotice?.returnsToLibrary == true) state.copy(saveNotice = null) else state
+        }
     }
 
     /**
