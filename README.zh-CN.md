@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 开源许可证"></a>
-  <a href="#版本与兼容性"><img src="https://img.shields.io/badge/version-1.1.6-4d669a.svg?label=%E6%BA%90%E7%A0%81" alt="源码版本 1.1.6"></a>
+  <a href="#版本与兼容性"><img src="https://img.shields.io/badge/version-1.1.7-4d669a.svg?label=%E6%BA%90%E7%A0%81" alt="源码版本 1.1.7"></a>
   <a href="#系统要求"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="支持 Android 14 及以上版本"></a>
 </p>
 
@@ -51,7 +51,8 @@
 
 **流程**由多个步骤组成。它可以接收输入、调用模型和工具、按条件分流，再返回结果。
 你可以在 Android 应用里搭建流程，也可以用独立的[浏览器编辑器](pipeline-editor.html)编辑。
-配置 DeepSeek 后，可以发送一句描述起草流程，再预览并确认保存。
+一句话生成可使用当前启用的本地模型或已配置的云模型。生成后可预览并确认保存。
+资料检索模板支持逐条确认后调用 SerpApi MCP，也可以仅生成检索计划。
 
 织问通过 [LiteRT-LM](https://ai.google.dev/edge) 在手机上运行兼容模型。
 你也可以配置云端模型或连接 **MCP（模型上下文协议）** 服务。使用这类服务的步骤会向对应服务发送所需数据。
@@ -239,7 +240,7 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 
 ## 版本与兼容性
 
-`main` 分支的源码版本为 **1.1.6**，页首徽章显示的是源码版本。已公开的最新签名 FOSS APK 以 [GitHub 最新正式版](https://github.com/xialia-cheng/zhiwen/releases/latest) 为准。
+`main` 分支的源码版本为 **1.1.7**，页首徽章显示的是源码版本。已公开的最新签名 FOSS APK 以 [GitHub 最新正式版](https://github.com/xialia-cheng/zhiwen/releases/latest) 为准。
 
 - **保留流程原件**。导出文件带有 `schemaVersion: 1` 或 `bundleVersion: 1`。导入时会提示版本差异及无法读取的字段。今后的破坏性格式变更将使用新版本号并提供导入迁移。
 - **升级与备份**。数据库升级使用显式迁移来保留聊天记录、记忆、流程和运行轨迹。降级到使用旧版数据库格式的构建时，应用会重建空数据库。降级前请先导出加密备份。

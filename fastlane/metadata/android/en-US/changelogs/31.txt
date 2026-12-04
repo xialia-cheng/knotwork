@@ -1,0 +1,1 @@
+Draft pipelines with an on-device model or a configured cloud provider. Research templates support approved SerpApi searches and a search-plan mode. Fixed highlighted arrows and persistent save confirmations.

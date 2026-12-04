@@ -10,6 +10,18 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-04
+
+### Added
+
+- One-sentence pipeline drafting now supports the active LiteRT-LM model and configured cloud providers. Draft generation and research execution can use separate models.
+- Research templates can run up to six SerpApi MCP queries with approval for each query, then pass the original task and returned results to the report node. A search-plan mode is also available.
+
+### Fixed
+
+- Highlighted editor arrows join their stems at the base and leave a gap before the destination port.
+- Pipeline save confirmations appear once, expire automatically and can be closed manually.
+
 ## [1.1.6] - 2026-12-02
 
 ### Added
@@ -7323,7 +7335,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.6...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.7...HEAD
+[1.1.7]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.7
 [1.1.6]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.6
 [1.1.5]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.5
 [1.1.4]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.4

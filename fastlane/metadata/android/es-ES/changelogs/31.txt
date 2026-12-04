@@ -1,0 +1,1 @@
+Crea borradores de flujos con el modelo local o un proveedor en la nube. Las plantillas de investigación permiten autorizar búsquedas con SerpApi o preparar un plan de búsqueda. Se corrigieron las flechas resaltadas y el aviso de guardado.
