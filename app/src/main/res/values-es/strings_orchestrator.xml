@@ -188,8 +188,8 @@
         <item quantity="other">%1$d nodos</item>
     </plurals>
     <string name="orchestrator_generate_error_unavailable">El proveedor seleccionado no está disponible. Revisa su configuración y las restricciones de red en Ajustes.</string>
-    <string name="orchestrator_generate_error_cut_off">La respuesta de DeepSeek se interrumpió antes de terminar. Intenta generar de nuevo.</string>
-    <string name="orchestrator_generate_error_invalid_json">DeepSeek no devolvió una estructura de pipeline válida. Prueba a reformularlo o regenerar.</string>
+    <string name="orchestrator_generate_error_cut_off">La respuesta del modelo se interrumpió antes de terminar. Intenta generar de nuevo.</string>
+    <string name="orchestrator_generate_error_invalid_json">El modelo seleccionado no devolvió una estructura de pipeline válida. Prueba a reformularlo o regenerar.</string>
     <string name="orchestrator_generate_error_invalid_pipeline">El borrador generado no pudo formar un pipeline ejecutable. Prueba a ajustar tu descripción.</string>
     <string name="orchestrator_generate_model">Modelo de generación</string>
     <string name="orchestrator_generate_choose_model">Seleccionar modelo</string>

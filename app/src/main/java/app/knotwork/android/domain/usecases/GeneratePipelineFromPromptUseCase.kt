@@ -364,14 +364,24 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
     }
 }
 
-/** Model choices and mode for a single draft, never persisted as settings. */
+/**
+ * Selections for a draft and the executable workflow it creates.
+ *
+ * @property generator The engine used for the draft and its repairs.
+ * @property mode The type of workflow the user asked to create.
+ * @property runtimeModel The engine used when a generated research workflow runs.
+ */
 data class PipelineDraftOptions(
     val generator: PipelineModelSelection,
     val mode: PipelineGenerationMode = PipelineGenerationMode.GENERAL,
     val runtimeModel: PipelineModelSelection = generator,
 )
 
-/** The search dependency was unavailable before the draft could be generated. */
+/**
+ * A search draft cannot be generated or saved with the current settings.
+ *
+ * @property availability The unmet dependency shown to the user.
+ */
 class PipelineSearchUnavailable(val availability: WebSearchAvailability) : IllegalStateException()
 
 /**

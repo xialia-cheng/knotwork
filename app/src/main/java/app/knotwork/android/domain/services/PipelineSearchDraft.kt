@@ -11,8 +11,13 @@ import kotlinx.serialization.Serializable
 
 /** Selects whether the draft will run a search or only prepare a plan. */
 enum class PipelineGenerationMode {
+    /** A validated model-generated workflow. */
     GENERAL,
+
+    /** A workflow with the fixed search loop and source report. */
     WEB_SEARCH,
+
+    /** A model-only workflow that suggests where and how to search. */
     SEARCH_PLAN,
 }
 

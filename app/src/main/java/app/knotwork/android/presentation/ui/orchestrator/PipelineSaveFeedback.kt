@@ -16,9 +16,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** A single save confirmation owned by the destination that will display it. */
-data class PipelineSaveNotice(val id: Long, val returnsToLibrary: Boolean)
-
 /** Consumes confirmations only when their destination is interactive. */
 @Composable
 internal fun PipelineSaveFeedback(viewModel: OrchestratorViewModel, hostState: SnackbarHostState, inLibrary: Boolean) {

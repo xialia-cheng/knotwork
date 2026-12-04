@@ -21,9 +21,6 @@ import app.knotwork.android.domain.services.PipelineModelSelection
 import app.knotwork.android.domain.usecases.PipelineDraftOptions
 import app.knotwork.design.components.text.Text
 
-/** A generation engine and the model identifier shown in the picker. */
-data class PipelineModelChoice(val selection: PipelineModelSelection, val label: String)
-
 /** Uses the same configured devices and providers as the node editor. */
 internal fun modelChoices(local: List<LocalModel>, providers: ProviderAvailability): List<PipelineModelChoice> =
     listOfNotNull(

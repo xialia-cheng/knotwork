@@ -137,7 +137,7 @@ Paths below are relative to `src/main/java/app/knotwork/design/`.
     - `KnotworkWarningBanner.kt` - A persistent, warning-toned notice with one inline action.
     - `StripedPlaceholder.kt` - Knotwork striped placeholder — the canonical "missing asset" stand-in for any product surface that ships before its real illustration / hero image is available.
   - `pipelineeditor/` - pipeline-editor base components.
-    - `CanvasEdge.kt` - Paints the editor's cubic connection and its optional tangent-aligned arrow.
+    - `CanvasEdge.kt` - Paints the editor's cubic connection and its optional direction arrow.
     - `EdgeLabel.kt` - floating edge-label chip (branch conditions True/False/Item/Done/Pass/Retry/Fail or intent class names).
     - `EditorToolbar.kt` - editor top toolbar (back, inline-editable name, subtitle, overflow). No run action: the editor composes pipelines, it does not execute them.
     - `NodeCard.kt` - unified node card covering idle / selected / multi-selected / error states with dynamic port dots and header tint.

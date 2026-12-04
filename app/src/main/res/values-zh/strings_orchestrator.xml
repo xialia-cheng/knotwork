@@ -168,8 +168,8 @@
     <string name="orchestrator_generate_failed">无法生成流程：%1$s</string>
     <string name="orchestrator_generate_success">流程已添加</string>
     <string name="orchestrator_generate_error_unavailable">所选服务商不可用。请在设置中检查模型配置和联网限制。</string>
-    <string name="orchestrator_generate_error_cut_off">DeepSeek 的响应在完成前被中断，请重试生成。</string>
-    <string name="orchestrator_generate_error_invalid_json">DeepSeek 未返回有效的流程结构，请尝试换种说法或重新生成。</string>
+    <string name="orchestrator_generate_error_cut_off">所选模型的响应在完成前被中断，请重试生成。</string>
+    <string name="orchestrator_generate_error_invalid_json">所选模型未返回有效的流程结构，请尝试换种说法或重新生成。</string>
     <string name="orchestrator_generate_error_invalid_pipeline">生成的草稿无法组成可运行的流程，请尝试调整你的描述。</string>
     <string name="orchestrator_generate_model">生成模型</string>
     <string name="orchestrator_generate_choose_model">选择模型</string>

@@ -224,8 +224,8 @@
         <item quantity="other">%1$d nodes</item>
     </plurals>
     <string name="orchestrator_generate_error_unavailable">The selected provider is unavailable. Check its configuration and network restrictions in Settings.</string>
-    <string name="orchestrator_generate_error_cut_off">The response from DeepSeek was cut off before it finished. Try generating again.</string>
-    <string name="orchestrator_generate_error_invalid_json">DeepSeek did not return a valid pipeline structure. Try rephrasing or regenerating.</string>
+    <string name="orchestrator_generate_error_cut_off">The model response was cut off before it finished. Try generating again.</string>
+    <string name="orchestrator_generate_error_invalid_json">The selected model did not return a valid pipeline structure. Try rephrasing or regenerating.</string>
     <string name="orchestrator_generate_error_invalid_pipeline">The generated draft could not form a runnable pipeline. Try adjusting your description.</string>
     <string name="orchestrator_generate_model">Draft model</string>
     <string name="orchestrator_generate_choose_model">Choose a model</string>

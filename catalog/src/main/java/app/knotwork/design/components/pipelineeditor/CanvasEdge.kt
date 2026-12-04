@@ -52,10 +52,10 @@ fun DrawScope.drawCanvasEdge(
     )
 }
 
-/** The visible stem ends at the arrow base, leaving the port clearance empty. */
+// The visible stem ends at the arrow base, leaving the port clearance empty.
 internal data class EdgeArrow(val stemLength: Float, val tip: Offset, val left: Offset, val right: Offset)
 
-/** Walks back from the port to the nearest exit from its clearance circle. */
+// Walk back from the port to the nearest exit from its clearance circle.
 internal fun PathMeasure.edgeArrow(
     port: Offset,
     clearance: Float,

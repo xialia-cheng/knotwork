@@ -94,8 +94,15 @@ interface ToolRepository {
 
 /** Local readiness for the dedicated web search workflow. */
 enum class WebSearchAvailability {
+    /** The local settings permit a call to the configured service. */
     READY,
+
+    /** The official MCP endpoint or its credential is missing. */
     NOT_CONFIGURED,
+
+    /** The search tool or server has been disabled or disallowed. */
     DISABLED,
+
+    /** The current network policy prevents tool requests. */
     NETWORK_BLOCKED,
 }

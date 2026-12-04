@@ -31,6 +31,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
+ * A generation engine and the model identifier shown in the picker.
+ *
+ * @property selection The inference engine selected from this entry.
+ * @property label The model name displayed to the user.
+ */
+data class PipelineModelChoice(val selection: PipelineModelSelection, val label: String)
+
+/**
  * State of the *generate a pipeline from one sentence* dialog.
  *
  * The two halves are deliberately separate: [draft] is what the user is reviewing and
@@ -40,6 +48,8 @@ import javax.inject.Inject
  * library.
  *
  * @property isOpen Whether the dialog is shown.
+ * @property choices The configured engines offered for generation and research.
+ * @property options The chosen engines and draft mode.
  * @property demand The one-sentence request being edited.
  * @property revision The accumulated "再改一句" changes, newline-joined.
  * @property isGenerating A generation call is in flight.

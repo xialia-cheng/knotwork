@@ -13,10 +13,18 @@ import javax.inject.Inject
 
 /** The engine explicitly selected for a generation attempt. */
 sealed interface PipelineModelSelection {
-    /** The active on-device model captured when the choice was offered. */
+    /**
+     * The active on-device model captured when the choice was offered.
+     *
+     * @property path Absolute path to the selected local model.
+     */
     data class OnDevice(val path: String) : PipelineModelSelection
 
-    /** A configured provider reached through the app's existing cloud client. */
+    /**
+     * A configured provider reached through the app's existing cloud client.
+     *
+     * @property provider The provider selected for inference.
+     */
     data class Cloud(val provider: CloudProvider) : PipelineModelSelection
 }
 
@@ -56,5 +64,9 @@ class ConfiguredPipelineGenerationModel @Inject constructor(
     }
 }
 
-/** The chosen generation engine could not be prepared. */
+/**
+ * The chosen generation engine could not be prepared.
+ *
+ * @property selection The engine the user chose for this attempt.
+ */
 class PipelineGenerationUnavailableException(val selection: PipelineModelSelection) : IllegalStateException()

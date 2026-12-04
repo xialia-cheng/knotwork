@@ -55,7 +55,8 @@ class PipelineGenerationModelTest {
         val repository = mockk<LocalModelRepository> {
             coEvery { getActiveModel() } returns LocalModel(name = "Active", path = path, size = 10L, isActive = true)
         }
-        val load = mockk<LoadModelUseCase> { coEvery { invoke(path) } returns Result.Success(Unit) }
+        val load = mockk<LoadModelUseCase>()
+        coEvery { load(path) } returns Result.Success(Unit)
         val engine = mockk<LlmInferenceEngine> {
             every { generateResponseStream("draft", null, null, path) } returns flowOf("local ", "reply")
         }
