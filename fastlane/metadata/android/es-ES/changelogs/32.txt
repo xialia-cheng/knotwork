@@ -1,0 +1,1 @@
+Zhiwen 1.1.8: nuevo diálogo de actualización al iniciar con el estilo de la app, botones Omitir y Actualizar, selector entre GitHub directo y espejo en China, barra de progreso integrada y soporte para descarga en segundo plano.

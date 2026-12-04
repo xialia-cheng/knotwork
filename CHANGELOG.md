@@ -10,6 +10,12 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-12-04
+
+### Added
+
+- Added a startup in-app update dialog styled with the Knotwork/Zhiwen design system (`:catalog` `AppUpdateDialog` hosted in `MainActivity` and triggered via `StartupMaintenance`), offering Skip and Update actions, GitHub direct vs. China mirror download source selection, an inline download progress bar, and Background update support with system progress notifications.
+
 ## [1.1.7] - 2026-12-04
 
 ### Added
@@ -7335,7 +7341,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.7...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.8...HEAD
+[1.1.8]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.8
 [1.1.7]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.7
 [1.1.6]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.6
 [1.1.5]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.5

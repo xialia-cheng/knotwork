@@ -1,0 +1,1 @@
+Zhiwen 1.1.8: added a startup in-app update dialog matching the app design system, with Skip/Update actions, GitHub direct vs. China mirror download source selection, an inline progress bar, and background update support.

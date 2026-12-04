@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 license"></a>
-  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.1.7-4d669a.svg?label=Source" alt="Source version 1.1.7"></a>
+  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.1.8-4d669a.svg?label=Source" alt="Source version 1.1.8"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="Android 14 or newer"></a>
 </p>
 
@@ -364,7 +364,7 @@ open in a browser.
 
 ## Release and compatibility
 
-The source on `main` is currently at **version 1.1.7**. The source badge tracks
+The source on `main` is currently at **version 1.1.8**. The source badge tracks
 this version. For the latest published signed FOSS APK, use
 [GitHub Releases](https://github.com/xialia-cheng/zhiwen/releases/latest).
 
