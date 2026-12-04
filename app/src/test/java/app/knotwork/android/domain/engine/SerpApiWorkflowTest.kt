@@ -147,6 +147,7 @@ class SerpApiWorkflowTest {
             every { toolApprovalPolicy } returns flowOf(ToolApprovalPolicy.NeverPrompt)
             every { toolCallTimeoutMs } returns flowOf(60_000L)
             every { structuredOutputMaxRepairs } returns flowOf(2)
+            every { systemPromptPrefix } returns flowOf("")
             every { workspaceReadTokenBudget } returns flowOf(2_000)
             every { pipelineMaxNestingDepth } returns flowOf(3)
             every { pipelineMaxSteps } returns flowOf(50)
@@ -354,6 +355,8 @@ class SerpApiWorkflowTest {
         job.join()
 
         assertEquals(listOf(first, second), sent)
+        val errors = states.filterIsInstance<AgentOrchestratorState.Error>()
+        assertTrue("Pipeline errors: $errors", errors.isEmpty())
         val completed = states.filterIsInstance<AgentOrchestratorState.Completed>().single()
         sources.values.forEach { assertTrue(completed.finalResponse.contains(it)) }
     }
