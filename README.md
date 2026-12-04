@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 license"></a>
-  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.1.6-4d669a.svg?label=Source" alt="Source version 1.1.6"></a>
+  <a href="#release-and-compatibility"><img src="https://img.shields.io/badge/version-1.1.7-4d669a.svg?label=Source" alt="Source version 1.1.7"></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="Android 14 or newer"></a>
 </p>
 
@@ -55,8 +55,10 @@ configured mirror offers a second browser link.
 A **pipeline** is a workflow made of steps that receive input, run a model or a
 tool, make routing decisions, and return a result. Build pipelines in the Android
 app or edit them in the standalone [browser editor](pipeline-editor.html).
-With DeepSeek configured, you can send a description to draft a pipeline, then
-review and confirm it before saving.
+Use a sentence to draft a pipeline with your active on-device model or a
+configured cloud model, then review and confirm it before saving. Research
+templates can use SerpApi MCP with approval for each query, or produce a search
+plan without running a search.
 
 Run a compatible model on your device with [LiteRT-LM](https://ai.google.dev/edge).
 You can also configure a cloud model or connect a Model Context Protocol (MCP)
@@ -362,7 +364,7 @@ open in a browser.
 
 ## Release and compatibility
 
-The source on `main` is currently at **version 1.1.6**. The source badge tracks
+The source on `main` is currently at **version 1.1.7**. The source badge tracks
 this version. For the latest published signed FOSS APK, use
 [GitHub Releases](https://github.com/xialia-cheng/zhiwen/releases/latest).
 
