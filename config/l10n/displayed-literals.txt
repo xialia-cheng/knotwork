@@ -18,6 +18,7 @@ app/src/main/java/app/knotwork/android/data/services/embedding/OllamaEmbeddingPr
 app/src/main/java/app/knotwork/android/data/services/embedding/OllamaEmbeddingProvider.kt	Ollama base URL is not configured	# exception text: a run records it, a screen words the failure itself (decisions §113 R1)
 app/src/main/java/app/knotwork/android/data/services/embedding/OllamaEmbeddingProvider.kt	Ollama embedding request failed	# exception text: a run records it, a screen words the failure itself (decisions §113 R1)
 app/src/main/java/app/knotwork/android/data/services/embedding/UseEmbeddingProvider.kt	On-device (Universal Sentence Encoder)	# the provider's own name; settings show settings_memory_embedding_on_device
+app/src/main/java/app/knotwork/android/presentation/startup/StartupMaintenance.kt	app update check	# log label of a startup step, never shown
 app/src/main/java/app/knotwork/android/presentation/startup/StartupMaintenance.kt	attachment orphan cleanup	# log label of a startup step, never shown
 app/src/main/java/app/knotwork/android/presentation/startup/StartupMaintenance.kt	launcher shortcuts	# log label of a startup step, never shown
 app/src/main/java/app/knotwork/android/presentation/startup/StartupMaintenance.kt	memory compaction	# log label of a startup step, never shown
