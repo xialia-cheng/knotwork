@@ -63,6 +63,7 @@ class AppUpdateCoordinatorImpl internal constructor(
     private val showStartupPromptFlow = MutableStateFlow(false)
     private var launchCheckTriggered = false
     private var activeDownloadJob: Job? = null
+    private var mirrorProxyUpdateJob: Job? = null
 
     override val state: StateFlow<AppUpdateCoordinatorState> = combine(
         preferencesRepository.preferences,
@@ -112,7 +113,7 @@ class AppUpdateCoordinatorImpl internal constructor(
     }
 
     override fun setUseMirrorProxy(enabled: Boolean) {
-        scope.launch {
+        mirrorProxyUpdateJob = scope.launch {
             preferencesRepository.setUseMirrorProxy(enabled)
         }
     }
@@ -144,6 +145,7 @@ class AppUpdateCoordinatorImpl internal constructor(
             if (!downloadMutex.tryLock()) return@launch
             var completedWithApk = false
             try {
+                mirrorProxyUpdateJob?.join()
                 statusFlow.value = AppUpdateStatus.Downloading(
                     release = release,
                     downloadedBytes = 0L,
@@ -182,6 +184,7 @@ class AppUpdateCoordinatorImpl internal constructor(
         val currentRelease = when (val current = statusFlow.value) {
             is AppUpdateStatus.UpdateAvailable -> current.release
             is AppUpdateStatus.ReadyToInstall -> current.release
+            is AppUpdateStatus.Failed -> current.release
             else -> null
         }
         showStartupPromptFlow.value = false

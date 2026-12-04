@@ -11,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -47,6 +48,7 @@ import app.knotwork.design.tokens.KnotworkTextStyles
  * @param selectedIndex Index of the currently selected segment.
  * @param onSelect Click callback supplying the newly selected index.
  * @param modifier Outer layout modifier.
+ * @param enabled Whether segment taps are accepted; `false` dims and locks the control.
  */
 @Composable
 fun KnotworkSegmentedControl(
@@ -54,9 +56,10 @@ fun KnotworkSegmentedControl(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.alpha(if (enabled) 1f else DISABLED_ALPHA),
         shape = RoundedCornerShape(SegmentedCornerRadius),
         color = KnotworkTheme.extended.surface2,
         border = BorderStroke(width = SegmentedBorderWidth, color = KnotworkTheme.extended.divider),
@@ -64,7 +67,12 @@ fun KnotworkSegmentedControl(
         Layout(
             content = {
                 options.forEachIndexed { index, label ->
-                    Segment(label = label, selected = index == selectedIndex, onClick = { onSelect(index) })
+                    Segment(
+                        label = label,
+                        selected = index == selectedIndex,
+                        enabled = enabled,
+                        onClick = { onSelect(index) },
+                    )
                 }
             },
             measurePolicy = SegmentsMeasurePolicy,
@@ -73,13 +81,13 @@ fun KnotworkSegmentedControl(
 }
 
 @Composable
-private fun Segment(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun Segment(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .clip(RoundedCornerShape(SegmentedCornerRadius))
             .background(color = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = KnotworkTheme.spacing.sp2, vertical = KnotworkTheme.spacing.sp1),
     ) {
         Text(
@@ -188,3 +196,6 @@ private val SegmentedCornerRadius = 12.dp
 
 /** Outline border width. */
 private val SegmentedBorderWidth = 1.dp
+
+/** Opacity applied when the segmented control is locked. */
+private const val DISABLED_ALPHA = 0.5f

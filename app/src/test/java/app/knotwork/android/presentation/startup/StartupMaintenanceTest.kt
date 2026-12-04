@@ -6,6 +6,7 @@ import app.knotwork.android.data.services.PendingInteractionMaintenanceScheduler
 import app.knotwork.android.data.services.RunRetentionScheduler
 import app.knotwork.android.domain.backup.BackupDocuments
 import app.knotwork.android.domain.models.DbPassphraseUnavailableException
+import app.knotwork.android.domain.services.AppUpdateCoordinator
 import app.knotwork.android.domain.services.MemoryReembedScheduler
 import app.knotwork.android.domain.services.ModelFileHashScheduler
 import app.knotwork.android.domain.usecases.SyncTriggersUseCase
@@ -38,6 +39,7 @@ class StartupMaintenanceTest {
     private val syncTriggers = mockk<SyncTriggersUseCase>(relaxed = true)
     private val shortcuts = mockk<AppShortcutPublisher>(relaxed = true)
     private val backupDocuments = mockk<BackupDocuments>(relaxed = true)
+    private val appUpdateCoordinator = mockk<AppUpdateCoordinator>(relaxed = true)
     private val maintenance = StartupMaintenance(
         compaction,
         reembed,
@@ -48,6 +50,7 @@ class StartupMaintenanceTest {
         syncTriggers,
         shortcuts,
         backupDocuments,
+        appUpdateCoordinator,
     )
 
     @Test
@@ -112,6 +115,7 @@ class StartupMaintenanceTest {
             calls += BACKUP
             true
         }
+        every { appUpdateCoordinator.checkOnAppLaunchIfDue() } answers { calls += APP_UPDATE }
     }
 
     /** One entry per step: its name and the stub that makes it throw. */
@@ -125,6 +129,7 @@ class StartupMaintenanceTest {
         TRIGGERS to { coEvery { syncTriggers() } throws IllegalStateException("x") },
         SHORTCUTS to { coEvery { shortcuts.refresh() } throws IllegalStateException("x") },
         BACKUP to { coEvery { backupDocuments.discardLeftBehind() } throws IllegalStateException("x") },
+        APP_UPDATE to { every { appUpdateCoordinator.checkOnAppLaunchIfDue() } throws IllegalStateException("x") },
     )
 
     private companion object {
@@ -137,7 +142,18 @@ class StartupMaintenanceTest {
         const val TRIGGERS = "triggers"
         const val SHORTCUTS = "shortcuts"
         const val BACKUP = "backup"
-        val ALL_STEPS =
-            setOf(COMPACTION, EXPIRY, RETENTION, ORPHANS, REEMBED, MODEL_HASH, TRIGGERS, SHORTCUTS, BACKUP)
+        const val APP_UPDATE = "app update"
+        val ALL_STEPS = setOf(
+            COMPACTION,
+            EXPIRY,
+            RETENTION,
+            ORPHANS,
+            REEMBED,
+            MODEL_HASH,
+            TRIGGERS,
+            SHORTCUTS,
+            BACKUP,
+            APP_UPDATE,
+        )
     }
 }

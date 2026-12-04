@@ -294,6 +294,7 @@ Paths below are relative to `src/main/java/app/knotwork/design/`.
   - `about/` - About page — content + view-state.
     - `AboutContent.kt` - hero brand mark + version / license / acknowledgments / privacy cards in a scrollable `LazyColumn`.
     - `AboutViewState.kt` - app name / version / build / commit SHA / license / acknowledgments / privacy render contract.
+    - `AppUpdateDialog.kt` - Modal startup update prompt matching the Knotwork design system.
   - `automation/` - External-automation pages — the consent dialog and the request journal. Triggers live in `triggers/`.
     - `ExternalAutomationConsentDialog.kt` - `ExternalAutomationConsentContent`, the stateless card body of the consent moment raised when the master switch is turned on (the host wraps it in a `Dialog`), plus its `ExternalAutomationConsentStrings` copy contract. The body scrolls under a height ceiling so the two buttons stay reachable at font-scale 200 %.
     - `ExternalAutomationJournalContent.kt` - external-automation request journal: posture banner (off / on-but-unbound / accepting), the collapsible wire-contract block, and a per-day timeline of inbound requests with a status tile, the refusal reason as a sentence, the claimed-versus-attested sender line and a repeat-count badge.
@@ -564,6 +565,7 @@ matters.
 - `screens/` - one directory per screen, mirroring `screens/` in the main tree. The usual trio: a `*ContentSnapshotTest` baseline across the screen's documented state matrix, an `*AccessibilityTest` semantics audit, and behavioural tests for the parts a still image cannot carry.
   - `about/` - the About screen.
     - `AboutContentSnapshotTest.kt` - Roborazzi baseline for `AboutContent` in both themes.
+    - `AppUpdateDialogTest.kt` - Behavioural tests for `AppUpdateDialogContent` covering the four dialog phases (available, downloading, ready-to-install, and failed) plus source selection locking.
   - `automation/` - the external-automation surfaces — the request journal and the consent dialog behind the master switch.
     - `ExternalAutomationSnapshotTest.kt` - Roborazzi baselines for the external-automation surfaces — the request journal across its documented states, and the consent dialog raised by the master switch — in both themes.
   - `chat/` - the chat home, including the README hero shots.

@@ -1,6 +1,7 @@
 package app.knotwork.android.data.update
 
 import app.knotwork.android.domain.models.AppUpdateChannel
+import app.knotwork.android.domain.models.AppUpdateFailure
 import app.knotwork.android.domain.models.AppUpdateRelease
 import app.knotwork.android.domain.models.AppUpdateStatus
 import app.knotwork.android.domain.models.InstalledAppBuild
@@ -171,4 +172,84 @@ class AppUpdateCoordinatorImplTest {
         assertEquals(AppUpdateStatus.Idle, coordinator.state.value.status)
         coVerify { preferencesRepository.setChannel(AppUpdateChannel.NIGHTLY) }
     }
+
+    @Test
+    fun `downloadUpdate awaits pending setUseMirrorProxy write before starting download`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val mirrorWriteGate = CompletableDeferred<Unit>()
+            var mirrorSavedBeforeDownload = false
+            coEvery { preferencesRepository.setUseMirrorProxy(true) } coAnswers {
+                mirrorWriteGate.await()
+                prefsFlow.value = prefsFlow.value.copy(useMirrorProxy = true)
+            }
+            coEvery { updateRepository.downloadAndVerifyApk(sampleRelease, any()) } coAnswers {
+                mirrorSavedBeforeDownload = prefsFlow.value.useMirrorProxy
+                AppUpdateDownloadResult.VerifiedApk(sampleRelease, "/cache/updates/app.apk")
+            }
+
+            val coordinator = buildCoordinator(backgroundScope)
+            coordinator.setUseMirrorProxy(true)
+            coordinator.downloadUpdate(sampleRelease)
+            mirrorWriteGate.complete(Unit)
+            advanceUntilIdle()
+
+            assertTrue(mirrorSavedBeforeDownload)
+            assertTrue(coordinator.state.value.status is AppUpdateStatus.ReadyToInstall)
+        }
+
+    @Test
+    fun `dismissStartupPrompt without skipping keeps active download running in background`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val downloadGate = CompletableDeferred<AppUpdateDownloadResult>()
+            coEvery { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) } returns
+                AppUpdateFetchResult.UpdateAvailable(sampleRelease, clockMs)
+            coEvery { updateRepository.downloadAndVerifyApk(sampleRelease, any()) } coAnswers {
+                downloadGate.await()
+            }
+
+            val coordinator = buildCoordinator(backgroundScope)
+            coordinator.checkOnAppLaunchIfDue()
+            advanceUntilIdle()
+            assertTrue(coordinator.state.value.showStartupPrompt)
+
+            coordinator.downloadUpdate(sampleRelease)
+            assertTrue(coordinator.state.value.status is AppUpdateStatus.Downloading)
+
+            coordinator.dismissStartupPrompt(skipVersion = false)
+            assertFalse(coordinator.state.value.showStartupPrompt)
+            assertTrue(coordinator.state.value.status is AppUpdateStatus.Downloading)
+
+            downloadGate.complete(AppUpdateDownloadResult.VerifiedApk(sampleRelease, "/cache/updates/app.apk"))
+            advanceUntilIdle()
+
+            assertTrue(coordinator.state.value.status is AppUpdateStatus.ReadyToInstall)
+            coVerify(exactly = 0) { preferencesRepository.setDismissedVersionKey(any()) }
+        }
+
+    @Test
+    fun `dismissStartupPrompt with skipVersion persists revision key after download failure`() =
+        runTest(UnconfinedTestDispatcher()) {
+            coEvery { updateRepository.checkForUpdate(AppUpdateChannel.STABLE) } returns
+                AppUpdateFetchResult.UpdateAvailable(sampleRelease, clockMs)
+            coEvery { updateRepository.downloadAndVerifyApk(sampleRelease, any()) } returns
+                AppUpdateDownloadResult.Failure(
+                    error = AppUpdateFailure.NETWORK_ERROR,
+                    message = "timeout",
+                )
+
+            val coordinator = buildCoordinator(backgroundScope)
+            coordinator.checkOnAppLaunchIfDue()
+            advanceUntilIdle()
+
+            coordinator.downloadUpdate(sampleRelease)
+            advanceUntilIdle()
+            assertTrue(coordinator.state.value.status is AppUpdateStatus.Failed)
+            assertTrue(coordinator.state.value.showStartupPrompt)
+
+            coordinator.dismissStartupPrompt(skipVersion = true)
+            advanceUntilIdle()
+
+            assertFalse(coordinator.state.value.showStartupPrompt)
+            coVerify { preferencesRepository.setDismissedVersionKey(sampleRelease.revisionKey) }
+        }
 }

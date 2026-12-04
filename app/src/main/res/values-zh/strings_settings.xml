@@ -344,4 +344,13 @@
     <string name="app_update_notification_downloading">正在下载更新…</string>
     <string name="app_update_notification_progress">%1$d%% · %2$s / %3$s MB</string>
     <string name="app_update_notification_ready">已校验完成，点击立即安装。</string>
+    <string name="app_update_dialog_title">发现新版本</string>
+    <string name="app_update_dialog_source_label">下载渠道</string>
+    <string name="app_update_dialog_source_github">GitHub 直连</string>
+    <string name="app_update_dialog_source_mirror">国内镜像加速</string>
+    <string name="app_update_dialog_cta_skip">跳过</string>
+    <string name="app_update_dialog_cta_update">更新</string>
+    <string name="app_update_dialog_cta_background">后台更新</string>
+    <string name="app_update_dialog_cta_retry">重试</string>
+    <string name="app_update_dialog_downloading_detail">正在下载 %1$s（%2$d%%）· %3$s / %4$s MB</string>
 </resources>

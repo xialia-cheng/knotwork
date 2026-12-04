@@ -352,4 +352,13 @@
     <string name="app_update_notification_downloading">Descargando actualización…</string>
     <string name="app_update_notification_progress">%1$d%% · %2$s / %3$s MB</string>
     <string name="app_update_notification_ready">Verificado y listo: toca para instalar.</string>
+    <string name="app_update_dialog_title">Actualización disponible</string>
+    <string name="app_update_dialog_source_label">Canal de descarga</string>
+    <string name="app_update_dialog_source_github">GitHub directo</string>
+    <string name="app_update_dialog_source_mirror">Espejo en China</string>
+    <string name="app_update_dialog_cta_skip">Omitir</string>
+    <string name="app_update_dialog_cta_update">Actualizar</string>
+    <string name="app_update_dialog_cta_background">En segundo plano</string>
+    <string name="app_update_dialog_cta_retry">Reintentar</string>
+    <string name="app_update_dialog_downloading_detail">Descargando %1$s (%2$d%%) · %3$s / %4$s MB</string>
 </resources>

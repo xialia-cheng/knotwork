@@ -5,6 +5,7 @@ import app.knotwork.android.data.services.MemoryCompactionScheduler
 import app.knotwork.android.data.services.PendingInteractionMaintenanceScheduler
 import app.knotwork.android.data.services.RunRetentionScheduler
 import app.knotwork.android.domain.backup.BackupDocuments
+import app.knotwork.android.domain.services.AppUpdateCoordinator
 import app.knotwork.android.domain.services.MemoryReembedScheduler
 import app.knotwork.android.domain.services.ModelFileHashScheduler
 import app.knotwork.android.domain.usecases.SyncTriggersUseCase
@@ -28,6 +29,7 @@ import javax.inject.Inject
  * @property syncTriggersUseCase Registers the watches of every enabled automation trigger.
  * @property appShortcutPublisher Publishes the recent-session launcher shortcuts.
  * @property backupDocuments Deletes a backup document the process died writing.
+ * @property appUpdateCoordinator Runs the throttled background update check after startup.
  */
 class StartupMaintenance @Inject constructor(
     private val memoryCompactionScheduler: MemoryCompactionScheduler,
@@ -39,6 +41,7 @@ class StartupMaintenance @Inject constructor(
     private val syncTriggersUseCase: SyncTriggersUseCase,
     private val appShortcutPublisher: AppShortcutPublisher,
     private val backupDocuments: BackupDocuments,
+    private val appUpdateCoordinator: AppUpdateCoordinator,
 ) {
 
     /**
@@ -62,6 +65,7 @@ class StartupMaintenance @Inject constructor(
         step("trigger sync") { syncTriggersUseCase() }
         step("unfinished backup") { backupDocuments.discardLeftBehind() }
         if (refreshShortcuts) step("launcher shortcuts") { appShortcutPublisher.refresh() }
+        step("app update check") { appUpdateCoordinator.checkOnAppLaunchIfDue() }
     }
 
     /**
