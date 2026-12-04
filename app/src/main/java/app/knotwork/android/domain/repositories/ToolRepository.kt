@@ -15,6 +15,9 @@ interface ToolRepository {
      */
     suspend fun getAvailableTools(): List<AgentTool>
 
+    /** Checks the fixed web search tool's saved configuration and policies without connecting. */
+    suspend fun webSearchAvailability(): WebSearchAvailability = WebSearchAvailability.NOT_CONFIGURED
+
     /**
      * Retrieves a list of all available local tools (AppFunctions), ignoring their disabled state.
      *
@@ -87,4 +90,12 @@ interface ToolRepository {
      * any of the active sources.
      */
     suspend fun getRisk(toolName: String, arguments: String = ""): ToolRisk
+}
+
+/** Local readiness for the dedicated web search workflow. */
+enum class WebSearchAvailability {
+    READY,
+    NOT_CONFIGURED,
+    DISABLED,
+    NETWORK_BLOCKED,
 }

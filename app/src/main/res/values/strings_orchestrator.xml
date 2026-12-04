@@ -89,7 +89,7 @@
     <string name="orchestrator_library_speed_dial_from_sentence">From a sentence</string>
     <string name="orchestrator_generate_title">Generate a pipeline</string>
     <string name="orchestrator_generate_prompt_label">Describe what the pipeline should do</string>
-    <string name="orchestrator_generate_network_notice">Generating sends your description and the listed MCP tool names and descriptions to DeepSeek. Requests and retries can use your API quota.</string>
+    <string name="orchestrator_generate_network_notice">Generating sends your description and any listed MCP tool metadata to %1$s. Requests and retries may use API quota.</string>
     <string name="orchestrator_generate_loading">Generating…</string>
     <string name="orchestrator_generate_preview_heading">Preview</string>
     <string name="orchestrator_generate_plan_heading">Plan</string>
@@ -223,8 +223,24 @@
         <item quantity="one">%1$d node</item>
         <item quantity="other">%1$d nodes</item>
     </plurals>
-    <string name="orchestrator_generate_error_unavailable">DeepSeek is unavailable. Add a DeepSeek API key in Settings, or check the network restrictions there.</string>
+    <string name="orchestrator_generate_error_unavailable">The selected provider is unavailable. Check its configuration and network restrictions in Settings.</string>
     <string name="orchestrator_generate_error_cut_off">The response from DeepSeek was cut off before it finished. Try generating again.</string>
     <string name="orchestrator_generate_error_invalid_json">DeepSeek did not return a valid pipeline structure. Try rephrasing or regenerating.</string>
     <string name="orchestrator_generate_error_invalid_pipeline">The generated draft could not form a runnable pipeline. Try adjusting your description.</string>
+    <string name="orchestrator_generate_model">Draft model</string>
+    <string name="orchestrator_generate_choose_model">Choose a model</string>
+    <string name="orchestrator_generate_run_model">Workflow model</string>
+    <string name="orchestrator_generate_no_models">Enable an on-device model or configure a provider in Settings.</string>
+    <string name="orchestrator_generate_local_notice">The draft is generated on this device.</string>
+    <string name="orchestrator_generate_mode">Draft mode</string>
+    <string name="orchestrator_generate_mode_general">General workflow</string>
+    <string name="orchestrator_generate_mode_online">Run web searches</string>
+    <string name="orchestrator_generate_mode_plan">Search plan only</string>
+    <string name="orchestrator_generate_no_tools">No tool calls in this draft.</string>
+    <string name="orchestrator_generate_tools">Tools called: %1$s</string>
+    <string name="orchestrator_generate_search_context">Each search needs approval. The report receives the original task, previous output and tool results.</string>
+    <string name="orchestrator_generate_search_missing">Set up the SerpApi MCP server in Tools or choose Search plan only.</string>
+    <string name="orchestrator_generate_search_disabled">The SerpApi search tool is disabled or restricted. Check Tools or choose Search plan only.</string>
+    <string name="orchestrator_generate_search_blocked">Network access for search is blocked. Check Settings or choose Search plan only.</string>
+    <string name="orchestrator_generate_local_unavailable">The selected on-device model is unavailable. Check the active model in Models.</string>
 </resources>

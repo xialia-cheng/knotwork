@@ -441,7 +441,7 @@ class OrchestratorViewModelTest {
         // The editor used to announce "Pipeline saved." the moment the menu item
         // was tapped, so a rejected save reported success and failure at once.
         val state = viewModel.uiState.value
-        assertEquals(null, state.feedbackMessage)
+        assertEquals(null, state.saveNotice)
         assertTrue("A rejected save must still surface its error", state.errorMessage != null)
     }
 
@@ -454,7 +454,17 @@ class OrchestratorViewModelTest {
         viewModel.saveCurrentPipeline()
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertTrue("A successful save must confirm", viewModel.uiState.value.feedbackMessage != null)
+        val notice = requireNotNull(viewModel.uiState.value.saveNotice)
+        assertFalse(notice.returnsToLibrary)
+        assertTrue(viewModel.consumeSaveNotice(notice))
+        assertFalse(viewModel.consumeSaveNotice(notice))
+    }
+
+    @Test
+    fun `save feedback respects finite accessibility time and bounds an indefinite value`() {
+        assertEquals(4_000L, saveNoticeTimeout(null))
+        assertEquals(30_000L, saveNoticeTimeout(30_000L))
+        assertEquals(4_000L, saveNoticeTimeout(Long.MAX_VALUE))
     }
 
     @Test
@@ -469,6 +479,7 @@ class OrchestratorViewModelTest {
 
             val state = viewModel.uiState.value
             assertTrue(state.pendingExitAfterSave)
+            assertTrue(requireNotNull(state.saveNotice).returnsToLibrary)
             assertFalse(state.hasUnsavedChanges)
             viewModel.consumePendingExitAfterSave()
             assertFalse(viewModel.uiState.value.pendingExitAfterSave)

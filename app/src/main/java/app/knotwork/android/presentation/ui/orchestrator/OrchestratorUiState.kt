@@ -84,6 +84,7 @@ data class OrchestratorUiState(
     val feedbackMessage: UiText? = null,
     val pendingEditorNavigation: Boolean = false,
     val pendingExitAfterSave: Boolean = false,
+    val saveNotice: PipelineSaveNotice? = null,
     val defaultPipelineId: String? = null,
     val shareTargetPipelineId: String? = null,
     val quickSettingsTilePipelineId: String? = null,

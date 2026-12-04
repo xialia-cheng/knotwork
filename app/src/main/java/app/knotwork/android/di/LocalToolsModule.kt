@@ -23,7 +23,7 @@ import app.knotwork.android.domain.engine.CloudLlmModelResolver
 import app.knotwork.android.domain.engine.CloudModelCatalog
 import app.knotwork.android.domain.engine.structured.CloudStructuredInferenceClientFactory
 import app.knotwork.android.domain.repositories.LocalToolExecutor
-import app.knotwork.android.domain.services.DeepSeekPipelineGenerationModel
+import app.knotwork.android.domain.services.ConfiguredPipelineGenerationModel
 import app.knotwork.android.domain.services.PipelineGenerationModel
 import dagger.Binds
 import dagger.Module
@@ -152,5 +152,5 @@ abstract class LocalToolsModule {
      */
     @Binds
     @Singleton
-    abstract fun bindPipelineGenerationModel(impl: DeepSeekPipelineGenerationModel): PipelineGenerationModel
+    abstract fun bindPipelineGenerationModel(impl: ConfiguredPipelineGenerationModel): PipelineGenerationModel
 }

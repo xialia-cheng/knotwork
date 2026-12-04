@@ -58,8 +58,21 @@ interface NodeInference {
             prompt: String,
             imagePath: String?,
             repairTemperature: Float?,
-        ): Flow<String> =
-            engine.generateResponseStream(prompt, imagePath, repairTemperature?.let(LocalSampling::repair))
+        ): Flow<String> = localForModel(engine, prompt, imagePath, repairTemperature, expectedModelPath = null)
+
+        /** Reuses local sampling and checks that the selected model still owns the engine. */
+        fun localForModel(
+            engine: LlmInferenceEngine,
+            prompt: String,
+            imagePath: String?,
+            repairTemperature: Float?,
+            expectedModelPath: String?,
+        ): Flow<String> = engine.generateResponseStream(
+            prompt,
+            imagePath,
+            repairTemperature?.let(LocalSampling::repair),
+            expectedModelPath,
+        )
 
         override fun cloudCall(provider: String, model: String?) = Unit
     }

@@ -42,6 +42,7 @@ import app.knotwork.android.presentation.ui.common.openDocumentation
 import app.knotwork.android.presentation.ui.common.resolve
 import app.knotwork.android.presentation.ui.components.PromptPreviewBottomSheet
 import app.knotwork.android.presentation.ui.orchestrator.OrchestratorViewModel
+import app.knotwork.android.presentation.ui.orchestrator.PipelineSaveFeedback
 import app.knotwork.android.presentation.ui.orchestrator.PromptPreviewState
 import app.knotwork.android.presentation.ui.orchestrator.ProviderAvailability
 import app.knotwork.android.presentation.ui.orchestrator.components.NodeContextConfigSection
@@ -113,6 +114,7 @@ fun PipelineEditorScreen(viewModel: OrchestratorViewModel, onBack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsState()
     val editor: EditorState = rememberEditorState()
     val snackbarHostState = remember { SnackbarHostState() }
+    PipelineSaveFeedback(viewModel, snackbarHostState, inLibrary = false)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Edge to confirm-and-delete on long-press, paired with the toolbar's tap-select-then-Delete

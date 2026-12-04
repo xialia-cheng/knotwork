@@ -65,7 +65,7 @@
     <string name="orchestrator_library_speed_dial_from_sentence">Desde una frase</string>
     <string name="orchestrator_generate_title">Generar un pipeline</string>
     <string name="orchestrator_generate_prompt_label">Describe qué debe hacer el pipeline</string>
-    <string name="orchestrator_generate_network_notice">Al generar, se envían a DeepSeek tu descripción y los nombres y descripciones de las herramientas MCP de la lista. Las solicitudes y los reintentos pueden consumir tu cuota de la API.</string>
+    <string name="orchestrator_generate_network_notice">Al generar se envían tu descripción y los metadatos de las herramientas MCP indicadas a %1$s. Las solicitudes y los reintentos pueden consumir cuota.</string>
     <string name="orchestrator_generate_loading">Generando…</string>
     <string name="orchestrator_generate_preview_heading">Vista previa</string>
     <string name="orchestrator_generate_plan_heading">Planificación</string>
@@ -187,8 +187,24 @@
         <item quantity="many">%1$d nodos</item>
         <item quantity="other">%1$d nodos</item>
     </plurals>
-    <string name="orchestrator_generate_error_unavailable">DeepSeek no está disponible. Añade una clave de API de DeepSeek en Ajustes o revisa las restricciones de red.</string>
+    <string name="orchestrator_generate_error_unavailable">El proveedor seleccionado no está disponible. Revisa su configuración y las restricciones de red en Ajustes.</string>
     <string name="orchestrator_generate_error_cut_off">La respuesta de DeepSeek se interrumpió antes de terminar. Intenta generar de nuevo.</string>
     <string name="orchestrator_generate_error_invalid_json">DeepSeek no devolvió una estructura de pipeline válida. Prueba a reformularlo o regenerar.</string>
     <string name="orchestrator_generate_error_invalid_pipeline">El borrador generado no pudo formar un pipeline ejecutable. Prueba a ajustar tu descripción.</string>
+    <string name="orchestrator_generate_model">Modelo de generación</string>
+    <string name="orchestrator_generate_choose_model">Seleccionar modelo</string>
+    <string name="orchestrator_generate_run_model">Modelo de ejecución</string>
+    <string name="orchestrator_generate_no_models">Activa un modelo local o configura un proveedor en Ajustes.</string>
+    <string name="orchestrator_generate_local_notice">El borrador se genera en este dispositivo.</string>
+    <string name="orchestrator_generate_mode">Modo de generación</string>
+    <string name="orchestrator_generate_mode_general">Flujo general</string>
+    <string name="orchestrator_generate_mode_online">Buscar en la web</string>
+    <string name="orchestrator_generate_mode_plan">Solo plan de búsqueda</string>
+    <string name="orchestrator_generate_no_tools">Este borrador no llama a herramientas.</string>
+    <string name="orchestrator_generate_tools">Herramientas utilizadas: %1$s</string>
+    <string name="orchestrator_generate_search_context">Cada búsqueda requiere aprobación. El informe recibe la tarea original, la salida anterior y los resultados de las herramientas.</string>
+    <string name="orchestrator_generate_search_missing">Configura el servidor MCP de SerpApi en Herramientas o elige Solo plan de búsqueda.</string>
+    <string name="orchestrator_generate_search_disabled">La búsqueda de SerpApi está desactivada o restringida. Revisa Herramientas o elige Solo plan de búsqueda.</string>
+    <string name="orchestrator_generate_search_blocked">El acceso a la red está bloqueado. Revisa Ajustes o elige Solo plan de búsqueda.</string>
+    <string name="orchestrator_generate_local_unavailable">El modelo local seleccionado no está disponible. Revisa el modelo activo en Modelos.</string>
 </resources>

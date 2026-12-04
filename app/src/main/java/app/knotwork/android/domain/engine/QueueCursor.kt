@@ -1,11 +1,14 @@
 package app.knotwork.android.domain.engine
 
 import app.knotwork.android.domain.constants.DefaultPrompts
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.engine.structured.JsonPayloadExtractor
 import app.knotwork.android.domain.models.ConnectionModel
 import app.knotwork.android.domain.models.NodeModel
+import app.knotwork.android.domain.models.NodeType
 import app.knotwork.android.domain.models.PipelineGraph
 import app.knotwork.android.domain.models.RouteLabels
+import app.knotwork.android.domain.models.usesContextConfig
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -49,22 +52,29 @@ class QueueCursor(private val graph: PipelineGraph) {
      */
     fun enter(processor: NodeModel, listText: String): QueueEntry {
         remaining.clear()
-        remaining.addAll(parseList(listText))
         results.clear()
         processorId = processor.id
         val ports = portsOf(processor.id)
         val itemEdge = ports.item
+        val itemNode = nodeById(itemEdge?.targetNodeId)
+        val items = parseList(listText)
+        remaining.addAll(
+            if (itemNode.isFixedSearch()) {
+                items.map(::singleLineQuery).filter { it.isNotEmpty() && it != "[]" }.distinct()
+            } else {
+                items
+            },
+        )
         if (remaining.isEmpty() || itemEdge == null) {
             processorId = null
             return QueueEntry.Skipped(nodeById(ports.done?.targetNodeId), ports.done?.id)
         }
-        val itemNode = nodeById(itemEdge.targetNodeId)
         // Every item runs the item path once, then the walk takes the Done path:
         // counted now, while the whole list is still here.
         val remainingSteps =
             remaining.size * GraphRouting.countNodesOnPath(itemNode, graph, stopNodeIds = setOf(processor.id)) +
                 GraphRouting.countNodesOnPath(nodeById(ports.done?.targetNodeId), graph)
-        return QueueEntry.FirstItem(itemNode, nextItemInput(), remainingSteps, itemEdge.id)
+        return QueueEntry.FirstItem(itemNode, nextItemInput(itemNode), remainingSteps, itemEdge.id)
     }
 
     /**
@@ -80,11 +90,20 @@ class QueueCursor(private val graph: PipelineGraph) {
         val itemEdge = ports.item
         if (remaining.isEmpty() || itemEdge == null) {
             processorId = null
-            val summary = "Queue execution completed.\nResults:\n" +
-                results.mapIndexed { i, res -> "${i + 1}. $res" }.joinToString("\n")
-            return QueueStep(nodeById(ports.done?.targetNodeId), summary, ports.done?.id)
+            val done = nodeById(ports.done?.targetNodeId)
+            val usesSearchResults = nodeById(itemEdge?.targetNodeId).isFixedSearch() &&
+                done?.usesContextConfig() == true &&
+                done.contextConfig.toolResults
+            val summary = if (usesSearchResults) {
+                "Search queue completed ${results.size} queries. Use the Tool Results block for sources and errors."
+            } else {
+                "Queue execution completed.\nResults:\n" +
+                    results.mapIndexed { i, res -> "${i + 1}. $res" }.joinToString("\n")
+            }
+            return QueueStep(done, summary, ports.done?.id)
         }
-        return QueueStep(nodeById(itemEdge.targetNodeId), nextItemInput(), itemEdge.id)
+        val itemNode = nodeById(itemEdge.targetNodeId)
+        return QueueStep(itemNode, nextItemInput(itemNode), itemEdge.id)
     }
 
     /**
@@ -106,9 +125,12 @@ class QueueCursor(private val graph: PipelineGraph) {
      */
     fun advancePastFailure(error: String): QueueStep = advance("Subtask failed: $error")
 
-    /** Takes the next item and wraps it with the results so far. */
-    private fun nextItemInput(): String {
+    /** The fixed-query tool sends the queue item, while reasoning nodes see the accumulated context. */
+    private fun nextItemInput(itemNode: NodeModel?): String {
         val nextItem = remaining.removeAt(0)
+        if (itemNode.isFixedSearch()) {
+            return nextItem
+        }
         val contextStr = results.mapIndexed { i, res -> "Result of Subtask ${i + 1}:\n$res" }.joinToString("\n\n")
         val subtaskInstruction = DefaultPrompts.QueueProcessor.SUBTASK_INSTRUCTION
         return if (contextStr.isNotEmpty()) {
@@ -144,6 +166,8 @@ class QueueCursor(private val graph: PipelineGraph) {
             ignoreUnknownKeys = true
             isLenient = true
         }
+
+        fun singleLineQuery(text: String): String = text.lineSequence().joinToString(" ") { it.trim() }.trim()
 
         /**
          * Parses a list of items from a node's text output, used to seed a
@@ -223,3 +247,5 @@ sealed interface QueueEntry {
      */
     data class Skipped(val node: NodeModel?, val connectionId: String? = null) : QueueEntry
 }
+
+private fun NodeModel?.isFixedSearch(): Boolean = this?.type == NodeType.TOOL && toolName == WebSearchTool.TOOL_NAME

@@ -24,6 +24,7 @@ import app.knotwork.android.domain.repositories.LocalToolExecutor
 import app.knotwork.android.domain.repositories.NetworkSettings
 import app.knotwork.android.domain.repositories.ToolRepository
 import app.knotwork.android.domain.repositories.ToolSettings
+import app.knotwork.android.domain.repositories.WebSearchAvailability
 import app.knotwork.android.domain.repositories.configuredProviders
 import app.knotwork.android.domain.services.HttpRequestPolicy
 import app.knotwork.android.domain.services.McpToolRouting
@@ -58,6 +59,10 @@ class ToolRepositoryImpl @Inject constructor(
     private val searchTool: SearchTool,
     private val localToolExecutors: Map<String, @JvmSuppressWildcards LocalToolExecutor>,
 ) : ToolRepository {
+
+    override suspend fun webSearchAvailability(): WebSearchAvailability =
+        (localToolExecutors[WebSearchTool.TOOL_NAME] as? SerpApiSearchExecutor)?.availability()
+            ?: WebSearchAvailability.NOT_CONFIGURED
 
     private suspend fun getBuiltinTools(): List<AgentTool> {
         // Every provider set up on this device, in enum order — the order the `delegate_task`

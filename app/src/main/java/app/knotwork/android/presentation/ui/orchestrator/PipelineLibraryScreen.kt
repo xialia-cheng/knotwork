@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
@@ -36,6 +38,7 @@ import app.knotwork.android.domain.constants.PipelineConstants
 import app.knotwork.android.domain.models.EntrySurface
 import app.knotwork.android.domain.models.ImportCollisionResolution
 import app.knotwork.android.domain.models.PipelineGraph
+import app.knotwork.android.domain.usecases.PipelineDraftOptions
 import app.knotwork.android.presentation.common.BoundedText
 import app.knotwork.android.presentation.common.readTextWithin
 import app.knotwork.android.presentation.ui.common.ContentResolverPickedDocument
@@ -102,6 +105,7 @@ fun PipelineLibraryScreen(
     val presetsState by presetsViewModel.uiState.collectAsStateWithLifecycle()
     val generationState by generationViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    PipelineSaveFeedback(viewModel, snackbarHostState, inLibrary = true)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val importUnreadableMessage = stringResource(R.string.orchestrator_library_import_unreadable)
@@ -287,7 +291,12 @@ fun PipelineLibraryScreen(
                     PipelineLibrarySpeedDial(
                         onNewPipeline = callbacks.onNewPipeline,
                         onFromPreset = { showPresetPicker = true },
-                        onGenerateFromSentence = generationViewModel::open,
+                        onGenerateFromSentence = {
+                            scope.launch {
+                                val providers = viewModel.nodeSheet.loadProviderAvailability()
+                                generationViewModel.open(modelChoices(uiState.availableLocalModels, providers))
+                            }
+                        },
                     )
                 }
             },
@@ -352,6 +361,7 @@ fun PipelineLibraryScreen(
             state = generationState,
             onDismiss = generationViewModel::dismiss,
             onDemandChange = generationViewModel::updateDemand,
+            onOptionsChange = generationViewModel::updateOptions,
             onGenerate = generationViewModel::generate,
             onRevise = generationViewModel::revise,
             onAddToCanvas = generationViewModel::addToCanvas,
@@ -665,6 +675,7 @@ internal const val DELETE_CONFIRM_TEST_TAG = "pipeline_delete_confirm"
  * @param state What to render.
  * @param onDismiss Cancel / scrim tap: drop the draft.
  * @param onDemandChange The request text changed.
+ * @param onOptionsChange The chosen generation engine or workflow mode changed.
  * @param onGenerate Ask for a draft (also used by Regenerate).
  * @param onRevise Stack one more sentence and regenerate.
  * @param onAddToCanvas Persist the draft under a new id.
@@ -674,6 +685,7 @@ private fun PipelineGenerationDialog(
     state: PipelineGenerationUiState,
     onDismiss: () -> Unit,
     onDemandChange: (String) -> Unit,
+    onOptionsChange: (PipelineDraftOptions) -> Unit,
     onGenerate: () -> Unit,
     onRevise: (String) -> Unit,
     onAddToCanvas: () -> Unit,
@@ -696,14 +708,18 @@ private fun PipelineGenerationDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.orchestrator_generate_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2)) {
-                Text(stringResource(R.string.orchestrator_generate_network_notice))
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2),
+            ) {
+                PipelineDraftOptionsContent(state, enabled = !busy, onOptionsChange = onOptionsChange)
                 OutlinedTextField(
                     value = state.demand,
                     onValueChange = onDemandChange,
                     label = { Text(stringResource(R.string.orchestrator_generate_prompt_label)) },
                     enabled = !busy,
                     minLines = DEFAULT_DEMAND_MIN_LINES,
+                    maxLines = 5,
                     modifier = Modifier.fillMaxWidth().testTag(tag = GENERATE_DEMAND_FIELD_TEST_TAG),
                 )
                 state.errorMessage?.let { error ->
@@ -733,6 +749,7 @@ private fun PipelineGenerationDialog(
                         ),
                     )
                     GraphFlowPreview.render(preview)?.let { flow -> Text(flow) }
+                    PipelineDraftDependencies(preview)
                     Row(horizontalArrangement = Arrangement.spacedBy(KnotworkTheme.spacing.sp2)) {
                         TextButton(
                             onClick = { refineMode = true },
@@ -769,7 +786,7 @@ private fun PipelineGenerationDialog(
         confirmButton = {
             TextButton(
                 onClick = { if (state.draft == null) onGenerate() else onAddToCanvas() },
-                enabled = state.demand.isNotBlank() && !busy,
+                enabled = state.options != null && state.demand.isNotBlank() && !busy,
                 modifier = Modifier.testTag(tag = GENERATE_PRIMARY_BUTTON_TEST_TAG),
             ) {
                 Text(

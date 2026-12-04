@@ -154,7 +154,7 @@
     <string name="orchestrator_library_speed_dial_from_sentence">用一句话生成</string>
     <string name="orchestrator_generate_title">生成流程</string>
     <string name="orchestrator_generate_prompt_label">描述你希望这个流程完成什么</string>
-    <string name="orchestrator_generate_network_notice">生成时会把你的描述、以及所列 MCP 工具的名称和说明发送给 DeepSeek；请求与重试可能消耗你的 API 额度。</string>
+    <string name="orchestrator_generate_network_notice">生成会把你的需求及所列 MCP 工具的名称和说明发送给 %1$s。请求和重试可能消耗 API 额度。</string>
     <string name="orchestrator_generate_loading">生成中…</string>
     <string name="orchestrator_generate_preview_heading">预览</string>
     <string name="orchestrator_generate_plan_heading">规划</string>
@@ -167,8 +167,24 @@
     <string name="orchestrator_generate_blank_demand">请先描述你需要的流程。</string>
     <string name="orchestrator_generate_failed">无法生成流程：%1$s</string>
     <string name="orchestrator_generate_success">流程已添加</string>
-    <string name="orchestrator_generate_error_unavailable">无法连接 DeepSeek。请在“设置”中添加 DeepSeek API 密钥，或检查网络限制。</string>
+    <string name="orchestrator_generate_error_unavailable">所选服务商不可用。请在设置中检查模型配置和联网限制。</string>
     <string name="orchestrator_generate_error_cut_off">DeepSeek 的响应在完成前被中断，请重试生成。</string>
     <string name="orchestrator_generate_error_invalid_json">DeepSeek 未返回有效的流程结构，请尝试换种说法或重新生成。</string>
     <string name="orchestrator_generate_error_invalid_pipeline">生成的草稿无法组成可运行的流程，请尝试调整你的描述。</string>
+    <string name="orchestrator_generate_model">生成模型</string>
+    <string name="orchestrator_generate_choose_model">选择模型</string>
+    <string name="orchestrator_generate_run_model">运行时推理模型</string>
+    <string name="orchestrator_generate_no_models">请启用本地模型，或在设置中配置云端模型。</string>
+    <string name="orchestrator_generate_local_notice">草稿在本机生成。</string>
+    <string name="orchestrator_generate_mode">生成模式</string>
+    <string name="orchestrator_generate_mode_general">通用流程</string>
+    <string name="orchestrator_generate_mode_online">需要联网检索</string>
+    <string name="orchestrator_generate_mode_plan">仅生成检索计划</string>
+    <string name="orchestrator_generate_no_tools">此草稿没有工具调用。</string>
+    <string name="orchestrator_generate_tools">调用工具：%1$s</string>
+    <string name="orchestrator_generate_search_context">每次搜索均需确认。核验节点会收到用户原始任务、上一节点输出和工具执行结果。</string>
+    <string name="orchestrator_generate_search_missing">请在工具页配置 SerpApi MCP 服务，或选择「仅生成检索计划」。</string>
+    <string name="orchestrator_generate_search_disabled">SerpApi 搜索已停用或受限。请检查工具设置，或选择「仅生成检索计划」。</string>
+    <string name="orchestrator_generate_search_blocked">网络策略限制了搜索。请检查设置，或选择「仅生成检索计划」。</string>
+    <string name="orchestrator_generate_local_unavailable">所选本地模型不可用。请在模型页检查当前启用的模型。</string>
 </resources>
