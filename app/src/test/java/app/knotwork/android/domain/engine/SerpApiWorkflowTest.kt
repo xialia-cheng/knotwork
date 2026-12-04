@@ -170,7 +170,9 @@ class SerpApiWorkflowTest {
         val pipelineRunRepository = mockk<PipelineRunRepository>(relaxed = true)
         val runTraceRepository = mockk<RunTraceRepository>(relaxed = true)
         val crashReportingRepository = mockk<CrashReportingRepository>(relaxed = true)
-        val localModelRepository = mockk<LocalModelRepository>(relaxed = true)
+        val localModelRepository = mockk<LocalModelRepository>(relaxed = true) {
+            every { getAllModels() } returns flowOf(emptyList())
+        }
         val toolRepository = ToolRepositoryImpl(
             toolSettings = settingsRepository,
             networkSettings = settingsRepository,
@@ -217,7 +219,7 @@ class SerpApiWorkflowTest {
         lateinit var engineRef: GraphExecutionEngine
         val nodeExecutorFactory = NodeExecutorFactory(
             inputNodeExecutor = InputNodeExecutor(),
-            outputNodeExecutor = OutputNodeExecutor(llmEngine, loadModelUseCase, chatRepository, mockk(relaxed = true)),
+            outputNodeExecutor = OutputNodeExecutor(llmEngine, loadModelUseCase, chatRepository, localModelRepository),
             ifConditionNodeExecutor = IfConditionNodeExecutor(mockk<EvaluateIfConditionUseCase>(relaxed = true)),
             toolNodeExecutor = toolNodeExecutor,
             liteRtNodeExecutor = LiteRtNodeExecutor(
