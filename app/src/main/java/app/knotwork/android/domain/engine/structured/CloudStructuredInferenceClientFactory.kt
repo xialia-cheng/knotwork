@@ -41,15 +41,13 @@ fun interface CloudStructuredInferenceClientFactory {
         onToken: suspend (String) -> Unit = {},
     ): Pair<CloudProvider, StructuredInferenceClient>? {
         val trimmed = providerId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (trimmed.equals(CloudProvider.AUTO_KEY, ignoreCase = true)) {
-            for (candidate in AutoProvider.ORDER) {
-                val client = create(candidate, onToken)
-                if (client != null) return candidate to client
-            }
-            return null
+        val candidates = if (trimmed.equals(CloudProvider.AUTO_KEY, ignoreCase = true)) {
+            AutoProvider.ORDER
+        } else {
+            listOfNotNull(CloudProvider.fromId(trimmed))
         }
-        val provider = CloudProvider.fromId(trimmed) ?: return null
-        val client = create(provider, onToken) ?: return null
-        return provider to client
+        return candidates.firstNotNullOfOrNull { candidate ->
+            create(candidate, onToken)?.let { client -> candidate to client }
+        }
     }
 }

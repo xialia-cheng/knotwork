@@ -76,10 +76,7 @@ class CloudLlmNodeExecutor @Inject constructor(
     ): Flow<NodeOutput> = channelFlow {
         val systemPromptPrefix = generationSettings.systemPromptPrefix.first()
         val nodeSystemPrompt = node.systemPrompt ?: DefaultPrompts.Cloud.SYSTEM_FALLBACK
-        val baseSystemPrompt = listOf(systemPromptPrefix, nodeSystemPrompt)
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .joinToString("\n\n")
+        val requestPrompt = buildRequestPrompt(systemPromptPrefix, nodeSystemPrompt, inputText)
 
         val startTime = System.currentTimeMillis()
 
@@ -146,15 +143,6 @@ class CloudLlmNodeExecutor @Inject constructor(
         // Marks the visit as answered in the cloud: a hosted model takes no seed the
         // app controls, so a later check reports it as not repeatable.
         scope.inference.cloudCall(selectedProvider.id, model.id)
-        // `inputText` is the assembled context produced upstream by NodeContextBuilder
-        // according to the node's NodeContextConfig. Sending system instructions in the
-        // native `system` role keeps node instructions authoritative over replayed history.
-        val requestPrompt = prompt("default") {
-            if (baseSystemPrompt.isNotEmpty()) {
-                system(baseSystemPrompt)
-            }
-            user(inputText)
-        }
         val responseStream = client.executeStreaming(requestPrompt, model)
 
         val accumulatedResponse = StringBuilder()
@@ -319,6 +307,18 @@ class CloudLlmNodeExecutor @Inject constructor(
      * Returns `null` when none has a key, which the caller surfaces to the user as
      * "No cloud provider is configured".
      */
+    private fun buildRequestPrompt(systemPromptPrefix: String, nodeSystemPrompt: String, inputText: String) =
+        prompt("default") {
+            val baseSystemPrompt = listOf(systemPromptPrefix, nodeSystemPrompt)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .joinToString("\n\n")
+            if (baseSystemPrompt.isNotEmpty()) {
+                system(baseSystemPrompt)
+            }
+            user(inputText)
+        }
+
     private suspend fun autoDetectProvider(): CloudProvider? = AutoProvider.resolve(apiKeyRepository)
 
     private companion object {

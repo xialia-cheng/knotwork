@@ -20,6 +20,7 @@ import app.knotwork.android.domain.text.SearchCitationMarkdownFormatter
 import app.knotwork.android.domain.usecases.LoadModelUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
@@ -128,76 +129,52 @@ class OutputNodeExecutor @Inject constructor(
                 return@flow
             }
 
-            val generatingModelName = if (scope.run.depth == 0) resolveGeneratingModelName(scope) else null
             val generatedText = ReasoningBlockSplitter.split(accumulatedResponse.toString().trim()).answer
-            var finalOutput = if (generatedText.isNotEmpty()) generatedText else inputText
-
-            // Heuristic cleanup for common LLM conversational fillers
-            val lowerCaseOutput = finalOutput.lowercase()
-            val prefixesToRemove = listOf(
-                "here is the formatted output:",
-                "here is the output:",
-                "formatted output:",
-                "here is the result:",
-            )
-            for (prefix in prefixesToRemove) {
-                if (lowerCaseOutput.startsWith(prefix)) {
-                    finalOutput = finalOutput.substring(prefix.length).trim()
-                    break
-                }
-            }
-
-            // Only the root run's OUTPUT writes to the user-facing chat. A nested
-            // sub-pipeline OUTPUT (depth > 0) returns its text up to the parent
-            // PIPELINE node via the Completed/Result below instead of flooding
-            // the chat with every intermediate sub-pipeline result.
-            val deliveredOutput = if (scope.run.depth == 0) {
-                SearchCitationMarkdownFormatter.formatIfSearchResult(finalOutput)
-            } else {
-                finalOutput
-            }
-            if (scope.run.depth == 0) {
-                chatRepository.saveMessage(
-                    ChatMessage(
-                        sessionId = sessionId,
-                        role = Role.AGENT,
-                        content = deliveredOutput,
-                        timestamp = System.currentTimeMillis(),
-                        modelName = generatingModelName,
-                        // An empty generation falls back to the input above,
-                        // which no model wrote here.
-                        relayed = generatedText.isEmpty(),
-                    ),
-                )
-            }
-            emit(NodeOutput.State(AgentOrchestratorState.Completed(deliveredOutput)))
-            emit(NodeOutput.Result(NodeExecutionResult(outputText = deliveredOutput)))
+            val finalOutput = cleanFormattingPrefix(if (generatedText.isNotEmpty()) generatedText else inputText)
+            deliverOutput(sessionId, finalOutput, relayed = generatedText.isEmpty(), scope = scope)
         } else {
-            val generatingModelName = if (scope.run.depth == 0) resolveGeneratingModelName(scope) else null
-            // See above: nested OUTPUTs return their text as the PIPELINE node
-            // result rather than persisting a chat message.
-            val deliveredOutput = if (scope.run.depth == 0) {
-                SearchCitationMarkdownFormatter.formatIfSearchResult(inputText)
-            } else {
-                inputText
-            }
-            if (scope.run.depth == 0) {
-                chatRepository.saveMessage(
-                    ChatMessage(
-                        sessionId = sessionId,
-                        role = Role.AGENT,
-                        content = deliveredOutput,
-                        timestamp = System.currentTimeMillis(),
-                        modelName = generatingModelName,
-                        // Echo mode saves its input as the reply: a model's text
-                        // behind a model node, a tool's result behind a TOOL.
-                        relayed = !scope.inputWrittenByModel,
-                    ),
-                )
-            }
-            emit(NodeOutput.State(AgentOrchestratorState.Completed(deliveredOutput)))
-            emit(NodeOutput.Result(NodeExecutionResult(outputText = deliveredOutput)))
+            deliverOutput(sessionId, inputText, relayed = !scope.inputWrittenByModel, scope = scope)
         }
+    }
+
+    private suspend fun FlowCollector<NodeOutput>.deliverOutput(
+        sessionId: String,
+        rawOutput: String,
+        relayed: Boolean,
+        scope: ExecutionScope,
+    ) {
+        val generatingModelName = if (scope.run.depth == 0) resolveGeneratingModelName(scope) else null
+        val deliveredOutput = if (scope.run.depth == 0) {
+            SearchCitationMarkdownFormatter.formatIfSearchResult(rawOutput)
+        } else {
+            rawOutput
+        }
+        if (scope.run.depth == 0) {
+            chatRepository.saveMessage(
+                ChatMessage(
+                    sessionId = sessionId,
+                    role = Role.AGENT,
+                    content = deliveredOutput,
+                    timestamp = System.currentTimeMillis(),
+                    modelName = generatingModelName,
+                    relayed = relayed,
+                ),
+            )
+        }
+        emit(NodeOutput.State(AgentOrchestratorState.Completed(deliveredOutput)))
+        emit(NodeOutput.Result(NodeExecutionResult(outputText = deliveredOutput)))
+    }
+
+    private fun cleanFormattingPrefix(text: String): String {
+        val lower = text.lowercase()
+        val prefixes = listOf(
+            "here is the formatted output:",
+            "here is the output:",
+            "formatted output:",
+            "here is the result:",
+        )
+        val matched = prefixes.firstOrNull { lower.startsWith(it) } ?: return text
+        return text.substring(matched.length).trim()
     }
 
     /**
