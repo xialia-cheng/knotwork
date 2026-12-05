@@ -1,0 +1,1 @@
+Zhiwen 1.1.9: added an interactive in-app spotlight tour and collapsible quick-start checklist (replayable from More), live pipeline step progress in Chat, native system/user cloud prompts without duplicate turns, streaming across all providers, and fixes for EVALUATION/SUMMARY/CLARIFICATION/OUTPUT and auto cloud routing.

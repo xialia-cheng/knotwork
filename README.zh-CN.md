@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-4d669a" alt="Apache 2.0 开源许可证"></a>
-  <a href="#版本与兼容性"><img src="https://img.shields.io/badge/version-1.1.8-4d669a.svg?label=%E6%BA%90%E7%A0%81" alt="源码版本 1.1.8"></a>
+  <a href="#版本与兼容性"><img src="https://img.shields.io/badge/version-1.1.9-4d669a.svg?label=%E6%BA%90%E7%A0%81" alt="源码版本 1.1.9"></a>
   <a href="#系统要求"><img src="https://img.shields.io/badge/Android-14%2B-38765e?logo=android&amp;logoColor=white" alt="支持 Android 14 及以上版本"></a>
 </p>
 
@@ -240,7 +240,7 @@ adb install app/build/outputs/apk/foss/debug/app-foss-debug.apk
 
 ## 版本与兼容性
 
-`main` 分支的源码版本为 **1.1.8**，页首徽章显示的是源码版本。已公开的最新签名 FOSS APK 以 [GitHub 最新正式版](https://github.com/xialia-cheng/zhiwen/releases/latest) 为准。
+`main` 分支的源码版本为 **1.1.9**，页首徽章显示的是源码版本。已公开的最新签名 FOSS APK 以 [GitHub 最新正式版](https://github.com/xialia-cheng/zhiwen/releases/latest) 为准。
 
 - **保留流程原件**。导出文件带有 `schemaVersion: 1` 或 `bundleVersion: 1`。导入时会提示版本差异及无法读取的字段。今后的破坏性格式变更将使用新版本号并提供导入迁移。
 - **升级与备份**。数据库升级使用显式迁移来保留聊天记录、记忆、流程和运行轨迹。降级到使用旧版数据库格式的构建时，应用会重建空数据库。降级前请先导出加密备份。

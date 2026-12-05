@@ -1,0 +1,1 @@
+Zhiwen 1.1.9: guía interactiva destacada y lista de inicio rápido plegable (repetible desde Más), progreso de pasos del flujo en vivo en el chat, prompts system/user sin duplicados, streaming en todos los proveedores y correcciones en nodos EVALUATION/SUMMARY/CLARIFICATION/OUTPUT y enrutamiento automático en la nube.

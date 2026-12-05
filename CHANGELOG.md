@@ -10,6 +10,21 @@ Zhiwen builds on. [Upstream credits](README.md)
 
 ## [Unreleased]
 
+## [1.1.9] - 2026-12-05
+
+### Added
+
+- Added an in-app beginner guide system: a 4-step interactive spotlight tour on first entry to the main shell (`SpotlightTourOverlay`), a collapsible auto-checking Quick-start checklist card on the More tab (`BeginnerChecklistCard`), and a replayable "Beginner guide" entry in More.
+- Surfaced live pipeline step progress (`stepIndex/totalSteps · node label`) in the chat status strip and loader bubble during execution.
+
+### Fixed
+
+- Separated native `system` and `user` prompt roles in `CloudLlmNodeExecutor`, excluded the just-persisted current user turn from replayed `Chat History`, and deduplicated identical `Original Task` / `Previous Node Output` blocks so models strictly follow node instructions.
+- Enabled live streaming chat replies across all cloud providers as well as terminal `LITE_RT` and `SUMMARY` nodes while stripping `<think>` reasoning blocks and keeping intermediate nodes from flickering the chat bubble.
+- Fixed `EVALUATION` nodes overwriting upstream content with verdict tokens (`Pass` / `Retry` / `Fail`).
+- Added cloud provider + `"auto"` resolution and `<think>` stripping to `SUMMARY`, `CLARIFICATION`, and formatting `OUTPUT` nodes, fixed `"auto"` provider resolution in `SystemNodeExecutor` / `ToolNodeExecutor` / `EvaluateIfConditionUseCase`, and backfilled cloud provider defaults on AI-generated flows.
+- Exposed ready built-in `serpapi_web_search` in general one-sentence flow generation and added an explicit notice for offline search-plan mode.
+
 ## [1.1.8] - 2026-12-04
 
 ### Added
@@ -7341,7 +7356,8 @@ that produced the initial 0.1.0 snapshot.
 - **Master key**: `EncryptedSharedPreferences` is rooted in the Android
   Keystore, so the master key is hardware-backed where available.
 
-[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.8...HEAD
+[Unreleased]: https://github.com/xialia-cheng/zhiwen/compare/v1.1.9...HEAD
+[1.1.9]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.9
 [1.1.8]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.8
 [1.1.7]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.7
 [1.1.6]: https://github.com/xialia-cheng/zhiwen/releases/tag/v1.1.6
