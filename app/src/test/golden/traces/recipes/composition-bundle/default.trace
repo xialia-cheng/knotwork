@@ -46,30 +46,24 @@ model local node=answer call=1 seed=1628932899 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
     answer:
       | Answer answer, visit 1.
-state Streaming thinking=1 answering=3
+state Streaming thinking=4
     text:
       | Answer answer, visit 1.
 metrics.update tokens=4
 modelPerformance.record path=/models/golden-model.litertlm tokens=4 benchmark=false
-trace.model.local seq=3 run=golden answer LITE_RT visit=0 call=0 depth=0 seed=1628932899 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=7b6490effdd4 output=425a98138a5e
+trace.model.local seq=3 run=golden answer LITE_RT visit=0 call=0 depth=0 seed=1628932899 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=633b3aa9f305 output=425a98138a5e
 metrics.node LITE_RT tokens=4
 run.spend golden steps=2 tokens=4
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden answer LITE_RT depth=0 visit=0 tokens=4 in=04b8fe28cb0b out=425a98138a5e
+trace.node seq=5 run=golden answer LITE_RT depth=0 visit=0 tokens=4 in=0f80ac1d72a2 out=425a98138a5e
     input:
       | --- Original Task ---
-      | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
       | What is the tallest mountain on Earth?
     output:
       | Answer answer, visit 1.
@@ -114,27 +108,21 @@ model local node=tidy call=1 seed=369621817 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | Answer answer, visit 1.
-      |
-      | --- Previous Node Output ---
-      | Answer answer, visit 1.
       | AGENT: ⏎
     answer:
       | Tidy answer, visit 1.
 metrics.update tokens=4
 modelPerformance.record path=/models/golden-model.litertlm tokens=4 benchmark=false
-trace.model.local seq=3 run=golden::tidy_call::0 tidy LITE_RT visit=0 call=0 depth=1 seed=369621817 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=95bdaad84427 output=690b4af301a7
+trace.model.local seq=3 run=golden::tidy_call::0 tidy LITE_RT visit=0 call=0 depth=1 seed=369621817 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=aa954dca8ecf output=690b4af301a7
 metrics.node LITE_RT tokens=4
 run.spend golden steps=4 tokens=8
 trace.console seq=4 run=golden::tidy_call::0 depth=1 NodeExecution
     message:
       | [Recipe — tidy up (sub-pipeline)] ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden::tidy_call::0 events=4 (= trace.console run=golden::tidy_call::0 seq=4)
-trace.node seq=5 run=golden::tidy_call::0 tidy LITE_RT depth=1 visit=0 tokens=4 in=c5ed3122b6da out=690b4af301a7
+trace.node seq=5 run=golden::tidy_call::0 tidy LITE_RT depth=1 visit=0 tokens=4 in=77af56d68f45 out=690b4af301a7
     input:
       | --- Original Task ---
-      | Answer answer, visit 1.
-      |
-      | --- Previous Node Output ---
       | Answer answer, visit 1.
     output:
       | Tidy answer, visit 1.

@@ -37,17 +37,23 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -60,9 +66,13 @@ import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.get
+import app.knotwork.android.R
 import app.knotwork.android.presentation.state.TransientMessageRelay
 import app.knotwork.android.presentation.ui.common.resolve
 import app.knotwork.design.components.misc.KnotworkSnackbarHost
+import app.knotwork.design.components.onboarding.SpotlightTourLabels
+import app.knotwork.design.components.onboarding.SpotlightTourOverlay
+import app.knotwork.design.components.onboarding.SpotlightTourStep
 import app.knotwork.design.components.text.Text
 import app.knotwork.design.theme.KnotworkTheme
 import app.knotwork.design.tokens.KnotworkIconSizes
@@ -137,12 +147,15 @@ import app.knotwork.design.tokens.KnotworkTextStyles
 fun AppShellScaffold(
     navController: NavHostController,
     transientMessageRelay: TransientMessageRelay,
+    showAppTour: Boolean = false,
+    onAppTourFinished: () -> Unit = {},
     content: @Composable (innerPadding: PaddingValues) -> Unit,
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute: String? = navBackStackEntry?.destination?.route
     val showBottomNav = shouldShowBottomNav(currentRoute)
     val activity = LocalActivity.current
+    val tabBounds = remember { mutableStateMapOf<String, Rect>() }
 
     // The whole stack, not just its top. `NavController.currentBackStack` is
     // `@RestrictTo(LIBRARY_GROUP)` — its own KDoc points library consumers at
@@ -204,69 +217,79 @@ fun AppShellScaffold(
         }
     }
 
-    // Wrap the whole shell in `imePadding()` so the bottom-nav + body slide
-    // up in lockstep with the keyboard. Without this the bottom-nav slot
-    // keeps reserving layout space behind the IME and any IME-padded
-    // composer above it has to compete with that reserved-but-hidden area,
-    // which produces a visible gap + a jump when the IME animation
-    // finishes (the keyboard tween and an `AnimatedVisibility` hide-anim
-    // run on their own clocks). With the whole Scaffold tracking the IME
-    // inset directly, the keyboard, bottom-nav, and composer all move on
-    // the same frame.
-    Scaffold(
-        modifier = Modifier.fillMaxSize().imePadding(),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = {
-            // The Scaffold lifts it above the bottom nav; with the nav hidden
-            // (splash, onboarding, editor, sheets) nothing below it absorbs the
-            // system navigation bar — this Scaffold's content insets are zero —
-            // so the host clears it itself.
-            KnotworkSnackbarHost(
-                hostState = snackbarHostState,
-                modifier = if (showBottomNav) Modifier else Modifier.navigationBarsPadding(),
-            )
-        },
-        bottomBar = {
-            // Bind the bottom-nav slide to `KnotworkTheme.motion.dur3` (`easeStd`)
-            // so the duration rides the design-system token rather than the
-            // Compose internal default. Reduced-motion collapses the transition
-            // to an instant swap — Material's slide spec
-            // is not respected by the system `TRANSITION_ANIMATION_SCALE`, so an
-            // explicit gate is the only way to honour the user preference.
-            val reduceMotion = KnotworkTheme.a11y.reducedMotion()
-            val durationMs = KnotworkTheme.motion.dur3
-            val easing = KnotworkTheme.motion.easeStd
-            val enter = if (reduceMotion) {
-                EnterTransition.None
-            } else {
-                slideInVertically(
-                    animationSpec = tween(durationMillis = durationMs, easing = easing),
-                    initialOffsetY = { it },
-                ) + fadeIn(animationSpec = tween(durationMillis = durationMs, easing = easing))
-            }
-            val exit = if (reduceMotion) {
-                ExitTransition.None
-            } else {
-                slideOutVertically(
-                    animationSpec = tween(durationMillis = durationMs, easing = easing),
-                    targetOffsetY = { it },
-                ) + fadeOut(animationSpec = tween(durationMillis = durationMs, easing = easing))
-            }
-            AnimatedVisibility(
-                visible = showBottomNav,
-                enter = enter,
-                exit = exit,
-            ) {
-                AppBottomNavigationBar(
-                    owningTabRoute = owningTab,
-                    scrolledUnder = scrollTracker.scrolledUnder,
-                    onTabSelected = { tab -> navController.navigateToTab(tab.route) },
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Wrap the whole shell in `imePadding()` so the bottom-nav + body slide
+        // up in lockstep with the keyboard. Without this the bottom-nav slot
+        // keeps reserving layout space behind the IME and any IME-padded
+        // composer above it has to compete with that reserved-but-hidden area,
+        // which produces a visible gap + a jump when the IME animation
+        // finishes (the keyboard tween and an `AnimatedVisibility` hide-anim
+        // run on their own clocks). With the whole Scaffold tracking the IME
+        // inset directly, the keyboard, bottom-nav, and composer all move on
+        // the same frame.
+        Scaffold(
+            modifier = Modifier.fillMaxSize().imePadding(),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            snackbarHost = {
+                // The Scaffold lifts it above the bottom nav; with the nav hidden
+                // (splash, onboarding, editor, sheets) nothing below it absorbs the
+                // system navigation bar — this Scaffold's content insets are zero —
+                // so the host clears it itself.
+                KnotworkSnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = if (showBottomNav) Modifier else Modifier.navigationBarsPadding(),
                 )
+            },
+            bottomBar = {
+                // Bind the bottom-nav slide to `KnotworkTheme.motion.dur3` (`easeStd`)
+                // so the duration rides the design-system token rather than the
+                // Compose internal default. Reduced-motion collapses the transition
+                // to an instant swap — Material's slide spec
+                // is not respected by the system `TRANSITION_ANIMATION_SCALE`, so an
+                // explicit gate is the only way to honour the user preference.
+                val reduceMotion = KnotworkTheme.a11y.reducedMotion()
+                val durationMs = KnotworkTheme.motion.dur3
+                val easing = KnotworkTheme.motion.easeStd
+                val enter = if (reduceMotion) {
+                    EnterTransition.None
+                } else {
+                    slideInVertically(
+                        animationSpec = tween(durationMillis = durationMs, easing = easing),
+                        initialOffsetY = { it },
+                    ) + fadeIn(animationSpec = tween(durationMillis = durationMs, easing = easing))
+                }
+                val exit = if (reduceMotion) {
+                    ExitTransition.None
+                } else {
+                    slideOutVertically(
+                        animationSpec = tween(durationMillis = durationMs, easing = easing),
+                        targetOffsetY = { it },
+                    ) + fadeOut(animationSpec = tween(durationMillis = durationMs, easing = easing))
+                }
+                AnimatedVisibility(
+                    visible = showBottomNav,
+                    enter = enter,
+                    exit = exit,
+                ) {
+                    AppBottomNavigationBar(
+                        owningTabRoute = owningTab,
+                        scrolledUnder = scrollTracker.scrolledUnder,
+                        onTabSelected = { tab -> navController.navigateToTab(tab.route) },
+                        onTabBoundsChanged = { route, rect -> tabBounds[route] = rect },
+                    )
+                }
+            },
+        ) { innerPadding ->
+            Box(modifier = Modifier.nestedScroll(bodyScrollConnection).padding(innerPadding)) {
+                content(PaddingValues())
             }
-        },
-    ) { innerPadding ->
-        Box(modifier = Modifier.nestedScroll(bodyScrollConnection).padding(innerPadding)) {
-            content(PaddingValues())
+        }
+
+        if (showAppTour && showBottomNav) {
+            AppSpotlightTourHost(
+                tabBounds = tabBounds,
+                onFinished = onAppTourFinished,
+            )
         }
     }
 }
@@ -294,6 +317,7 @@ internal fun AppBottomNavigationBar(
     scrolledUnder: Boolean,
     onTabSelected: (TabDestination) -> Unit,
     modifier: Modifier = Modifier,
+    onTabBoundsChanged: (String, Rect) -> Unit = { _, _ -> },
 ) {
     val reduceMotion = KnotworkTheme.a11y.reducedMotion()
     val barColor = MaterialTheme.colorScheme.background
@@ -314,6 +338,7 @@ internal fun AppBottomNavigationBar(
                     selected = owningTabRoute == tab.route,
                     reduceMotion = reduceMotion,
                     onClick = { onTabSelected(tab) },
+                    onBoundsChanged = { rect -> onTabBoundsChanged(tab.route, rect) },
                 )
             }
         }
@@ -327,6 +352,7 @@ internal fun AppBottomNavigationBar(
  * @param selected Whether the current back stack is owned by this tab.
  * @param reduceMotion Collapses the state animation to an instant swap.
  * @param onClick Invoked when the item is tapped.
+ * @param onBoundsChanged Reports this item's bounds in root coordinates for spotlight tours.
  */
 @Composable
 private fun RowScope.BottomNavItem(
@@ -334,6 +360,7 @@ private fun RowScope.BottomNavItem(
     selected: Boolean,
     reduceMotion: Boolean,
     onClick: () -> Unit,
+    onBoundsChanged: (Rect) -> Unit = {},
 ) {
     val stateAnimation = tween<Color>(
         durationMillis = if (reduceMotion) 0 else NAV_STATE_ANIMATION_MS,
@@ -361,6 +388,7 @@ private fun RowScope.BottomNavItem(
         modifier = Modifier
             .weight(1f)
             .heightIn(min = NavItemMinHeight)
+            .onGloballyPositioned { coords -> onBoundsChanged(coords.boundsInRoot()) }
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .semantics(mergeDescendants = true) {}
             .padding(vertical = KnotworkTheme.spacing.sp1),
@@ -391,6 +419,56 @@ private fun RowScope.BottomNavItem(
             maxLines = 1,
         )
     }
+}
+
+@Composable
+private fun AppSpotlightTourHost(tabBounds: Map<String, Rect>, onFinished: () -> Unit) {
+    val steps = listOf(
+        SpotlightTourStep(
+            id = NavRoutes.CHAT_TAB,
+            title = stringResource(R.string.app_tour_step_chat_title),
+            body = stringResource(R.string.app_tour_step_chat_body),
+        ),
+        SpotlightTourStep(
+            id = NavRoutes.PIPELINES_GRAPH,
+            title = stringResource(R.string.app_tour_step_flows_title),
+            body = stringResource(R.string.app_tour_step_flows_body),
+        ),
+        SpotlightTourStep(
+            id = NavRoutes.TOOLS,
+            title = stringResource(R.string.app_tour_step_tools_title),
+            body = stringResource(R.string.app_tour_step_tools_body),
+        ),
+        SpotlightTourStep(
+            id = NavRoutes.MORE,
+            title = stringResource(R.string.app_tour_step_more_title),
+            body = stringResource(R.string.app_tour_step_more_body),
+        ),
+    )
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    val clampedIndex = stepIndex.coerceIn(0, steps.lastIndex)
+    val currentStep = steps[clampedIndex]
+    SpotlightTourOverlay(
+        step = currentStep,
+        stepIndex = clampedIndex,
+        totalSteps = steps.size,
+        targetRect = tabBounds[currentStep.id],
+        labels = SpotlightTourLabels(
+            skip = stringResource(R.string.app_tour_action_skip),
+            previous = stringResource(R.string.app_tour_action_previous),
+            next = stringResource(R.string.app_tour_action_next),
+            finish = stringResource(R.string.app_tour_action_finish),
+        ),
+        onPrevious = { if (clampedIndex > 0) stepIndex = clampedIndex - 1 },
+        onNext = {
+            if (clampedIndex < steps.lastIndex) {
+                stepIndex = clampedIndex + 1
+            } else {
+                onFinished()
+            }
+        },
+        onSkip = onFinished,
+    )
 }
 
 /** Duration of a bottom-nav selection change, per spec: about 150 ms. */

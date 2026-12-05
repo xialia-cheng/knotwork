@@ -46,9 +46,6 @@ model local node=clarify call=1 seed=1769242183 t=0.55 k=17 p=0.85 image=none
       | --- Original Task ---
       | Book a table for dinner.
       |
-      | --- Previous Node Output ---
-      | Book a table for dinner.
-      |
       | RESPONSE (JSON only):
       |
     answer:
@@ -67,7 +64,7 @@ state AwaitingClarification request=#1 timeoutMs=60000
       | The second one
 driver clarification Answer(text=The second one) request=#1 → LiveResumed
 journal.hitl golden Resolved(resolution=ANSWERED)
-trace.model.local seq=3 run=golden clarify CLARIFICATION visit=0 call=0 depth=0 seed=1769242183 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=de04843e4e1f output=db4478292f55
+trace.model.local seq=3 run=golden clarify CLARIFICATION visit=0 call=0 depth=0 seed=1769242183 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=f0a756bd7b77 output=db4478292f55
 run.status golden RUNNING
 metrics.node CLARIFICATION tokens=null
 run.spend golden steps=2 tokens=0
@@ -75,12 +72,9 @@ trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ CLARIFICATION in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden clarify CLARIFICATION depth=0 visit=0 tokens=null in=55cd0be732ce out=3f178725d9e9
+trace.node seq=5 run=golden clarify CLARIFICATION depth=0 visit=0 tokens=null in=afa6c984b186 out=3f178725d9e9
     input:
       | --- Original Task ---
-      | Book a table for dinner.
-      |
-      | --- Previous Node Output ---
       | Book a table for dinner.
     output:
       | Q: Clarify: which one do you mean?
@@ -111,7 +105,7 @@ model local node=lite_rt call=1 seed=1974857103 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Local LLM answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Local LLM answer, visit 1.
 metrics.update tokens=5

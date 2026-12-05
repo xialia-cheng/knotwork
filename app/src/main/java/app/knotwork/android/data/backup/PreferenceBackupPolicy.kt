@@ -64,6 +64,8 @@ internal object PreferenceBackupPolicy {
         "hugging_face_token" to "a legacy plain copy of a secret; secrets travel only through the secrets entry",
         "app_update_dismissed_version" to "prompt dismissal belongs to the version state installed on this phone",
         "app_update_last_checked_at" to "last update-check timestamp is local to this install",
+        "has_completed_app_tour" to "in-app spotlight tour state belongs to this install",
+        "has_dismissed_beginner_checklist" to "beginner checklist visibility belongs to this install",
     )
 
     /** Keys a restore clears, and why. */

@@ -46,30 +46,24 @@ model local node=lite_rt call=1 seed=1974857103 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
     answer:
       | Local LLM answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Local LLM answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=3 run=golden lite_rt LITE_RT visit=0 call=0 depth=0 seed=1974857103 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=74561c8a2e49 output=84a7b5efa403
+trace.model.local seq=3 run=golden lite_rt LITE_RT visit=0 call=0 depth=0 seed=1974857103 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=ff0278f6ea96 output=84a7b5efa403
 metrics.node LITE_RT tokens=5
 run.spend golden steps=2 tokens=5
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden lite_rt LITE_RT depth=0 visit=0 tokens=5 in=04b8fe28cb0b out=84a7b5efa403
+trace.node seq=5 run=golden lite_rt LITE_RT depth=0 visit=0 tokens=5 in=0f80ac1d72a2 out=84a7b5efa403
     input:
       | --- Original Task ---
-      | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
       | What is the tallest mountain on Earth?
     output:
       | Local LLM answer, visit 1.

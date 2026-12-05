@@ -52,6 +52,14 @@ private fun ChatHomeScreenState.generatingStatusLine(
 ): String = when {
     visual.preparingModel -> fixtures.statusPreparingModel
     visual.waitingInQueue -> fixtures.statusWaitingInQueue
+    visual.currentStage != null -> {
+        val stageText = formatPipelineStage(visual.currentStage)
+        if (tokens.streaming > 0) {
+            "$stageText · ${formatGeneratingStatus(fixtures.statusGenerating, tokens.streaming, tokens.backend)}"
+        } else {
+            stageText
+        }
+    }
     else -> formatGeneratingStatus(fixtures.statusGenerating, tokens.streaming, tokens.backend)
 }
 
@@ -66,7 +74,15 @@ private fun ChatHomeScreenState.generatingStatusLine(
 private fun generatingLoaderLabel(visual: ChatHomeUiState.Generating, fixtures: ChatHomeFixtures): String? = when {
     visual.preparingModel -> fixtures.loaderPreparingModel
     visual.waitingInQueue -> fixtures.loaderWaitingInQueue
+    visual.currentStage != null -> formatPipelineStage(visual.currentStage)
     else -> null
+}
+
+/** Formats a live pipeline step as `2/5 · Label` (or `2 · Label` when total is unknown). */
+internal fun formatPipelineStage(stage: ChatHomeUiState.PipelineStageSnapshot): String {
+    val label = stage.nodeLabel.trim().ifEmpty { stage.nodeType }
+    val progress = stage.totalSteps?.let { "${stage.stepIndex}/$it" } ?: "${stage.stepIndex}"
+    return "$progress · $label"
 }
 
 /**

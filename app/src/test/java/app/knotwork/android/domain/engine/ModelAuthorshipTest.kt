@@ -34,7 +34,6 @@ class ModelAuthorshipTest {
             NodeType.CLOUD,
             NodeType.SUMMARY,
             NodeType.DECOMPOSITION,
-            NodeType.EVALUATION,
             NodeType.OUTPUT,
             NodeType.SKILL,
         ).forEach { type ->
@@ -57,9 +56,11 @@ class ModelAuthorshipTest {
     }
 
     @Test
-    fun `given an intent router then its routing label does not replace the carried authorship`() {
+    fun `given an intent router or evaluation node then its verdict does not replace the carried authorship`() {
         assertFalse(after(NodeType.INTENT_ROUTER, output = "search", inputByModel = false))
         assertTrue(after(NodeType.INTENT_ROUTER, output = "search", inputByModel = true))
+        assertFalse(after(NodeType.EVALUATION, output = "Pass", inputByModel = false))
+        assertTrue(after(NodeType.EVALUATION, output = "Pass", inputByModel = true))
     }
 
     @Test

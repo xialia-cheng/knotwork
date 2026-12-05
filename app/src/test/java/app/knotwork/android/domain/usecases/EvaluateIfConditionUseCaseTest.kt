@@ -7,7 +7,9 @@ import app.knotwork.android.domain.engine.structured.StructuredInferenceClient
 import app.knotwork.android.domain.engine.structured.StructuredOutputGate
 import app.knotwork.android.domain.models.NodeModel
 import app.knotwork.android.domain.models.NodeType
+import app.knotwork.android.domain.models.Result
 import app.knotwork.android.domain.repositories.SettingsRepository
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
@@ -27,18 +29,23 @@ class EvaluateIfConditionUseCaseTest {
 
     private lateinit var llmInferenceEngine: LlmInferenceEngine
     private lateinit var settingsRepository: SettingsRepository
+    private lateinit var loadModelUseCase: LoadModelUseCase
     private lateinit var evaluateIfConditionUseCase: EvaluateIfConditionUseCase
 
     @Before
     fun setup() {
         llmInferenceEngine = mockk()
         settingsRepository = mockk()
+        loadModelUseCase = mockk {
+            coEvery { this@mockk.invoke(any(), any()) } returns Result.Success(Unit)
+        }
         every { settingsRepository.structuredOutputMaxRepairs } returns flowOf(DEFAULT_MAX_REPAIRS)
         evaluateIfConditionUseCase = EvaluateIfConditionUseCase(
             llmInferenceEngine,
             StructuredOutputGate(),
             settingsRepository,
             CloudStructuredInferenceClientFactory { _, _ -> null },
+            loadModelUseCase,
         )
     }
 
@@ -161,6 +168,7 @@ class EvaluateIfConditionUseCaseTest {
             StructuredOutputGate(),
             settingsRepository,
             cloudFactory,
+            loadModelUseCase,
         )
         val node = ifNode(prompt = "Is this a question?").copy(cloudProvider = "openai")
 
@@ -182,6 +190,7 @@ class EvaluateIfConditionUseCaseTest {
                 StructuredOutputGate(),
                 settingsRepository,
                 CloudStructuredInferenceClientFactory { _, _ -> null },
+                loadModelUseCase,
             )
 
             val outcome = useCase(ifNode(prompt = "Is this a question?").copy(cloudProvider = "groq"), "How are you?")

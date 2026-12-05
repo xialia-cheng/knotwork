@@ -44,30 +44,24 @@ model local node=report call=1 seed=646052473 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | Compare how solar and wind power grew over the last decade.
-      |
-      | --- Previous Node Output ---
-      | Compare how solar and wind power grew over the last decade.
       | AGENT: ⏎
     answer:
       | Write the report answer, visit 1.
-state Streaming thinking=1 answering=5
+state Streaming thinking=6
     text:
       | Write the report answer, visit 1.
 metrics.update tokens=6
 modelPerformance.record path=/models/golden-model.litertlm tokens=6 benchmark=false
-trace.model.local seq=3 run=golden report SKILL visit=0 call=0 depth=0 seed=646052473 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=fcf03a493899 output=33ca7b4cb072
+trace.model.local seq=3 run=golden report SKILL visit=0 call=0 depth=0 seed=646052473 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=9a7f8bcac5f7 output=33ca7b4cb072
 metrics.node SKILL tokens=6
 run.spend golden steps=2 tokens=6
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ SKILL in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden report SKILL depth=0 visit=0 tokens=6 in=1ae120fc9635 out=33ca7b4cb072
+trace.node seq=5 run=golden report SKILL depth=0 visit=0 tokens=6 in=4574e3a0b6b9 out=33ca7b4cb072
     input:
       | --- Original Task ---
-      | Compare how solar and wind power grew over the last decade.
-      |
-      | --- Previous Node Output ---
       | Compare how solar and wind power grew over the last decade.
     output:
       | Write the report answer, visit 1.

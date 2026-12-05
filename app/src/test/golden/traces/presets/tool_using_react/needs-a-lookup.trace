@@ -35,6 +35,7 @@ trace.console seq=2 run=golden depth=0 NodeExecution
     message:
       | ▶ IF_CONDITION
 state ConsoleLog run=golden events=3 (= trace.console run=golden seq=2)
+model.load path=null vision=false audio=false
 model local node=needs_tool call=1 seed=1014368355 t=0.55 k=17 p=0.85 image=none
     prompt:
       | Evaluate the following text against the condition: "Answering the user's request well requires looking something up in an external source — a fact, a figure, a date, a definition, or anything about a specific person, place, work, event or organisation that the assistant should not answer from memory alone.
@@ -81,30 +82,24 @@ model local node=query_builder call=1 seed=208014635 t=0.55 k=17 p=0.85 image=no
       |
       | --- Original Task ---
       | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
     answer:
       | Query Builder answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming thinking=5
     text:
       | Query Builder answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=7 run=golden query_builder LITE_RT visit=0 call=0 depth=0 seed=208014635 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=65f5dc2843a2 output=ea4ba06a793c
+trace.model.local seq=7 run=golden query_builder LITE_RT visit=0 call=0 depth=0 seed=208014635 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=2cb10b5e1773 output=ea4ba06a793c
 metrics.node LITE_RT tokens=5
 run.spend golden steps=3 tokens=5
 trace.console seq=8 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=6 (= trace.console run=golden seq=8)
-trace.node seq=9 run=golden query_builder LITE_RT depth=0 visit=0 tokens=5 in=04b8fe28cb0b out=ea4ba06a793c
+trace.node seq=9 run=golden query_builder LITE_RT depth=0 visit=0 tokens=5 in=0f80ac1d72a2 out=ea4ba06a793c
     input:
       | --- Original Task ---
-      | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
       | What is the tallest mountain on Earth?
     output:
       | Query Builder answer, visit 1.
@@ -213,11 +208,6 @@ model local node=summary call=1 seed=1105354820 t=0.55 k=17 p=0.85 image=none
       |
       | Reply in the user's language (en-US).
       |
-      | CRITICAL INSTRUCTION: You must synthesize the provided results into a coherent final answer for the original task. Do not just list what each task did. Answer the original task using the data from the results.
-      |
-      | ORIGINAL TASK: What is the tallest mountain on Earth?
-      |
-      | RESULTS OF SUBTASKS:
       | --- Original Task ---
       | What is the tallest mountain on Earth?
       |
@@ -230,14 +220,12 @@ model local node=summary call=1 seed=1105354820 t=0.55 k=17 p=0.85 image=none
       | Search results for "Tool":
       | 1. Tool — a recorded encyclopedia summary.
       | 2. Tool — a second recorded source.
-      |
-      | FINAL ANSWER: ⏎
     answer:
       | Summariser answer, visit 1.
-state Streaming thinking=1 answering=3
+state Streaming answering=4
     text:
       | Summariser answer, visit 1.
-trace.model.local seq=16 run=golden summary SUMMARY visit=0 call=0 depth=0 seed=1105354820 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=92adfa956e28 output=91c17f0e2fef
+trace.model.local seq=16 run=golden summary SUMMARY visit=0 call=0 depth=0 seed=1105354820 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=91971dc5ed49 output=91c17f0e2fef
 metrics.node SUMMARY tokens=null
 run.spend golden steps=5 tokens=5
 trace.console seq=17 run=golden depth=0 NodeExecution

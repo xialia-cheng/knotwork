@@ -55,30 +55,24 @@ model local node=node-23 call=1 seed=1338736591 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | Plan my Saturday evening in the city.
-      |
-      | --- Previous Node Output ---
-      | Plan my Saturday evening in the city.
       | AGENT: ⏎
     answer:
       | Vision intake answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming thinking=5
     text:
       | Vision intake answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=ab830d04c893 output=db994192ae1c
+trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=dbfb8a139285 output=db994192ae1c
 metrics.node LITE_RT tokens=5
 run.spend golden steps=2 tokens=5
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=8d711b6d9f81 out=db994192ae1c
+trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=3eeba2bf26ea out=db994192ae1c
     input:
       | --- Original Task ---
-      | Plan my Saturday evening in the city.
-      |
-      | --- Previous Node Output ---
       | Plan my Saturday evening in the city.
     output:
       | Vision intake answer, visit 1.
@@ -349,12 +343,6 @@ model local node=node-2 call=1 seed=873425259 t=0.55 k=17 p=0.85 image=none
       | CURRENT SUBTASK TO EXECUTE:
       | Task Planner: first part
       |
-      | --- Previous Node Output ---
-      | CRITICAL INSTRUCTION: You are executing a single subtask within a larger workflow. Focus ONLY on this specific subtask. Do NOT provide conversational filler, and do NOT attempt to solve the overall task or future steps.
-      |
-      | CURRENT SUBTASK TO EXECUTE:
-      | Task Planner: first part
-      |
       | RESPONSE (JSON only):
       |
     answer:
@@ -382,7 +370,7 @@ notify.clarification.persistent run=golden::node-17::0
       | Clarify: which one do you mean?
 journal.hitl golden Parked
 state SuspendedInBackground CLARIFICATION
-trace.model.local seq=3 run=golden::node-17::0 node-2 CLARIFICATION visit=0 call=0 depth=1 seed=873425259 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=381bd71f482c output=db4478292f55
+trace.model.local seq=3 run=golden::node-17::0 node-2 CLARIFICATION visit=0 call=0 depth=1 seed=873425259 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=68efeaeccb7b output=db4478292f55
 trace.console seq=4 run=golden::node-17::0 depth=1 NodeExecution
     message:
       | [Subtask — Clarify] ⏸ CLARIFICATION parked awaiting user response
@@ -491,15 +479,9 @@ trace.console seq=8 run=golden::node-17::0 depth=1 NodeExecution
     message:
       | [Subtask — Clarify] ✓ CLARIFICATION in <ms>ms
 state ConsoleLog run=golden::node-17::0 events=4 (= trace.console run=golden::node-17::0 seq=8)
-trace.node seq=9 run=golden::node-17::0 node-2 CLARIFICATION depth=1 visit=0 tokens=null in=69a6b83f6c59 out=3f178725d9e9
+trace.node seq=9 run=golden::node-17::0 node-2 CLARIFICATION depth=1 visit=0 tokens=null in=b316d23afe30 out=3f178725d9e9
     input:
       | --- Original Task ---
-      | CRITICAL INSTRUCTION: You are executing a single subtask within a larger workflow. Focus ONLY on this specific subtask. Do NOT provide conversational filler, and do NOT attempt to solve the overall task or future steps.
-      |
-      | CURRENT SUBTASK TO EXECUTE:
-      | Task Planner: first part
-      |
-      | --- Previous Node Output ---
       | CRITICAL INSTRUCTION: You are executing a single subtask within a larger workflow. Focus ONLY on this specific subtask. Do NOT provide conversational filler, and do NOT attempt to solve the overall task or future steps.
       |
       | CURRENT SUBTASK TO EXECUTE:
@@ -683,47 +665,21 @@ model local node=node-2 call=1 seed=846925822 t=0.55 k=17 p=0.85 image=none
       |
       | CURRENT SUBTASK TO EXECUTE:
       | Task Planner: second part
-      |
-      | --- Previous Node Output ---
-      | PREVIOUS RESULTS CONTEXT:
-      | Result of Subtask 1:
-      | Q: Clarify: which one do you mean?
-      | A: The second one
-      |
-      | ---
-      |
-      | CRITICAL INSTRUCTION: You are executing a single subtask within a larger workflow. Focus ONLY on this specific subtask. Do NOT provide conversational filler, and do NOT attempt to solve the overall task or future steps.
-      |
-      | CURRENT SUBTASK TO EXECUTE:
-      | Task Planner: second part
       | AGENT: ⏎
     answer:
       | Process answer, visit 1.
 metrics.update tokens=4
 modelPerformance.record path=/models/golden-model.litertlm tokens=4 benchmark=false
-trace.model.local seq=3 run=golden::node-21::0 node-2 LITE_RT visit=0 call=0 depth=1 seed=846925822 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=b88c961e29c4 output=529c888e15af
+trace.model.local seq=3 run=golden::node-21::0 node-2 LITE_RT visit=0 call=0 depth=1 seed=846925822 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=4f67f6e440ad output=529c888e15af
 metrics.node LITE_RT tokens=4
 run.spend golden steps=12 tokens=9
 trace.console seq=4 run=golden::node-21::0 depth=1 NodeExecution
     message:
       | [Subtask — Process] ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden::node-21::0 events=4 (= trace.console run=golden::node-21::0 seq=4)
-trace.node seq=5 run=golden::node-21::0 node-2 LITE_RT depth=1 visit=0 tokens=4 in=a40b2b92c4d3 out=529c888e15af
+trace.node seq=5 run=golden::node-21::0 node-2 LITE_RT depth=1 visit=0 tokens=4 in=59343d78b0a3 out=529c888e15af
     input:
       | --- Original Task ---
-      | PREVIOUS RESULTS CONTEXT:
-      | Result of Subtask 1:
-      | Q: Clarify: which one do you mean?
-      | A: The second one
-      |
-      | ---
-      |
-      | CRITICAL INSTRUCTION: You are executing a single subtask within a larger workflow. Focus ONLY on this specific subtask. Do NOT provide conversational filler, and do NOT attempt to solve the overall task or future steps.
-      |
-      | CURRENT SUBTASK TO EXECUTE:
-      | Task Planner: second part
-      |
-      | --- Previous Node Output ---
       | PREVIOUS RESULTS CONTEXT:
       | Result of Subtask 1:
       | Q: Clarify: which one do you mean?
@@ -930,53 +886,21 @@ model local node=node-2 call=1 seed=1997039373 t=0.55 k=17 p=0.85 image=none
       |
       | CURRENT SUBTASK TO EXECUTE:
       | Task Planner: third part
-      |
-      | --- Previous Node Output ---
-      | PREVIOUS RESULTS CONTEXT:
-      | Result of Subtask 1:
-      | Q: Clarify: which one do you mean?
-      | A: The second one
-      |
-      | Result of Subtask 2:
-      | Process answer, visit 1.
-      |
-      | ---
-      |
-      | CRITICAL INSTRUCTION: You are executing a single subtask within a larger workflow. Focus ONLY on this specific subtask. Do NOT provide conversational filler, and do NOT attempt to solve the overall task or future steps.
-      |
-      | CURRENT SUBTASK TO EXECUTE:
-      | Task Planner: third part
       | AGENT: ⏎
     answer:
       | Subtask Query Builder answer, visit 1.
 metrics.update tokens=6
 modelPerformance.record path=/models/golden-model.litertlm tokens=6 benchmark=false
-trace.model.local seq=3 run=golden::node-18::0 node-2 LITE_RT visit=0 call=0 depth=1 seed=1997039373 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=60b3383df059 output=9c8b5f7dbee6
+trace.model.local seq=3 run=golden::node-18::0 node-2 LITE_RT visit=0 call=0 depth=1 seed=1997039373 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=8c916bbf9cc0 output=9c8b5f7dbee6
 metrics.node LITE_RT tokens=6
 run.spend golden steps=17 tokens=15
 trace.console seq=4 run=golden::node-18::0 depth=1 NodeExecution
     message:
       | [Subtask — Lookup] ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden::node-18::0 events=4 (= trace.console run=golden::node-18::0 seq=4)
-trace.node seq=5 run=golden::node-18::0 node-2 LITE_RT depth=1 visit=0 tokens=6 in=c558d7cbfb38 out=9c8b5f7dbee6
+trace.node seq=5 run=golden::node-18::0 node-2 LITE_RT depth=1 visit=0 tokens=6 in=3479786f8e0f out=9c8b5f7dbee6
     input:
       | --- Original Task ---
-      | PREVIOUS RESULTS CONTEXT:
-      | Result of Subtask 1:
-      | Q: Clarify: which one do you mean?
-      | A: The second one
-      |
-      | Result of Subtask 2:
-      | Process answer, visit 1.
-      |
-      | ---
-      |
-      | CRITICAL INSTRUCTION: You are executing a single subtask within a larger workflow. Focus ONLY on this specific subtask. Do NOT provide conversational filler, and do NOT attempt to solve the overall task or future steps.
-      |
-      | CURRENT SUBTASK TO EXECUTE:
-      | Task Planner: third part
-      |
-      | --- Previous Node Output ---
       | PREVIOUS RESULTS CONTEXT:
       | Result of Subtask 1:
       | Q: Clarify: which one do you mean?
@@ -1115,11 +1039,6 @@ model local node=node-16 call=1 seed=1039481536 t=0.55 k=17 p=0.85 image=none
       |
       | Output only the final response for the user.
       |
-      | CRITICAL INSTRUCTION: You must synthesize the provided results into a coherent final answer for the original task. Do not just list what each task did. Answer the original task using the data from the results.
-      |
-      | ORIGINAL TASK: Plan my Saturday evening in the city.
-      |
-      | RESULTS OF SUBTASKS:
       | --- Original Task ---
       | Plan my Saturday evening in the city.
       |
@@ -1132,14 +1051,12 @@ model local node=node-16 call=1 seed=1039481536 t=0.55 k=17 p=0.85 image=none
       | 3. Search results for "Wikipedia Lookup (subtask)":
       | 1. Wikipedia Lookup (subtask) — a recorded encyclopedia summary.
       | 2. Wikipedia Lookup (subtask) — a second recorded source.
-      |
-      | FINAL ANSWER: ⏎
     answer:
       | Task Synthesis answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Task Synthesis answer, visit 1.
-trace.model.local seq=48 run=golden node-16 SUMMARY visit=0 call=0 depth=0 seed=1039481536 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=b2c7ab7f25d2 output=add789a9d797
+trace.model.local seq=48 run=golden node-16 SUMMARY visit=0 call=0 depth=0 seed=1039481536 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=1351ba444cf2 output=add789a9d797
 metrics.node SUMMARY tokens=null
 run.spend golden steps=21 tokens=15
 trace.console seq=49 run=golden depth=0 NodeExecution

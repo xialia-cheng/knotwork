@@ -55,30 +55,24 @@ model local node=node-23 call=1 seed=1338736591 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
     answer:
       | Vision intake answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming thinking=5
     text:
       | Vision intake answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=7fcb9ee3a20a output=db994192ae1c
+trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=8f3944e682b2 output=db994192ae1c
 metrics.node LITE_RT tokens=5
 run.spend golden steps=2 tokens=5
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=04b8fe28cb0b out=db994192ae1c
+trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=0f80ac1d72a2 out=db994192ae1c
     input:
       | --- Original Task ---
-      | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
       | What is the tallest mountain on Earth?
     output:
       | Vision intake answer, visit 1.
@@ -153,6 +147,7 @@ trace.console seq=10 run=golden depth=0 NodeExecution
     message:
       | ▶ IF_CONDITION
 state ConsoleLog run=golden events=7 (= trace.console run=golden seq=10)
+model.load path=null vision=false audio=false
 model local node=node-5 call=1 seed=459178698 t=0.55 k=17 p=0.85 image=none
     prompt:
       | Evaluate the following text against the condition: "You are a complexity classifier inside a factual-question pipeline. The input is a question the user wants answered with facts. Your only job: decide whether answering it well requires splitting the question into several separate lookups, or whether a single search can cover it.
@@ -218,7 +213,7 @@ model local node=node-7 call=1 seed=1882371410 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Query Builder answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming thinking=5
     text:
       | Query Builder answer, visit 1.
 metrics.update tokens=5
@@ -347,7 +342,7 @@ model local node=node-8 call=1 seed=431671629 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Grounded Answer answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Grounded Answer answer, visit 1.
 metrics.update tokens=5

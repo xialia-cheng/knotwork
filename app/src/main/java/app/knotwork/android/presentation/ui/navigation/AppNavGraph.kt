@@ -386,6 +386,9 @@ fun AppNavGraph(
                 onNavigateToLibrary = { navController.navigate(NavRoutes.PIPELINE_PRESETS) },
                 onNavigateToFiles = { navController.navigate(NavRoutes.FILES) },
                 onNavigateToChatArchive = { navController.navigate(NavRoutes.CHAT_ARCHIVE) },
+                onNavigateToChatTab = { navController.navigateToTab(NavRoutes.CHAT_TAB) },
+                onNavigateToFlowsTab = { navController.navigateToTab(NavRoutes.PIPELINES_GRAPH) },
+                onNavigateToToolsTab = { navController.navigateToTab(NavRoutes.TOOLS) },
             )
         }
         composable(NavRoutes.PIPELINE_PRESETS) {

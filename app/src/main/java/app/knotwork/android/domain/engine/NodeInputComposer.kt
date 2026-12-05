@@ -305,7 +305,18 @@ class NodeInputComposer private constructor(
     private suspend fun chatHistoryView(): ChatHistoryView {
         val settings = history ?: loadHistorySettings().also { history = it }
         // Re-read fresh: the list grows as message-writing nodes append rows.
-        val messages = sources.chatRepository.getMessagesForSession(sessionId).first()
+        // Exclude the current run's just-persisted user turn from prior history:
+        // TaskQueueManager persists it before invoking the engine, and it is
+        // already supplied via Original Task / Previous Node Output.
+        val allMessages = sources.chatRepository.getMessagesForSession(sessionId).first()
+        val messages = if (
+            userPrompt.isNotBlank() &&
+            allMessages.lastOrNull()?.let { it.role == Role.USER && it.content.trim() == userPrompt.trim() } == true
+        ) {
+            allMessages.dropLast(1)
+        } else {
+            allMessages
+        }
         val view = sources.chatHistoryWindowPlanner.plan(
             messages = messages,
             summary = settings.summary,

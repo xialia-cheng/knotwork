@@ -10,9 +10,9 @@ import app.knotwork.android.domain.engine.structured.GateResult
 import app.knotwork.android.domain.engine.structured.RepairListener
 import app.knotwork.android.domain.engine.structured.StructuredInferenceClient
 import app.knotwork.android.domain.engine.structured.StructuredOutputGate
-import app.knotwork.android.domain.models.CloudProvider
 import app.knotwork.android.domain.models.NodeModel
 import app.knotwork.android.domain.models.NodeType
+import app.knotwork.android.domain.models.Result
 import app.knotwork.android.domain.repositories.RunSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -43,12 +43,14 @@ import javax.inject.Inject
  * @property cloudStructuredFactory Builds a cloud-backed gate client when the
  *   node carries a [NodeModel.cloudProvider]; falls back to the local engine
  *   when the cloud provider is unavailable.
+ * @property loadModelUseCase Ensures the local model is loaded before local evaluation.
  */
 class EvaluateIfConditionUseCase @Inject constructor(
     private val llmInferenceEngine: LlmInferenceEngine,
     private val structuredOutputGate: StructuredOutputGate,
     private val runSettings: RunSettings,
     private val cloudStructuredFactory: CloudStructuredInferenceClientFactory,
+    private val loadModelUseCase: LoadModelUseCase,
 ) {
 
     /**
@@ -176,6 +178,11 @@ class EvaluateIfConditionUseCase @Inject constructor(
         )
         val maxRepairs = runSettings.structuredOutputMaxRepairs.first()
         val (inference, unavailableProvider) = resolveInference(node, nodeInference)
+            ?: return Outcome(
+                value = false,
+                gateFailed = true,
+                unavailableProvider = node.cloudProvider?.takeIf { it.isNotBlank() },
+            )
 
         val result = try {
             structuredOutputGate.runToken(
@@ -203,33 +210,28 @@ class EvaluateIfConditionUseCase @Inject constructor(
 
     /**
      * Picks the gate's inference client for [node]: a cloud-backed client when the node
-     * selects a cloud provider that can be used now, otherwise the local LiteRT engine.
-     *
-     * An unavailable provider — missing credentials, the local-only restriction, an unknown
-     * id — falls back to the local engine, as the TOOL and system nodes do, and is reported
-     * back so the executor writes the same console line they write. It used to fall back in
-     * silence: a user whose condition ran on the phone instead of the provider they chose had
-     * no way to tell.
-     *
-     * The use case streams no tokens, so the cloud client's token hook is a no-op.
+     * selects a cloud provider (or `"auto"`) that can be used now, otherwise the local
+     * LiteRT engine (ensuring the local model is loaded first).
      *
      * @param node The IF_CONDITION node.
      * @param nodeInference The node's way to the model: the local client runs through
      *   it, and a cloud client notes each of its calls with it.
-     * @return The client, and the id of the provider that was chosen but could not be used.
+     * @return The client and any unavailable provider id, or `null` when even the local
+     *   model failed to load.
      */
     private suspend fun resolveInference(
         node: NodeModel,
         nodeInference: NodeInference,
-    ): Pair<StructuredInferenceClient, String?> {
+    ): Pair<StructuredInferenceClient, String?>? {
         val providerId = node.cloudProvider?.takeIf { it.isNotBlank() }
-        val provider = providerId?.let { CloudProvider.fromId(it) }
-        val cloud = provider?.let { cloudStructuredFactory.create(it) { } }
-        return if (provider != null && cloud != null) {
-            CloudCallNotingClient(provider.id, nodeInference, cloud) to null
-        } else {
-            EngineStructuredInferenceClient(llmInferenceEngine, nodeInference) to providerId
+        val resolved = cloudStructuredFactory.createForConfig(providerId)
+        if (resolved != null) {
+            val (provider, cloud) = resolved
+            return CloudCallNotingClient(provider.id, nodeInference, cloud) to null
         }
+        val loadResult = loadModelUseCase(node.modelPath)
+        if (loadResult is Result.Error) return null
+        return EngineStructuredInferenceClient(llmInferenceEngine, nodeInference) to providerId
     }
 
     private companion object {

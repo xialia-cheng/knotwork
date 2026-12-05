@@ -42,6 +42,7 @@ import app.knotwork.android.presentation.theme.KnotworkAppTheme
 import app.knotwork.android.presentation.theme.resolveDarkTheme
 import app.knotwork.android.presentation.theme.setStatusBarAppearanceFor
 import app.knotwork.android.presentation.ui.about.AppUpdateDialogHost
+import app.knotwork.android.presentation.ui.guide.AppTourCoordinator
 import app.knotwork.android.presentation.ui.navigation.AppNavGraph
 import app.knotwork.android.presentation.ui.navigation.AppShellScaffold
 import app.knotwork.android.presentation.ui.navigation.NavRoutes
@@ -77,6 +78,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var appRestartRequest: AppRestartRequest
 
     @Inject lateinit var appUpdateCoordinator: AppUpdateCoordinator
+
+    @Inject lateinit var appTourCoordinator: AppTourCoordinator
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -224,6 +227,10 @@ class MainActivity : ComponentActivity() {
                 // real `false` value before the navigation decision.
                 val hasCompletedOnboarding by appStateSettings.hasCompletedOnboarding
                     .collectAsState(initial = false)
+                val hasCompletedAppTour by appStateSettings.hasCompletedAppTour
+                    .collectAsState(initial = true)
+                val replayTourActive by appTourCoordinator.replayActive.collectAsStateWithLifecycle()
+                val showAppTour = (hasCompletedOnboarding && !hasCompletedAppTour) || replayTourActive
 
                 // A committed restore is applied at the next start, so the app restarts as soon as it is asked —
                 // or, asked while in the background, once it is started again. Here and not on the screen that
@@ -238,6 +245,11 @@ class MainActivity : ComponentActivity() {
                 AppShellScaffold(
                     navController = navController,
                     transientMessageRelay = transientMessageRelay,
+                    showAppTour = showAppTour,
+                    onAppTourFinished = {
+                        appTourCoordinator.clearReplay()
+                        lifecycleScope.launch { appStateSettings.setHasCompletedAppTour(true) }
+                    },
                 ) { innerPadding ->
                     AppNavGraph(
                         navController = navController,

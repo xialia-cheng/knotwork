@@ -6,6 +6,7 @@ import app.knotwork.android.BuildConfig
 import app.knotwork.android.domain.engine.TaskQueueManager
 import app.knotwork.android.domain.models.AgentOrchestratorState
 import app.knotwork.android.domain.models.AppUpdateStatus
+import app.knotwork.android.domain.models.BeginnerGuideStatus
 import app.knotwork.android.domain.models.ChatSession
 import app.knotwork.android.domain.models.LocalModel
 import app.knotwork.android.domain.models.MemoryStats
@@ -14,6 +15,7 @@ import app.knotwork.android.domain.models.PromptPreset
 import app.knotwork.android.domain.models.WorkspaceListing
 import app.knotwork.android.domain.models.WorkspaceResult
 import app.knotwork.android.domain.models.isBusy
+import app.knotwork.android.domain.repositories.AppStateSettings
 import app.knotwork.android.domain.repositories.ChatRepository
 import app.knotwork.android.domain.repositories.LocalModelRepository
 import app.knotwork.android.domain.repositories.MemoryRepository
@@ -22,7 +24,9 @@ import app.knotwork.android.domain.repositories.PipelinePresetRepository
 import app.knotwork.android.domain.repositories.PromptPresetRepository
 import app.knotwork.android.domain.services.AppUpdateCoordinator
 import app.knotwork.android.domain.services.AppUpdateCoordinatorState
+import app.knotwork.android.domain.usecases.ObserveBeginnerGuideUseCase
 import app.knotwork.android.domain.usecases.workspace.ListWorkspaceUseCase
+import app.knotwork.android.presentation.ui.guide.AppTourCoordinator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -54,7 +59,28 @@ class MoreViewModel @Inject constructor(
     private val listWorkspaceUseCase: ListWorkspaceUseCase,
     chatRepository: ChatRepository,
     appUpdateCoordinator: AppUpdateCoordinator,
+    observeBeginnerGuideUseCase: ObserveBeginnerGuideUseCase,
+    private val appStateSettings: AppStateSettings,
+    private val appTourCoordinator: AppTourCoordinator,
 ) : ViewModel() {
+
+    /** Live completion state of the beginner setup checklist card. */
+    val beginnerGuide: StateFlow<BeginnerGuideStatus> = observeBeginnerGuideUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STATE_STOP_TIMEOUT_MS),
+        initialValue = BeginnerGuideStatus(dismissed = true),
+    )
+
+    /** Hides the beginner checklist card on the More tab. */
+    fun dismissBeginnerChecklist() {
+        viewModelScope.launch { appStateSettings.setHasDismissedBeginnerChecklist(true) }
+    }
+
+    /** Re-opens the beginner checklist and triggers the interactive spotlight tour from step 1. */
+    fun replayBeginnerGuide() {
+        viewModelScope.launch { appStateSettings.setHasDismissedBeginnerChecklist(false) }
+        appTourCoordinator.requestReplay()
+    }
 
     val uiState: StateFlow<MoreUiState> = combine(
         memoryRepository.observeStats(),

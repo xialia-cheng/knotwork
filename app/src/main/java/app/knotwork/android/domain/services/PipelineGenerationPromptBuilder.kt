@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.services
 
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.models.AgentTool
 import app.knotwork.android.domain.models.ToolSource
 
@@ -131,11 +132,12 @@ object PipelineGenerationPromptBuilder {
         append(renderTools(mcpTools))
     }
 
-    /** Renders the connected MCP tools, or states plainly that there are none. */
+    /** Renders the connected MCP tools (plus ready built-in web search), or states plainly that there are none. */
     private fun renderTools(mcpTools: List<AgentTool>): String {
-        // Only MCP tools can be wired to a TOOL node: a built-in tool that the
-        // user never connected must not appear in the catalogue the model reads.
-        val connected = mcpTools.filter { it.source == ToolSource.MCP && it.name.isNotBlank() }
+        val connected = mcpTools.filter {
+            (it.source == ToolSource.MCP || it.name == WebSearchTool.TOOL_NAME) &&
+                it.name.isNotBlank()
+        }
         if (connected.isEmpty()) return NO_TOOLS
         return buildString {
             append(TOOLS_HEADER)

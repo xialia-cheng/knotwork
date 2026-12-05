@@ -51,7 +51,7 @@ class PreferenceBackupPolicyTest {
     fun `given the decisions when counted then they are the recorded ones`() {
         // Then — decisions.md §86 Р3: device-bound keys and the legacy plain token stay; one grant resets.
         val byMembership = PreferenceBackupPolicy.decided.values.groupingBy { it }.eachCount()
-        assertEquals(mapOf(Membership.TRAVELS to 69, Membership.STAYS to 12, Membership.RESETS to 1), byMembership)
+        assertEquals(mapOf(Membership.TRAVELS to 69, Membership.STAYS to 14, Membership.RESETS to 1), byMembership)
         assertEquals(Membership.TRAVELS, PreferenceBackupPolicy.membershipOf("appearance_classic_fonts"))
         assertEquals(Membership.RESETS, PreferenceBackupPolicy.membershipOf("external_automation_enabled"))
         listOf("crash_reporting_enabled", "local_model_backend", "hugging_face_token").forEach {

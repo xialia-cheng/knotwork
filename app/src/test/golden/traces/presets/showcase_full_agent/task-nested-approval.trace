@@ -55,30 +55,24 @@ model local node=node-23 call=1 seed=1338736591 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | Plan my Saturday evening in the city.
-      |
-      | --- Previous Node Output ---
-      | Plan my Saturday evening in the city.
       | AGENT: ⏎
     answer:
       | Vision intake answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming thinking=5
     text:
       | Vision intake answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=ab830d04c893 output=db994192ae1c
+trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=dbfb8a139285 output=db994192ae1c
 metrics.node LITE_RT tokens=5
 run.spend golden steps=2 tokens=5
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=8d711b6d9f81 out=db994192ae1c
+trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=3eeba2bf26ea out=db994192ae1c
     input:
       | --- Original Task ---
-      | Plan my Saturday evening in the city.
-      |
-      | --- Previous Node Output ---
       | Plan my Saturday evening in the city.
     output:
       | Vision intake answer, visit 1.
@@ -462,11 +456,6 @@ model local node=node-16 call=1 seed=1039481536 t=0.55 k=17 p=0.85 image=none
       |
       | Output only the final response for the user.
       |
-      | CRITICAL INSTRUCTION: You must synthesize the provided results into a coherent final answer for the original task. Do not just list what each task did. Answer the original task using the data from the results.
-      |
-      | ORIGINAL TASK: Plan my Saturday evening in the city.
-      |
-      | RESULTS OF SUBTASKS:
       | --- Original Task ---
       | Plan my Saturday evening in the city.
       |
@@ -474,14 +463,12 @@ model local node=node-16 call=1 seed=1039481536 t=0.55 k=17 p=0.85 image=none
       | Queue execution completed.
       | Results:
       | 1. Wrote 23 characters to plans/booking.md.
-      |
-      | FINAL ANSWER: ⏎
     answer:
       | Task Synthesis answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Task Synthesis answer, visit 1.
-trace.model.local seq=25 run=golden node-16 SUMMARY visit=0 call=0 depth=0 seed=1039481536 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=cf87251ad682 output=add789a9d797
+trace.model.local seq=25 run=golden node-16 SUMMARY visit=0 call=0 depth=0 seed=1039481536 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=14fbb368aa82 output=add789a9d797
 metrics.node SUMMARY tokens=null
 run.spend golden steps=11 tokens=5
 trace.console seq=26 run=golden depth=0 NodeExecution

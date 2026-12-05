@@ -49,7 +49,7 @@ model local node=node-2 call=1 seed=2036147 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Translate answer, visit 1.
-state Streaming thinking=1 answering=3
+state Streaming answering=4
     text:
       | Translate answer, visit 1.
 metrics.update tokens=4

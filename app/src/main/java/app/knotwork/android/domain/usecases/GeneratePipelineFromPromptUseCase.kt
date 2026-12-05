@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.usecases
 
+import app.knotwork.android.domain.constants.WebSearchTool
 import app.knotwork.android.domain.engine.structured.GateResult
 import app.knotwork.android.domain.engine.structured.StructuredInferenceClient
 import app.knotwork.android.domain.engine.structured.StructuredOutputGate
@@ -125,17 +126,18 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
         if (options.mode != PipelineGenerationMode.GENERAL) {
             return Result.success(generateSearch(demandText, revision, options, inference))
         }
-        return generateGeneral(demandText, revision, inference, options.generator is PipelineModelSelection.OnDevice)
+        return generateGeneral(demandText, revision, inference, options.generator)
     }
 
     private suspend fun generateGeneral(
         demandText: String,
         revision: String,
         inference: StructuredInferenceClient,
-        local: Boolean,
+        generator: PipelineModelSelection,
     ): Result<GeneratedPipelineDraft> {
+        val local = generator is PipelineModelSelection.OnDevice
         // Discovering MCP tools can connect to their servers. Local drafting performs no discovery.
-        val tools = if (local) emptyList() else availableMcpTools()
+        val tools = if (local) emptyList() else availableGenerationTools()
         val allowedToolNames = tools.asSequence()
             .filter { it.name.isNotBlank() }
             .take(PipelineGenerationPromptBuilder.MAX_LISTED_TOOLS)
@@ -173,7 +175,9 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
                 }
                 is GateResult.Success -> {
                     when (val inspection = inspect(outcome.value, allowedToolNames)) {
-                        is Inspection.Accepted -> return Result.success(inspection.draft)
+                        is Inspection.Accepted -> return Result.success(
+                            applyGeneratorModelDefaults(inspection.draft, generator),
+                        )
                         is Inspection.Rejected -> {
                             lastProblems = inspection.problems
                             val moreAttempts = attempt < MAX_VALIDATION_ATTEMPTS - 1
@@ -198,6 +202,36 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
                 message = lastProblems.joinToString(separator = "; "),
             ),
         )
+    }
+
+    /**
+     * When the user generated a pipeline with a cloud provider, backfill `cloudProvider`
+     * on generated inference/routing/summary/tool nodes that omitted it so cloud-only
+     * devices do not fail trying to load a missing local model.
+     */
+    private fun applyGeneratorModelDefaults(
+        draft: GeneratedPipelineDraft,
+        generator: PipelineModelSelection,
+    ): GeneratedPipelineDraft {
+        val cloud = generator as? PipelineModelSelection.Cloud ?: return draft
+        val updatedNodes = draft.nodes.map { node ->
+            val needsCloudDefault = node.cloudProvider.isNullOrBlank() &&
+                when (node.type) {
+                    NodeType.CLOUD,
+                    NodeType.SUMMARY,
+                    NodeType.DECOMPOSITION,
+                    NodeType.INTENT_ROUTER,
+                    NodeType.EVALUATION,
+                    NodeType.IF_CONDITION,
+                    NodeType.CLARIFICATION,
+                    NodeType.TOOL,
+                    -> true
+                    NodeType.OUTPUT -> !node.systemPrompt.isNullOrBlank()
+                    else -> false
+                }
+            if (needsCloudDefault) node.copy(cloudProvider = cloud.provider.id) else node
+        }
+        return draft.copy(nodes = updatedNodes)
     }
 
     private suspend fun generateSearch(
@@ -233,13 +267,16 @@ class GeneratePipelineFromPromptUseCase @Inject constructor(
     }
 
     /**
-     * Reads the connected MCP tools this device can offer a `TOOL` node.
-     *
-     * A discovery failure is not a generation failure — the prompt then says there are
-     * no tools. Cancellation is never swallowed here.
+     * Reads the connected MCP tools (plus ready built-in web search) this device can offer
+     * a `TOOL` node. A discovery failure is not a generation failure — the prompt then says
+     * there are no tools. Cancellation is never swallowed here.
      */
-    private suspend fun availableMcpTools() = try {
-        toolRepository.getAvailableTools().filter { it.source == ToolSource.MCP }
+    private suspend fun availableGenerationTools() = try {
+        val webSearchReady = webSearchAvailability() == WebSearchAvailability.READY
+        toolRepository.getAvailableTools().filter { tool ->
+            tool.source == ToolSource.MCP ||
+                (webSearchReady && tool.name == WebSearchTool.TOOL_NAME)
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

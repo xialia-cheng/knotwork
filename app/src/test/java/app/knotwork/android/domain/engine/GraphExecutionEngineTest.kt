@@ -1140,7 +1140,7 @@ class GraphExecutionEngineTest {
         io.mockk.verify {
             llmEngine.generateResponseStream(
                 match {
-                    it.contains("--- Previous Node Output ---") && it.contains("fuel consumption query")
+                    it.contains("--- Original Task ---") && it.contains("fuel consumption query")
                 },
                 any(),
                 any(),
@@ -1981,14 +1981,14 @@ class GraphExecutionEngineTest {
 
         engine(sessionId, "what's the weather?", graph).toList()
 
-        // The Original Task header must wrap the user message; Previous Node Output
-        // header must carry INPUT's echoed payload (also "what's the weather?").
+        // The Original Task header wraps the user message; identical Previous Node Output
+        // from INPUT is deduplicated so the prompt is not sent twice.
         io.mockk.verify {
             llmEngine.generateResponseStream(
                 match {
                     it.contains("--- Original Task ---") &&
                         it.contains("what's the weather?") &&
-                        it.contains("--- Previous Node Output ---")
+                        !it.contains("--- Previous Node Output ---")
                 },
                 any(),
                 any(),

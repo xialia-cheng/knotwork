@@ -616,7 +616,13 @@ internal class GoldenTraceHarness(
             InputNodeExecutor(),
             OutputNodeExecutor(model.localEngine, loadModel, chatRepository, localModels),
             IfConditionNodeExecutor(
-                EvaluateIfConditionUseCase(model.localEngine, structuredGate, settings, model.structuredFactory),
+                EvaluateIfConditionUseCase(
+                    model.localEngine,
+                    structuredGate,
+                    settings,
+                    model.structuredFactory,
+                    loadModel,
+                ),
             ),
             toolNode,
             liteRt,

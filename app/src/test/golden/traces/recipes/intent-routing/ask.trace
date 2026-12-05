@@ -48,23 +48,20 @@ model local node=router call=1 seed=1976315216 t=0.55 k=17 p=0.85 image=none
       | --- Chat History ---
       | 1. USER: Earlier: what is a golden test?
       | 2. AGENT: A test that compares output with a recorded reference.
-      |
-      | --- Previous Node Output ---
-      | Book a table for dinner.
       | AGENT: ⏎
     answer:
       | Ask
 state Streaming thinking=1
     text:
       | Ask
-trace.model.local seq=3 run=golden router INTENT_ROUTER visit=0 call=0 depth=0 seed=1976315216 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=ff871bb5846d output=b8c209cdead6
+trace.model.local seq=3 run=golden router INTENT_ROUTER visit=0 call=0 depth=0 seed=1976315216 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=b97702e0c58c output=b8c209cdead6
 metrics.node INTENT_ROUTER tokens=null
 run.spend golden steps=2 tokens=0
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ INTENT_ROUTER in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden router INTENT_ROUTER depth=0 visit=0 tokens=null routingKey=Ask in=2d0e1674af2d out=b8c209cdead6
+trace.node seq=5 run=golden router INTENT_ROUTER depth=0 visit=0 tokens=null routingKey=Ask in=bea2ab9e26ea out=b8c209cdead6
     input:
       | --- Original Task ---
       | Book a table for dinner.
@@ -72,9 +69,6 @@ trace.node seq=5 run=golden router INTENT_ROUTER depth=0 visit=0 tokens=null rou
       | --- Chat History ---
       | 1. USER: Earlier: what is a golden test?
       | 2. AGENT: A test that compares output with a recorded reference.
-      |
-      | --- Previous Node Output ---
-      | Book a table for dinner.
     output:
       | Ask
 state PipelineTrace steps=1 last=INTENT_ROUTER depth=0 tokens=null (= trace.node seq=5)
@@ -92,9 +86,6 @@ model local node=clarify call=1 seed=1769242183 t=0.55 k=17 p=0.85 image=none
       |
       | CONTEXT FROM PREVIOUS NODE:
       | --- Original Task ---
-      | Book a table for dinner.
-      |
-      | --- Previous Node Output ---
       | Book a table for dinner.
       |
       | RESPONSE (JSON only):
@@ -115,7 +106,7 @@ state AwaitingClarification request=#1 timeoutMs=60000
       | The second one
 driver clarification Answer(text=The second one) request=#1 → LiveResumed
 journal.hitl golden Resolved(resolution=ANSWERED)
-trace.model.local seq=7 run=golden clarify CLARIFICATION visit=0 call=0 depth=0 seed=1769242183 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=1abf896fa361 output=bcfe80fcfe01
+trace.model.local seq=7 run=golden clarify CLARIFICATION visit=0 call=0 depth=0 seed=1769242183 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=ff8510263f70 output=bcfe80fcfe01
 run.status golden RUNNING
 metrics.node CLARIFICATION tokens=null
 run.spend golden steps=3 tokens=0
@@ -123,12 +114,9 @@ trace.console seq=8 run=golden depth=0 NodeExecution
     message:
       | ✓ CLARIFICATION in <ms>ms
 state ConsoleLog run=golden events=6 (= trace.console run=golden seq=8)
-trace.node seq=9 run=golden clarify CLARIFICATION depth=0 visit=0 tokens=null in=55cd0be732ce out=06ef9af4d7b9
+trace.node seq=9 run=golden clarify CLARIFICATION depth=0 visit=0 tokens=null in=afa6c984b186 out=06ef9af4d7b9
     input:
       | --- Original Task ---
-      | Book a table for dinner.
-      |
-      | --- Previous Node Output ---
       | Book a table for dinner.
     output:
       | Q: Ask one question: which one do you mean?
@@ -159,7 +147,7 @@ model local node=answer call=1 seed=1628932899 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Answer answer, visit 1.
-state Streaming thinking=1 answering=3
+state Streaming answering=4
     text:
       | Answer answer, visit 1.
 metrics.update tokens=4

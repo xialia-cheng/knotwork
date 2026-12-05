@@ -44,30 +44,24 @@ model local node=node-2 call=1 seed=2036147 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | https://example.org/article — Ten habits of calm people
-      |
-      | --- Previous Node Output ---
-      | https://example.org/article — Ten habits of calm people
       | AGENT: ⏎
     answer:
       | Structure answer, visit 1.
-state Streaming thinking=1 answering=3
+state Streaming thinking=4
     text:
       | Structure answer, visit 1.
 metrics.update tokens=4
 modelPerformance.record path=/models/golden-model.litertlm tokens=4 benchmark=false
-trace.model.local seq=3 run=golden node-2 LITE_RT visit=0 call=0 depth=0 seed=2036147 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=f162a3e50519 output=e0484f424cd6
+trace.model.local seq=3 run=golden node-2 LITE_RT visit=0 call=0 depth=0 seed=2036147 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=6cd4da9e821c output=e0484f424cd6
 metrics.node LITE_RT tokens=4
 run.spend golden steps=2 tokens=4
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden node-2 LITE_RT depth=0 visit=0 tokens=4 in=84a1710bee89 out=e0484f424cd6
+trace.node seq=5 run=golden node-2 LITE_RT depth=0 visit=0 tokens=4 in=0d38eaa6d6d2 out=e0484f424cd6
     input:
       | --- Original Task ---
-      | https://example.org/article — Ten habits of calm people
-      |
-      | --- Previous Node Output ---
       | https://example.org/article — Ten habits of calm people
     output:
       | Structure answer, visit 1.
@@ -161,7 +155,7 @@ model local node=node-4 call=1 seed=524897445 t=0.55 k=17 p=0.85 image=none
       | FORMATTED OUTPUT: ⏎
     answer:
       | Confirm answer, visit 1.
-state Streaming thinking=1 answering=3
+state Streaming answering=4
     text:
       | Confirm answer, visit 1.
 chat.save AGENT final=true model=Golden Model

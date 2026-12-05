@@ -42,28 +42,22 @@ model local node=plan call=1 seed=436888255 t=0.55 k=17 p=0.85 image=none
       |
       | USER: --- Original Task ---
       | Note that the boiler service is due in March.
-      |
-      | --- Previous Node Output ---
-      | Note that the boiler service is due in March.
       | AGENT: ⏎
     answer:
       | ["Look up boiler servicing", "Delete the old notes", "Look up the service log"]
 state Streaming thinking=13
     text:
       | ["Look up boiler servicing", "Delete the old notes", "Look up the service log"]
-trace.model.local seq=3 run=golden plan DECOMPOSITION visit=0 call=0 depth=0 seed=436888255 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=6195d300115a output=a43a1ba49bff
+trace.model.local seq=3 run=golden plan DECOMPOSITION visit=0 call=0 depth=0 seed=436888255 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=d3bc21ebec5d output=a43a1ba49bff
 metrics.node DECOMPOSITION tokens=null
 run.spend golden steps=2 tokens=0
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ DECOMPOSITION in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden plan DECOMPOSITION depth=0 visit=0 tokens=null in=80ec81b58092 out=7f2974265cbe
+trace.node seq=5 run=golden plan DECOMPOSITION depth=0 visit=0 tokens=null in=6e5f36cb331d out=7f2974265cbe
     input:
       | --- Original Task ---
-      | Note that the boiler service is due in March.
-      |
-      | --- Previous Node Output ---
       | Note that the boiler service is due in March.
     output:
       | ["Look up boiler servicing","Delete the old notes","Look up the service log"]

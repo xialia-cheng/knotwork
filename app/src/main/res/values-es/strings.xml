@@ -77,4 +77,31 @@
     <string name="tools_mcp_status_connecting">conectando…</string>
     <string name="tools_mcp_status_ok" tools:ignore="Typos,ButtonCase">conectado</string>
     <string name="tools_mcp_status_interrupted">Se interrumpió el intento de conexión</string>
+    <string name="orchestrator_generate_offline_plan_notice">El modo de plan sin conexión no busca en la web. Para buscar en línea, configura SerpApi en Herramientas y elige búsqueda en línea.</string>
+    <string name="app_tour_step_chat_title">Chat y progreso en vivo</string>
+    <string name="app_tour_step_chat_body">Conversa con tu flujo activo aquí. Verás el paso actual mientras se ejecuta y podrás abrir la consola para revisar cada nodo.</string>
+    <string name="app_tour_step_flows_title">Flujos visuales</string>
+    <string name="app_tour_step_flows_body">Diseña flujos de varios nodos en el lienzo o genera uno desde una frase y vincúlalo a cualquier chat.</string>
+    <string name="app_tour_step_tools_title">Herramientas y búsqueda web</string>
+    <string name="app_tour_step_tools_body">Gestiona herramientas locales, conecta servidores MCP o configura SerpApi para buscar en la web.</string>
+    <string name="app_tour_step_more_title">Modelos, ajustes y guía</string>
+    <string name="app_tour_step_more_body">Configura claves API en la nube o modelos locales, revisa la lista inicial y repite esta guía cuando quieras.</string>
+    <string name="app_tour_action_skip">Omitir</string>
+    <string name="app_tour_action_previous">Atrás</string>
+    <string name="app_tour_action_next">Siguiente</string>
+    <string name="app_tour_action_finish">Entendido</string>
+    <string name="beginner_checklist_title">Lista de inicio rápido</string>
+    <string name="beginner_checklist_progress">%1$d de %2$d completados</string>
+    <string name="beginner_checklist_replay_tour">Repetir recorrido</string>
+    <string name="beginner_checklist_dismiss_cd">Cerrar lista de inicio rápido</string>
+    <string name="beginner_checklist_model_title">Configura un modelo o clave API</string>
+    <string name="beginner_checklist_model_sub">Añade una clave en la nube en Ajustes o instala un modelo local</string>
+    <string name="beginner_checklist_pipeline_title">Crea o genera un flujo</string>
+    <string name="beginner_checklist_pipeline_sub">Prueba la generación en una frase o edita nodos en el lienzo</string>
+    <string name="beginner_checklist_tools_title">Conecta búsqueda web o MCP</string>
+    <string name="beginner_checklist_tools_sub">Configura SerpApi o añade un servidor MCP en Herramientas</string>
+    <string name="beginner_checklist_chat_title">Inicia tu primer chat con flujo</string>
+    <string name="beginner_checklist_chat_sub">Envía un mensaje y revisa cada paso en la consola</string>
+    <string name="more_row_beginner_guide">Guía de inicio</string>
+    <string name="more_row_beginner_guide_sub">Repite el recorrido interactivo y muestra la lista</string>
 </resources>

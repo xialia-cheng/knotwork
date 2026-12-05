@@ -44,28 +44,22 @@ model local node=plan call=1 seed=436888255 t=0.55 k=17 p=0.85 image=none
       |
       | USER: --- Original Task ---
       | Compare how solar and wind power grew over the last decade.
-      |
-      | --- Previous Node Output ---
-      | Compare how solar and wind power grew over the last decade.
       | AGENT: ⏎
     answer:
       | ["Plan: first part", "Plan: second part", "Plan: third part"]
 state Streaming thinking=9
     text:
       | ["Plan: first part", "Plan: second part", "Plan: third part"]
-trace.model.local seq=3 run=golden plan DECOMPOSITION visit=0 call=0 depth=0 seed=436888255 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=6648ec27ec78 output=4417aaf56062
+trace.model.local seq=3 run=golden plan DECOMPOSITION visit=0 call=0 depth=0 seed=436888255 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=893a2723012b output=4417aaf56062
 metrics.node DECOMPOSITION tokens=null
 run.spend golden steps=2 tokens=0
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ DECOMPOSITION in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden plan DECOMPOSITION depth=0 visit=0 tokens=null in=1ae120fc9635 out=ce170fdb6d45
+trace.node seq=5 run=golden plan DECOMPOSITION depth=0 visit=0 tokens=null in=4574e3a0b6b9 out=ce170fdb6d45
     input:
       | --- Original Task ---
-      | Compare how solar and wind power grew over the last decade.
-      |
-      | --- Previous Node Output ---
       | Compare how solar and wind power grew over the last decade.
     output:
       | ["Plan: first part","Plan: second part","Plan: third part"]
@@ -116,7 +110,7 @@ model local node=work call=1 seed=175593264 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Do the subtask answer, visit 1.
-state Streaming thinking=1 answering=5
+state Streaming thinking=6
     text:
       | Do the subtask answer, visit 1.
 metrics.update tokens=6
@@ -174,7 +168,7 @@ model local node=work call=1 seed=1020167386 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Do the subtask answer, visit 2.
-state Streaming thinking=1 answering=5
+state Streaming thinking=6
     text:
       | Do the subtask answer, visit 2.
 metrics.update tokens=6
@@ -241,7 +235,7 @@ model local node=work call=1 seed=271187568 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Do the subtask answer, visit 3.
-state Streaming thinking=1 answering=5
+state Streaming thinking=6
     text:
       | Do the subtask answer, visit 3.
 metrics.update tokens=6
@@ -289,11 +283,6 @@ model local node=collect call=1 seed=1985550751 t=0.55 k=17 p=0.85 image=none
       |
       | Reply in the user's language (en-US).
       |
-      | CRITICAL INSTRUCTION: You must synthesize the provided results into a coherent final answer for the original task. Do not just list what each task did. Answer the original task using the data from the results.
-      |
-      | ORIGINAL TASK: Compare how solar and wind power grew over the last decade.
-      |
-      | RESULTS OF SUBTASKS:
       | --- Original Task ---
       | Compare how solar and wind power grew over the last decade.
       |
@@ -303,14 +292,12 @@ model local node=collect call=1 seed=1985550751 t=0.55 k=17 p=0.85 image=none
       | 1. Do the subtask answer, visit 1.
       | 2. Do the subtask answer, visit 2.
       | 3. Do the subtask answer, visit 3.
-      |
-      | FINAL ANSWER: ⏎
     answer:
       | Put it together answer, visit 1.
-state Streaming thinking=1 answering=5
+state Streaming answering=6
     text:
       | Put it together answer, visit 1.
-trace.model.local seq=22 run=golden collect SUMMARY visit=0 call=0 depth=0 seed=1985550751 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=50620b7d88f3 output=581c1545e303
+trace.model.local seq=22 run=golden collect SUMMARY visit=0 call=0 depth=0 seed=1985550751 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=4a7d86100294 output=581c1545e303
 metrics.node SUMMARY tokens=null
 run.spend golden steps=7 tokens=18
 trace.console seq=23 run=golden depth=0 NodeExecution

@@ -92,4 +92,28 @@ interface AppStateSettings {
      * @param document The document's URI, or `null` once the backup is finished or the document deleted.
      */
     suspend fun setUnfinishedBackupDocument(document: String?)
+
+    /**
+     * Whether the user has completed (or skipped) the in-app spotlight tour after onboarding.
+     */
+    val hasCompletedAppTour: Flow<Boolean>
+
+    /**
+     * Updates the in-app spotlight tour completion flag.
+     *
+     * @param completed `true` after finishing or skipping the tour; `false` to replay it.
+     */
+    suspend fun setHasCompletedAppTour(completed: Boolean)
+
+    /**
+     * Whether the user dismissed the beginner setup checklist card on the More tab.
+     */
+    val hasDismissedBeginnerChecklist: Flow<Boolean>
+
+    /**
+     * Updates the beginner checklist dismissal flag.
+     *
+     * @param dismissed `true` to hide the checklist card; `false` to show it again.
+     */
+    suspend fun setHasDismissedBeginnerChecklist(dismissed: Boolean)
 }

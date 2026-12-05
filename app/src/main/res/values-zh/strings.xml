@@ -71,4 +71,31 @@
     <string name="tools_mcp_status_connecting">连接中…</string>
     <string name="tools_mcp_status_ok" tools:ignore="Typos,ButtonCase">正常</string>
     <string name="tools_mcp_status_interrupted">连接尝试已中断</string>
+    <string name="orchestrator_generate_offline_plan_notice">当前为离线检索计划模式，不会真正联网搜索；如需联网检索，请先在「工具」中配置 SerpApi 并切换为联网检索模式。</string>
+    <string name="app_tour_step_chat_title">聊天与实时流程进度</string>
+    <string name="app_tour_step_chat_body">在这里与已绑定的流程对话。执行期间会实时显示当前节点步骤，随时可打开控制台查看每个节点的输入输出。</string>
+    <string name="app_tour_step_flows_title">可视化流程图</string>
+    <string name="app_tour_step_flows_body">在画布中编排多节点流程，或用“一句话生成流程”快速搭建，再绑定到对话中使用。</string>
+    <string name="app_tour_step_tools_title">工具与联网搜索</string>
+    <string name="app_tour_step_tools_body">管理本机工具、连接 MCP 服务，或配置 SerpApi，让流程图具备真正的联网检索能力。</string>
+    <string name="app_tour_step_more_title">模型、设置与新手引导</string>
+    <string name="app_tour_step_more_body">在这里配置云端 API Key 或本地模型，查看新手上手清单，也可以随时重播本引导。</string>
+    <string name="app_tour_action_skip">跳过</string>
+    <string name="app_tour_action_previous">上一步</string>
+    <string name="app_tour_action_next">下一步</string>
+    <string name="app_tour_action_finish">开始使用</string>
+    <string name="beginner_checklist_title">新手上手清单</string>
+    <string name="beginner_checklist_progress">已完成 %1$d / %2$d</string>
+    <string name="beginner_checklist_replay_tour">重播界面导览</string>
+    <string name="beginner_checklist_dismiss_cd">关闭新手上手清单</string>
+    <string name="beginner_checklist_model_title">配置本地模型或云端 API Key</string>
+    <string name="beginner_checklist_model_sub">在设置中填入 DeepSeek 等云端密钥，或安装本机模型</string>
+    <string name="beginner_checklist_pipeline_title">创建或生成一条流程</string>
+    <string name="beginner_checklist_pipeline_sub">前往「流程」体验一句话生成，或在画布中自由编排节点</string>
+    <string name="beginner_checklist_tools_title">配置联网搜索或 MCP 工具</string>
+    <string name="beginner_checklist_tools_sub">前往「工具」配置 SerpApi 联网搜索或连接 MCP 服务</string>
+    <string name="beginner_checklist_chat_title">发起首次流程对话</string>
+    <string name="beginner_checklist_chat_sub">前往「聊天」发送消息，并在控制台查看节点执行轨迹</string>
+    <string name="more_row_beginner_guide">新手引导</string>
+    <string name="more_row_beginner_guide_sub">重播交互式界面导览并打开上手清单</string>
 </resources>

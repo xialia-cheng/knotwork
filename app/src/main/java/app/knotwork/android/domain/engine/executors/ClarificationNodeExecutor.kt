@@ -1,10 +1,14 @@
 package app.knotwork.android.domain.engine.executors
 
 import app.knotwork.android.domain.constants.DefaultPrompts
+import app.knotwork.android.domain.engine.CloudErrorSanitizer
 import app.knotwork.android.domain.engine.LlmInferenceEngine
+import app.knotwork.android.domain.engine.structured.CloudStructuredInferenceClientFactory
+import app.knotwork.android.domain.engine.structured.ReasoningBlockSplitter
 import app.knotwork.android.domain.models.AgentOrchestratorState
 import app.knotwork.android.domain.models.ClarificationOutcome
 import app.knotwork.android.domain.models.ClarificationRequest
+import app.knotwork.android.domain.models.ConsoleEventType
 import app.knotwork.android.domain.models.ExecutionScope
 import app.knotwork.android.domain.models.NodeExecutionResult
 import app.knotwork.android.domain.models.NodeModel
@@ -33,39 +37,9 @@ import javax.inject.Inject
  * Executor for [NodeType.CLARIFICATION] nodes.
  *
  * The node generates a context-aware clarifying question (and an optional list of
- * answer options) on the fly using the local LLM engine, then suspends the pipeline
- * until the user replies via [ClarificationRepository] (or the timeout elapses and
- * the repository returns the default answer).
- *
- * Flow:
- * 1. Load the local model bound to the node (`node.modelPath`). On failure emit
- *    [AgentOrchestratorState.Error] and a [NodeExecutionResult] with the error.
- * 2. Build the LLM prompt from `node.systemPrompt` (instructions on what to ask)
- *    and `inputText` (upstream context), and stream tokens, surfacing progress as
- *    [AgentOrchestratorState.Thinking].
- * 3. Parse the LLM response as a JSON object `{ "question": ..., "options": [...] }`.
- *    A `null` or empty `options` array maps to a free-form clarification request.
- *    If parsing fails the raw text becomes the question with no options — we never
- *    block the pipeline on a malformed model output.
- * 4. Emit [AgentOrchestratorState.AwaitingClarification] and call
- *    [ClarificationRepository.requestAnswer], which suspends until the user submits
- *    a reply or the configured timeout elapses.
- * 5. Emit [NodeExecutionResult] whose `outputText` carries BOTH the asked
- *    question and the user's answer as a `Q: <question>\nA: <answer>` pair, so
- *    downstream nodes (and the `QUEUE_PROCESSOR` results list) retain the full
- *    exchange instead of a context-free bare answer.
- *
- * The live wait is only the first phase of a two-phase protocol. When it
- * times out on a persisted run, the executor parks the run instead of
- * fabricating an answer: the generated question becomes a durable
- * `PendingInteraction`, an "Agent needs your input" notification deep-links
- * back into the chat, and the flow ends with
- * [AgentOrchestratorState.SuspendedInBackground] while the run record keeps
- * its `WAITING_CLARIFICATION` status. The user's later answer is recorded
- * onto the record and the run is resumed from its checkpoint; this executor
- * then consumes the record one-shot — returning the recorded answer directly,
- * without re-running question inference. Runs without a persistent record
- * (editor test runs) keep the legacy default-answer timeout fallback.
+ * answer options) on the fly using the configured cloud provider or local LLM engine,
+ * then suspends the pipeline until the user replies via [ClarificationRepository]
+ * (or the timeout elapses and the repository returns the default answer).
  */
 class ClarificationNodeExecutor @Inject constructor(
     private val llmEngine: LlmInferenceEngine,
@@ -74,6 +48,8 @@ class ClarificationNodeExecutor @Inject constructor(
     private val pendingInteractionRepository: PendingInteractionRepository,
     private val clarificationNotifier: ClarificationNotifier,
     private val recordTriggerHitlEvent: RecordTriggerHitlEventUseCase,
+    private val cloudStructuredFactory: CloudStructuredInferenceClientFactory =
+        CloudStructuredInferenceClientFactory { _, _ -> null },
 ) : NodeExecutor {
 
     override fun execute(
@@ -107,40 +83,62 @@ class ClarificationNodeExecutor @Inject constructor(
             ?: DefaultPrompts.CLARIFICATION_PROMPT
         val fullPrompt = "$instruction\n\nCONTEXT FROM PREVIOUS NODE:\n$inputText\n\nRESPONSE (JSON only):\n"
 
-        val loadResult = loadModelUseCase(node.modelPath)
-        if (loadResult is Result.Error) {
-            val errorMsg = "Error loading local model for clarification node"
-            emit(NodeOutput.State(AgentOrchestratorState.Error(errorMsg)))
-            emit(NodeOutput.Result(NodeExecutionResult(error = errorMsg)))
-            return@flow
+        val accumulatedResponse = StringBuilder()
+        val onToken: suspend (String) -> Unit = { token ->
+            accumulatedResponse.append(token)
+            emit(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
+        }
+        val providerId = node.cloudProvider?.takeIf { it.isNotBlank() }
+        val resolvedCloud = if (providerId != null) {
+            cloudStructuredFactory.createForConfig(providerId, onToken)
+        } else {
+            null
+        }
+        if (providerId != null && resolvedCloud == null) {
+            emit(
+                NodeOutput.Console(
+                    ConsoleEventType.Error,
+                    "Cloud provider '$providerId' unavailable for '${node.label}'; falling back to the local model",
+                ),
+            )
         }
 
-        val accumulatedResponse = StringBuilder()
         try {
-            scope.inference.local(llmEngine, fullPrompt).collect { token ->
-                accumulatedResponse.append(token)
-                emit(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
+            if (resolvedCloud != null) {
+                val (provider, cloudClient) = resolvedCloud
+                scope.inference.cloudCall(provider.id, model = null)
+                val raw = cloudClient.infer(fullPrompt, temperature = null)
+                if (accumulatedResponse.isEmpty() && raw.isNotEmpty()) {
+                    accumulatedResponse.append(raw)
+                }
+            } else {
+                val loadResult = loadModelUseCase(node.modelPath)
+                if (loadResult is Result.Error) {
+                    val errorMsg = "Error loading local model for clarification node"
+                    emit(NodeOutput.State(AgentOrchestratorState.Error(errorMsg)))
+                    emit(NodeOutput.Result(NodeExecutionResult(error = errorMsg)))
+                    return@flow
+                }
+                scope.inference.local(llmEngine, fullPrompt).collect { token -> onToken(token) }
             }
         } catch (e: CancellationException) {
             // Re-throw to preserve structured-concurrency cancellation. Catching `Exception`
             // below would otherwise swallow it and the caller would never see the cancel.
             throw e
         } catch (e: Exception) {
-            Timber.tag(
-                TAG,
-            ).e(e, "[NODE_ERR] type=%s id=%s error during clarification generation", node.type.name, node.id)
-            emit(
-                NodeOutput.State(
-                    AgentOrchestratorState.Error(
-                        e.message ?: "Unknown error during clarification generation",
-                    ),
-                ),
+            val safeMessage = CloudErrorSanitizer.sanitize(e)
+            Timber.tag(TAG).e(
+                "[NODE_ERR] type=%s id=%s error during clarification generation: %s",
+                node.type.name,
+                node.id,
+                safeMessage,
             )
-            emit(NodeOutput.Result(NodeExecutionResult(error = e.message)))
+            emit(NodeOutput.State(AgentOrchestratorState.Error(safeMessage)))
+            emit(NodeOutput.Result(NodeExecutionResult(error = safeMessage)))
             return@flow
         }
 
-        val rawText = accumulatedResponse.toString().trim()
+        val rawText = ReasoningBlockSplitter.split(accumulatedResponse.toString().trim()).answer
         val (question, generatedOptions) = parseClarificationJson(rawText)
 
         // The node's own answers win over the model's when the author wrote

@@ -1,9 +1,13 @@
 package app.knotwork.android.domain.engine.executors
 
 import app.knotwork.android.domain.constants.DefaultPrompts
+import app.knotwork.android.domain.engine.CloudErrorSanitizer
 import app.knotwork.android.domain.engine.LlmInferenceEngine
+import app.knotwork.android.domain.engine.structured.CloudStructuredInferenceClientFactory
+import app.knotwork.android.domain.engine.structured.ReasoningBlockSplitter
 import app.knotwork.android.domain.models.AgentOrchestratorState
 import app.knotwork.android.domain.models.ChatMessage
+import app.knotwork.android.domain.models.ConsoleEventType
 import app.knotwork.android.domain.models.ExecutionScope
 import app.knotwork.android.domain.models.NodeExecutionResult
 import app.knotwork.android.domain.models.NodeModel
@@ -26,31 +30,19 @@ import javax.inject.Inject
  * the terminal node of every pipeline run.
  *
  * Two modes:
- * - **With `systemPrompt`**: runs a local-model formatting pass over the upstream
- *   `inputText`, stripping common LLM conversational prefixes ("Here is the output:",
- *   …) before persisting the final response as an
- *   [AGENT][app.knotwork.android.domain.models.Role.AGENT] [ChatMessage].
- * - **Without `systemPrompt`**: persists the upstream `inputText` as-is. This is the
- *   path documented in `NodeContextConfig` § 6.3 where the OUTPUT node is treated as a
- *   pass-through and does not consume its [NodeContextConfig].
- *
- * Streaming tokens are surfaced as
- * [Thinking][app.knotwork.android.domain.models.AgentOrchestratorState.Thinking] /
- * [Answering][app.knotwork.android.domain.models.AgentOrchestratorState.Answering] states;
- * the final text is also emitted as
- * [Completed][app.knotwork.android.domain.models.AgentOrchestratorState.Completed] to signal
- * the end of the pipeline run.
- *
- * The chat message is persisted **only for the root run** ([RunTreeContext.depth][app.knotwork.android.domain.models.RunTreeContext.depth] == 0).
- * A sub-pipeline's OUTPUT (depth > 0) returns its text to the parent `PIPELINE`
- * node as the node result (via `Completed`/`Result`) and does not write to chat,
- * so nested results never flood the conversation.
+ * - **With `systemPrompt`**: runs a formatting pass (cloud when [NodeModel.cloudProvider]
+ *   is configured and available, otherwise local LiteRT) over the upstream `inputText`,
+ *   stripping `<think>` blocks and common LLM conversational prefixes before persisting the
+ *   final response as an [AGENT][app.knotwork.android.domain.models.Role.AGENT] [ChatMessage].
+ * - **Without `systemPrompt`**: persists the upstream `inputText` as-is.
  */
 class OutputNodeExecutor @Inject constructor(
     private val llmEngine: LlmInferenceEngine,
     private val loadModelUseCase: LoadModelUseCase,
     private val chatRepository: ChatRepository,
     private val localModelRepository: LocalModelRepository,
+    private val cloudStructuredFactory: CloudStructuredInferenceClientFactory =
+        CloudStructuredInferenceClientFactory { _, _ -> null },
 ) : NodeExecutor {
     override fun execute(
         node: NodeModel,
@@ -60,13 +52,6 @@ class OutputNodeExecutor @Inject constructor(
         runId: String?,
         scope: ExecutionScope,
     ): Flow<NodeOutput> = flow {
-        // Resolve the model that actually produced this answer so it stays
-        // attributed correctly even after the user switches the active model.
-        // Preference: the cloud provider label or on-device model recorded by the
-        // answering node (scope.run.generatingModel), then the active model as a
-        // fallback for legacy graphs. Only computed for the root run, which is
-        // the one that persists to chat.
-        val generatingModelName = if (scope.run.depth == 0) resolveGeneratingModelName(scope) else null
         val nodeSystemPrompt = node.systemPrompt
         if (!nodeSystemPrompt.isNullOrBlank()) {
             val fullPrompt = DefaultPrompts.renderTemplate(
@@ -77,42 +62,74 @@ class OutputNodeExecutor @Inject constructor(
                 ),
             )
 
-            val loadResult = loadModelUseCase(node.modelPath)
-            if (loadResult is Result.Error) {
-                val errorMsg = "Error loading local model for output node"
-                emit(NodeOutput.State(AgentOrchestratorState.Error(errorMsg)))
-                emit(NodeOutput.Result(NodeExecutionResult(error = errorMsg)))
-                return@flow
+            val startTime = System.currentTimeMillis()
+            val accumulatedResponse = StringBuilder()
+            val onToken: suspend (String) -> Unit = { token ->
+                accumulatedResponse.append(token)
+                val visible = ReasoningBlockSplitter.split(accumulatedResponse.toString()).answer
+                if (scope.run.depth == 0 && visible.isNotEmpty()) {
+                    emit(NodeOutput.State(AgentOrchestratorState.Answering(visible, startTime)))
+                } else {
+                    emit(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
+                }
             }
 
-            val responseStream = scope.inference.local(llmEngine, fullPrompt)
-            val accumulatedResponse = StringBuilder()
-            var emittedThinking = false
+            val providerId = node.cloudProvider?.takeIf { it.isNotBlank() }
+            val resolvedCloud = if (providerId != null) {
+                cloudStructuredFactory.createForConfig(providerId, onToken)
+            } else {
+                null
+            }
+            if (providerId != null && resolvedCloud == null) {
+                emit(
+                    NodeOutput.Console(
+                        ConsoleEventType.Error,
+                        "Cloud provider '$providerId' unavailable for '${node.label}'; falling back to the local model",
+                    ),
+                )
+            }
 
             try {
-                responseStream.collect { token ->
-                    accumulatedResponse.append(token)
-                    if (!emittedThinking) {
-                        emit(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
-                        emittedThinking = true
-                    } else {
-                        emit(NodeOutput.State(AgentOrchestratorState.Answering(accumulatedResponse.toString())))
+                if (resolvedCloud != null) {
+                    val (provider, cloudClient) = resolvedCloud
+                    scope.inference.cloudCall(provider.id, model = null)
+                    val raw = cloudClient.infer(fullPrompt, temperature = null)
+                    if (accumulatedResponse.isEmpty() && raw.isNotEmpty()) {
+                        accumulatedResponse.append(raw)
                     }
+                    scope.run.generatingModel.apply {
+                        cloudLabel = provider.id
+                        localModelPath = null
+                    }
+                } else {
+                    val loadResult = loadModelUseCase(node.modelPath)
+                    if (loadResult is Result.Error) {
+                        val errorMsg = "Error loading local model for output node"
+                        emit(NodeOutput.State(AgentOrchestratorState.Error(errorMsg)))
+                        emit(NodeOutput.Result(NodeExecutionResult(error = errorMsg)))
+                        return@flow
+                    }
+                    scope.inference.local(llmEngine, fullPrompt).collect { token -> onToken(token) }
                 }
             } catch (e: CancellationException) {
                 // Preserve structured-concurrency cancellation: a broad `catch (Exception)`
                 // would silently swallow cancellation and leave the parent coroutine running.
                 throw e
             } catch (e: Exception) {
-                Timber.tag(
-                    "PipelineDebug",
-                ).e(e, "[NODE_ERR] type=%s id=%s error in OutputNodeExecutor generation", node.type.name, node.id)
-                emit(NodeOutput.State(AgentOrchestratorState.Error(e.message ?: "Unknown error")))
-                emit(NodeOutput.Result(NodeExecutionResult(error = e.message)))
+                val safeMessage = CloudErrorSanitizer.sanitize(e)
+                Timber.tag("PipelineDebug").e(
+                    "[NODE_ERR] type=%s id=%s error in OutputNodeExecutor generation: %s",
+                    node.type.name,
+                    node.id,
+                    safeMessage,
+                )
+                emit(NodeOutput.State(AgentOrchestratorState.Error(safeMessage)))
+                emit(NodeOutput.Result(NodeExecutionResult(error = safeMessage)))
                 return@flow
             }
 
-            val generatedText = accumulatedResponse.toString().trim()
+            val generatingModelName = if (scope.run.depth == 0) resolveGeneratingModelName(scope) else null
+            val generatedText = ReasoningBlockSplitter.split(accumulatedResponse.toString().trim()).answer
             var finalOutput = if (generatedText.isNotEmpty()) generatedText else inputText
 
             // Heuristic cleanup for common LLM conversational fillers
@@ -156,6 +173,7 @@ class OutputNodeExecutor @Inject constructor(
             emit(NodeOutput.State(AgentOrchestratorState.Completed(deliveredOutput)))
             emit(NodeOutput.Result(NodeExecutionResult(outputText = deliveredOutput)))
         } else {
+            val generatingModelName = if (scope.run.depth == 0) resolveGeneratingModelName(scope) else null
             // See above: nested OUTPUTs return their text as the PIPELINE node
             // result rather than persisting a chat message.
             val deliveredOutput = if (scope.run.depth == 0) {

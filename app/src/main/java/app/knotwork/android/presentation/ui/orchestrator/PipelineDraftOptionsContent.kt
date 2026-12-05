@@ -76,6 +76,9 @@ internal fun PipelineDraftOptionsContent(
             enabled = enabled,
             optionLabel = { it.label },
         ) { onOptionsChange(options.copy(runtimeModel = it.selection)) }
+        if (options.mode == PipelineGenerationMode.SEARCH_PLAN) {
+            Text(stringResource(R.string.orchestrator_generate_offline_plan_notice))
+        }
     }
 }
 

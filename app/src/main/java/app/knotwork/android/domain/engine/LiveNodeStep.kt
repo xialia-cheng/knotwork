@@ -172,9 +172,12 @@ class LiveNodeStep(
         return LiveOutcome.Ran(result, prepared.input, durationMs)
     }
 
-    /** Only a terminal cloud answer with an unchanged path to chat can be previewed. */
+    /** Only a terminal text-answering node with an unchanged path to chat can be previewed live. */
     private fun publishesChatReplyFrom(node: NodeModel): Boolean {
-        if (tree.depth != 0 || node.type != NodeType.CLOUD) return false
+        if (tree.depth != 0) return false
+        if (node.type != NodeType.CLOUD && node.type != NodeType.LITE_RT && node.type != NodeType.SUMMARY) {
+            return false
+        }
         val edge = graph.connections.filter { it.sourceNodeId == node.id }.singleOrNull() ?: return false
         return graph.nodes.any {
             it.id == edge.targetNodeId && it.type == NodeType.OUTPUT && it.systemPrompt.isNullOrBlank()

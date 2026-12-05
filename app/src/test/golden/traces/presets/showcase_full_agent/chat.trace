@@ -55,30 +55,24 @@ model local node=node-23 call=1 seed=1338736591 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | Hi! How are you today?
-      |
-      | --- Previous Node Output ---
-      | Hi! How are you today?
       | AGENT: ⏎
     answer:
       | Vision intake answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming thinking=5
     text:
       | Vision intake answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=33018892a5d5 output=db994192ae1c
+trace.model.local seq=3 run=golden node-23 LITE_RT visit=0 call=0 depth=0 seed=1338736591 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=1be28cc33f1e output=db994192ae1c
 metrics.node LITE_RT tokens=5
 run.spend golden steps=2 tokens=5
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=c9fbd609c734 out=db994192ae1c
+trace.node seq=5 run=golden node-23 LITE_RT depth=0 visit=0 tokens=5 in=84420fedfca7 out=db994192ae1c
     input:
       | --- Original Task ---
-      | Hi! How are you today?
-      |
-      | --- Previous Node Output ---
       | Hi! How are you today?
     output:
       | Vision intake answer, visit 1.
@@ -195,7 +189,7 @@ model local node=node-4 call=1 seed=524897445 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Chat Reply answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Chat Reply answer, visit 1.
 metrics.update tokens=5

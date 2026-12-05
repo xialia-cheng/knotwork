@@ -61,18 +61,15 @@ model local node=recall call=1 seed=222722572 t=0.55 k=17 p=0.85 image=none
       | --- Long-Term Memory ---
       | 1. The user prefers short answers with one example.
       | 2. The user is planning a trip to Lisbon in October.
-      |
-      | --- Previous Node Output ---
-      | What should I pack for my trip?
       | AGENT: ⏎
     answer:
       | Answer with memory answer, visit 1.
-state Streaming thinking=1 answering=5
+state Streaming answering=6
     text:
       | Answer with memory answer, visit 1.
 metrics.update tokens=6
 modelPerformance.record path=/models/golden-model.litertlm tokens=6 benchmark=false
-trace.model.local seq=5 run=golden recall LITE_RT visit=0 call=0 depth=0 seed=222722572 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=d0111c8330bd output=1cc508120e05
+trace.model.local seq=5 run=golden recall LITE_RT visit=0 call=0 depth=0 seed=222722572 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=0e3cd469866c output=1cc508120e05
 metrics.node LITE_RT tokens=6
 run.spend golden steps=2 tokens=6
 trace.console seq=6 run=golden depth=0 RunCeiling
@@ -84,7 +81,7 @@ trace.console seq=7 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=6 (= trace.console run=golden seq=7)
-trace.node seq=8 run=golden recall LITE_RT depth=0 visit=0 tokens=6 in=9d3ece930097 out=1cc508120e05
+trace.node seq=8 run=golden recall LITE_RT depth=0 visit=0 tokens=6 in=f38bc13c6f0d out=1cc508120e05
     input:
       | --- Original Task ---
       | What should I pack for my trip?
@@ -92,9 +89,6 @@ trace.node seq=8 run=golden recall LITE_RT depth=0 visit=0 tokens=6 in=9d3ece930
       | --- Long-Term Memory ---
       | 1. The user prefers short answers with one example.
       | 2. The user is planning a trip to Lisbon in October.
-      |
-      | --- Previous Node Output ---
-      | What should I pack for my trip?
     output:
       | Answer with memory answer, visit 1.
 state PipelineTrace steps=1 last=LITE_RT depth=0 tokens=6 (= trace.node seq=8)

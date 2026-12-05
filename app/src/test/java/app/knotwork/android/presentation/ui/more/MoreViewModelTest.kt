@@ -5,6 +5,7 @@ import app.knotwork.android.domain.models.AgentOrchestratorState
 import app.knotwork.android.domain.models.AppUpdateChannel
 import app.knotwork.android.domain.models.AppUpdateRelease
 import app.knotwork.android.domain.models.AppUpdateStatus
+import app.knotwork.android.domain.models.BeginnerGuideStatus
 import app.knotwork.android.domain.models.InstalledAppBuild
 import app.knotwork.android.domain.models.LocalModel
 import app.knotwork.android.domain.models.MemoryStats
@@ -24,6 +25,7 @@ import app.knotwork.android.domain.repositories.PromptPresetRepository
 import app.knotwork.android.domain.services.AppUpdateCoordinator
 import app.knotwork.android.domain.services.AppUpdateCoordinatorState
 import app.knotwork.android.domain.usecases.workspace.ListWorkspaceUseCase
+import app.knotwork.android.presentation.ui.guide.AppTourCoordinator
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -142,6 +144,11 @@ class MoreViewModelTest {
         listWorkspaceUseCase = listWorkspaceUseCase,
         chatRepository = chatRepository,
         appUpdateCoordinator = appUpdateCoordinator,
+        observeBeginnerGuideUseCase = mockk {
+            every { this@mockk.invoke() } returns flowOf(BeginnerGuideStatus())
+        },
+        appStateSettings = mockk(relaxed = true),
+        appTourCoordinator = AppTourCoordinator(),
     )
 
     @Test

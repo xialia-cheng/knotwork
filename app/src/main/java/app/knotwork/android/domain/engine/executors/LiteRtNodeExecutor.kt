@@ -79,7 +79,6 @@ class LiteRtNodeExecutor @Inject constructor(
         val responseStream = scope.inference.local(llmEngine, fullPrompt, imagePath = imagePath)
 
         val accumulatedResponse = StringBuilder()
-        var emittedThinking = false
 
         // Performance instrumentation: TTFT is measured from the start of stream
         // consumption (after the model is loaded), and peak native memory is
@@ -92,11 +91,15 @@ class LiteRtNodeExecutor @Inject constructor(
                 meter.onToken(System.currentTimeMillis())
 
                 accumulatedResponse.append(token)
-                if (!emittedThinking) {
-                    emit(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
-                    emittedThinking = true
+                if (scope.publishesChatReply) {
+                    val visible = ReasoningBlockSplitter.split(accumulatedResponse.toString()).answer
+                    if (visible.isNotEmpty()) {
+                        emit(NodeOutput.State(AgentOrchestratorState.Answering(visible, startTime)))
+                    } else {
+                        emit(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
+                    }
                 } else {
-                    emit(NodeOutput.State(AgentOrchestratorState.Answering(accumulatedResponse.toString())))
+                    emit(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
                 }
             }
         } catch (e: CancellationException) {

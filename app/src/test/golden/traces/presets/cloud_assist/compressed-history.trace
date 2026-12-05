@@ -53,13 +53,12 @@ state ConsoleLog run=golden events=5 (= trace.console run=golden seq=5)
 network.outbound
 model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud call=1 temperature=default image=none
     prompt:
-      | [User] [golden prefix] Answer in plain words.
+      | [System] [golden prefix] Answer in plain words.
+      |
       | You are a cloud assistant in Zhiwen. Today is 15 September 2026 and the local time is 09:30. Use the conversation so far to pick up where you left off. Answer in the user's language (en-US). Sound like a helpful person and get to the point. Give a concrete example or a short explanation when it makes the answer easier to use. If an important detail is missing, say what you are unsure about or ask one clear question.
       |
       | Use provided context when it helps answer the question. Keep background notes and private reasoning out of the reply. Give the user the answer directly.
-      |
-      |
-      | --- Original Task ---
+      | [User] --- Original Task ---
       | What should I pack for my trip?
       |
       | --- Earlier conversation (summarized) ---
@@ -76,15 +75,11 @@ model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud ca
       | --- Long-Term Memory ---
       | 1. The user prefers short answers with one example.
       | 2. The user is planning a trip to Lisbon in October.
-      |
-      | --- Previous Node Output ---
-      | What should I pack for my trip?
-      | AGENT: ⏎
     answer:
       | Cloud LLM answer, visit 1.
 network.outbound ×6
 metrics.update tokens=5
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Cloud LLM answer, visit 1.
 trace.model.cloud seq=6 run=golden cloud CLOUD visit=0 call=0 depth=0 provider=openai model=golden-cloud-model
@@ -94,7 +89,7 @@ trace.console seq=7 run=golden depth=0 NodeExecution
     message:
       | ✓ CLOUD in <ms>ms
 state ConsoleLog run=golden events=6 (= trace.console run=golden seq=7)
-trace.node seq=8 run=golden cloud CLOUD depth=0 visit=0 tokens=5 in=d45d85bd2184 out=8fb02b83fde0
+trace.node seq=8 run=golden cloud CLOUD depth=0 visit=0 tokens=5 in=170c39885c5d out=8fb02b83fde0
     input:
       | --- Original Task ---
       | What should I pack for my trip?
@@ -113,9 +108,6 @@ trace.node seq=8 run=golden cloud CLOUD depth=0 visit=0 tokens=5 in=d45d85bd2184
       | --- Long-Term Memory ---
       | 1. The user prefers short answers with one example.
       | 2. The user is planning a trip to Lisbon in October.
-      |
-      | --- Previous Node Output ---
-      | What should I pack for my trip?
     output:
       | Cloud LLM answer, visit 1.
 trace.flush

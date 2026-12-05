@@ -44,8 +44,26 @@ sealed interface ChatHomeUiState {
      *   says it is waiting instead of claiming to generate. Same flag shape as
      *   [preparingModel], for the same reason; Stop still cancels the queued run.
      */
-    data class Generating(val preparingModel: Boolean = false, val waitingInQueue: Boolean = false) :
-        ChatHomeUiState
+    /**
+     * Snapshot of the currently executing pipeline node for live progress display.
+     *
+     * @property stepIndex 1-based step counter emitted by the engine.
+     * @property totalSteps Estimated total steps on the active branch, or `null` when dynamic.
+     * @property nodeType Raw [app.knotwork.android.domain.models.NodeType] name.
+     * @property nodeLabel Human-readable node label from the graph.
+     */
+    data class PipelineStageSnapshot(
+        val stepIndex: Int,
+        val totalSteps: Int?,
+        val nodeType: String,
+        val nodeLabel: String,
+    )
+
+    data class Generating(
+        val preparingModel: Boolean = false,
+        val waitingInQueue: Boolean = false,
+        val currentStage: PipelineStageSnapshot? = null,
+    ) : ChatHomeUiState
 
     /**
      * A tool call awaits user approval. The bubble at the tail of the

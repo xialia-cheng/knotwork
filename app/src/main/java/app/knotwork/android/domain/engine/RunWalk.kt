@@ -208,6 +208,7 @@ class RunWalk(
                     stepIndex = stepCount,
                     totalSteps = estimatedTotalSteps,
                     nodeName = node.type.name,
+                    nodeLabel = node.label,
                 ),
             ),
         )
@@ -468,11 +469,15 @@ class RunWalk(
             }
             return
         }
-        // INTENT_ROUTER's outputText is the routing key — a control signal, not a
-        // content payload. Keep the carried text so downstream nodes receive the
-        // original data, not the routing label.
+        // INTENT_ROUTER and EVALUATION emit control verdicts (routing label / Pass / Retry / Fail),
+        // not content payloads. Keep the carried text so downstream nodes receive the original data,
+        // not the routing label or verdict token.
         carriedByModel = ModelAuthorship.after(node.type, result, carried, carriedByModel)
-        carried = if (node.type == NodeType.INTENT_ROUTER) carried else result?.outputText ?: carried
+        carried = if (node.type == NodeType.INTENT_ROUTER || node.type == NodeType.EVALUATION) {
+            carried
+        } else {
+            result?.outputText ?: carried
+        }
         val edge = GraphRouting.nextConnection(node, graph, result?.conditionResult, result?.routingKey)
         val nextNode = graph.nodes.find { it.id == edge?.targetNodeId }
         // After a branching node resolves its path, compute the estimated total for that branch.

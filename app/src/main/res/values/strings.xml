@@ -88,4 +88,37 @@
     <!-- Lowercase like the other status words of the row ("connecting…"), not a button. -->
     <string name="tools_mcp_status_ok" tools:ignore="Typos,ButtonCase">ok</string>
     <string name="tools_mcp_status_interrupted">Connection attempt was interrupted</string>
+
+    <!-- Offline search plan mode notice -->
+    <string name="orchestrator_generate_offline_plan_notice">Offline plan mode does not search the web. To run live web searches, configure SerpApi in Tools and choose Online search.</string>
+
+    <!-- In-app spotlight tour -->
+    <string name="app_tour_step_chat_title">Chat &amp; Live Execution</string>
+    <string name="app_tour_step_chat_body">Chat with your active pipeline here. Live step progress appears while a flow runs, and you can open the console anytime to inspect every node input and output.</string>
+    <string name="app_tour_step_flows_title">Visual Flows</string>
+    <string name="app_tour_step_flows_body">Build multi-step workflows visually or generate one from a single sentence, then bind it to any chat.</string>
+    <string name="app_tour_step_tools_title">Tools &amp; Web Search</string>
+    <string name="app_tour_step_tools_body">Manage on-device tools, connect MCP servers, or configure SerpApi so workflows can search the web.</string>
+    <string name="app_tour_step_more_title">Models, Settings &amp; Guide</string>
+    <string name="app_tour_step_more_body">Configure cloud API keys or local models, check your beginner setup checklist, and replay this tour anytime.</string>
+    <string name="app_tour_action_skip">Skip</string>
+    <string name="app_tour_action_previous">Back</string>
+    <string name="app_tour_action_next">Next</string>
+    <string name="app_tour_action_finish">Got it</string>
+
+    <!-- Beginner setup checklist & More entry -->
+    <string name="beginner_checklist_title">Quick-start checklist</string>
+    <string name="beginner_checklist_progress">%1$d of %2$d completed</string>
+    <string name="beginner_checklist_replay_tour">Replay interface tour</string>
+    <string name="beginner_checklist_dismiss_cd">Dismiss quick-start checklist</string>
+    <string name="beginner_checklist_model_title">Configure a model or cloud API key</string>
+    <string name="beginner_checklist_model_sub">Add a cloud provider key in Settings or install a local model</string>
+    <string name="beginner_checklist_pipeline_title">Create or generate a flow</string>
+    <string name="beginner_checklist_pipeline_sub">Try one-sentence flow generation or edit nodes on the canvas</string>
+    <string name="beginner_checklist_tools_title">Connect web search or MCP tools</string>
+    <string name="beginner_checklist_tools_sub">Enable SerpApi web search or add an MCP server in Tools</string>
+    <string name="beginner_checklist_chat_title">Run your first flow in Chat</string>
+    <string name="beginner_checklist_chat_sub">Send a message and inspect step-by-step execution in the console</string>
+    <string name="more_row_beginner_guide">Beginner guide</string>
+    <string name="more_row_beginner_guide_sub">Replay the interactive tour &amp; quick-start checklist</string>
 </resources>

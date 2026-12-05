@@ -97,8 +97,13 @@ class NodeContextBuilder @Inject constructor() {
             // in the Tool Results block. Any other payload is left whole.
             val producedByTool = ctx.toolResults.any { it.output == ctx.previousNodeOutput }
             val previous = ctx.previousNodeOutput.trim()
-            val body = if (producedByTool) boundToolText(previous, ctx.toolResultCharBudget) else previous
-            blocks += renderBlock(HEADER_PREVIOUS_NODE_OUTPUT, body)
+            val duplicatesOriginalTask = config.originalTask &&
+                ctx.originalUserMessage.isNotBlank() &&
+                previous == ctx.originalUserMessage.trim()
+            if (!duplicatesOriginalTask) {
+                val body = if (producedByTool) boundToolText(previous, ctx.toolResultCharBudget) else previous
+                blocks += renderBlock(HEADER_PREVIOUS_NODE_OUTPUT, body)
+            }
         }
 
         return blocks.joinToString(BLOCK_SEPARATOR)

@@ -48,9 +48,6 @@ model local node=router call=1 seed=1976315216 t=0.55 k=17 p=0.85 image=none
       | --- Chat History ---
       | 1. USER: Earlier: what is a golden test?
       | 2. AGENT: A test that compares output with a recorded reference.
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
     answer:
       | I would rather not say.
@@ -72,9 +69,6 @@ model local node=router call=2 seed=0 t=0.1 k=64 p=0.95 image=none
       | --- Chat History ---
       | 1. USER: Earlier: what is a golden test?
       | 2. AGENT: A test that compares output with a recorded reference.
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
       |
       | Your invalid output was:
@@ -101,9 +95,6 @@ model local node=router call=3 seed=0 t=0.1 k=64 p=0.95 image=none
       | --- Chat History ---
       | 1. USER: Earlier: what is a golden test?
       | 2. AGENT: A test that compares output with a recorded reference.
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
       |
       | Your invalid output was:
@@ -130,9 +121,6 @@ model local node=router call=4 seed=0 t=0.1 k=64 p=0.95 image=none
       | --- Chat History ---
       | 1. USER: Earlier: what is a golden test?
       | 2. AGENT: A test that compares output with a recorded reference.
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
       |
       | Your invalid output was:
@@ -163,17 +151,17 @@ trace.console seq=6 run=golden depth=0 Error
     message:
       | INTENT_ROUTER 'Router' did not select a known route after 3 repair attempt(s); routing to the default branch
 state ConsoleLog run=golden events=7 (= trace.console run=golden seq=6)
-trace.model.local seq=7 run=golden router INTENT_ROUTER visit=0 call=0 depth=0 seed=1976315216 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=ab7af7630cd0 output=453f9908926e
-trace.model.local seq=8 run=golden router INTENT_ROUTER visit=0 call=1 depth=0 seed=0 t=0.1 k=64 p=0.95 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=042b3b983c12 output=453f9908926e
-trace.model.local seq=9 run=golden router INTENT_ROUTER visit=0 call=2 depth=0 seed=0 t=0.1 k=64 p=0.95 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=042b3b983c12 output=453f9908926e
-trace.model.local seq=10 run=golden router INTENT_ROUTER visit=0 call=3 depth=0 seed=0 t=0.1 k=64 p=0.95 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=042b3b983c12 output=453f9908926e
+trace.model.local seq=7 run=golden router INTENT_ROUTER visit=0 call=0 depth=0 seed=1976315216 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=75da9cab8a3f output=453f9908926e
+trace.model.local seq=8 run=golden router INTENT_ROUTER visit=0 call=1 depth=0 seed=0 t=0.1 k=64 p=0.95 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=d342145eb146 output=453f9908926e
+trace.model.local seq=9 run=golden router INTENT_ROUTER visit=0 call=2 depth=0 seed=0 t=0.1 k=64 p=0.95 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=d342145eb146 output=453f9908926e
+trace.model.local seq=10 run=golden router INTENT_ROUTER visit=0 call=3 depth=0 seed=0 t=0.1 k=64 p=0.95 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=d342145eb146 output=453f9908926e
 metrics.node INTENT_ROUTER tokens=null
 run.spend golden steps=2 tokens=0
 trace.console seq=11 run=golden depth=0 NodeExecution
     message:
       | ✓ INTENT_ROUTER in <ms>ms
 state ConsoleLog run=golden events=8 (= trace.console run=golden seq=11)
-trace.node seq=12 run=golden router INTENT_ROUTER depth=0 visit=0 tokens=null in=41cf12eb0fc2 out=453f9908926e
+trace.node seq=12 run=golden router INTENT_ROUTER depth=0 visit=0 tokens=null in=347cc8e0c7cd out=453f9908926e
     input:
       | --- Original Task ---
       | What is the tallest mountain on Earth?
@@ -181,9 +169,6 @@ trace.node seq=12 run=golden router INTENT_ROUTER depth=0 visit=0 tokens=null in
       | --- Chat History ---
       | 1. USER: Earlier: what is a golden test?
       | 2. AGENT: A test that compares output with a recorded reference.
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
     output:
       | I would rather not say.
 state PipelineTrace steps=1 last=INTENT_ROUTER depth=0 tokens=null (= trace.node seq=12)
@@ -205,30 +190,24 @@ model local node=lite_rt call=1 seed=1974857103 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
-      | What is the tallest mountain on Earth?
       | AGENT: ⏎
     answer:
       | Local LLM answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming answering=5
     text:
       | Local LLM answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=14 run=golden lite_rt LITE_RT visit=0 call=0 depth=0 seed=1974857103 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=1f03dd798126 output=84a7b5efa403
+trace.model.local seq=14 run=golden lite_rt LITE_RT visit=0 call=0 depth=0 seed=1974857103 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=1730e50e6d43 output=84a7b5efa403
 metrics.node LITE_RT tokens=5
 run.spend golden steps=3 tokens=5
 trace.console seq=15 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=10 (= trace.console run=golden seq=15)
-trace.node seq=16 run=golden lite_rt LITE_RT depth=0 visit=0 tokens=5 in=04b8fe28cb0b out=84a7b5efa403
+trace.node seq=16 run=golden lite_rt LITE_RT depth=0 visit=0 tokens=5 in=0f80ac1d72a2 out=84a7b5efa403
     input:
       | --- Original Task ---
-      | What is the tallest mountain on Earth?
-      |
-      | --- Previous Node Output ---
       | What is the tallest mountain on Earth?
     output:
       | Local LLM answer, visit 1.

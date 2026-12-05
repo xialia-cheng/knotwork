@@ -10,6 +10,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import app.knotwork.android.R
+import app.knotwork.android.domain.models.BeginnerGuideStatus
+import app.knotwork.design.components.onboarding.BeginnerChecklistItem
+import app.knotwork.design.components.onboarding.BeginnerChecklistUiModel
 import app.knotwork.design.icons.AppIcons
 import app.knotwork.design.screens.more.MoreContent
 import app.knotwork.design.screens.more.MoreRow
@@ -20,8 +23,8 @@ import app.knotwork.design.screens.more.MoreViewState
 /**
  * Landing screen of the "More" bottom-nav tab. Renders the Knotwork
  * [MoreContent] surface with the secondary-destination navigation rows, live
- * counters, and a footer status pill summarising recent outbound network
- * activity.
+ * counters, collapsible beginner setup checklist, and a footer status pill
+ * summarising recent outbound network activity.
  */
 @Composable
 fun MoreScreen(
@@ -38,10 +41,27 @@ fun MoreScreen(
     onNavigateToLibrary: () -> Unit,
     onNavigateToFiles: () -> Unit,
     onNavigateToChatArchive: () -> Unit,
+    onNavigateToChatTab: () -> Unit = {},
+    onNavigateToFlowsTab: () -> Unit = {},
+    onNavigateToToolsTab: () -> Unit = {},
     viewModel: MoreViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val beginnerGuide by viewModel.beginnerGuide.collectAsState()
     val subtitles = MoreSubtitles.of(uiState, LocalContext.current)
+    val checklistModel = if (beginnerGuide.dismissed) {
+        null
+    } else {
+        beginnerChecklistUiModel(
+            status = beginnerGuide,
+            onConfigureModel = onNavigateToSettings,
+            onOpenFlows = onNavigateToFlowsTab,
+            onOpenTools = onNavigateToToolsTab,
+            onOpenChat = onNavigateToChatTab,
+            onReplayTour = viewModel::replayBeginnerGuide,
+            onDismiss = viewModel::dismissBeginnerChecklist,
+        )
+    }
     val state = uiState.toViewState(
         subtitles = subtitles,
         sections = MoreSectionLabels(
@@ -87,15 +107,19 @@ fun MoreScreen(
         ),
         app = MoreAppInputs(
             titleSettings = stringResource(R.string.more_row_settings),
+            titleBeginnerGuide = stringResource(R.string.more_row_beginner_guide),
+            beginnerGuideSubtitle = stringResource(R.string.more_row_beginner_guide_sub),
             titleHelp = stringResource(R.string.more_row_help),
             helpSubtitle = stringResource(R.string.more_row_help_sub),
             titleMetrics = stringResource(R.string.more_row_monitoring),
             titleAbout = stringResource(R.string.more_row_about),
             onSettings = onNavigateToSettings,
+            onBeginnerGuide = viewModel::replayBeginnerGuide,
             onHelp = onNavigateToHelp,
             onMetrics = onNavigateToMonitoring,
             onAbout = onNavigateToAbout,
         ),
+        beginnerChecklist = checklistModel,
     )
     MoreContent(
         state = state,
@@ -106,6 +130,58 @@ fun MoreScreen(
         ),
     )
 }
+
+@Composable
+private fun beginnerChecklistUiModel(
+    status: BeginnerGuideStatus,
+    onConfigureModel: () -> Unit,
+    onOpenFlows: () -> Unit,
+    onOpenTools: () -> Unit,
+    onOpenChat: () -> Unit,
+    onReplayTour: () -> Unit,
+    onDismiss: () -> Unit,
+): BeginnerChecklistUiModel = BeginnerChecklistUiModel(
+    title = stringResource(R.string.beginner_checklist_title),
+    progressLabel = stringResource(
+        R.string.beginner_checklist_progress,
+        status.completedCount,
+        status.totalCount,
+    ),
+    replayTourLabel = stringResource(R.string.beginner_checklist_replay_tour),
+    dismissContentDescription = stringResource(R.string.beginner_checklist_dismiss_cd),
+    items = listOf(
+        BeginnerChecklistItem(
+            id = "model",
+            title = stringResource(R.string.beginner_checklist_model_title),
+            subtitle = stringResource(R.string.beginner_checklist_model_sub),
+            completed = status.hasModelOrApiKey,
+            onClick = onConfigureModel,
+        ),
+        BeginnerChecklistItem(
+            id = "pipeline",
+            title = stringResource(R.string.beginner_checklist_pipeline_title),
+            subtitle = stringResource(R.string.beginner_checklist_pipeline_sub),
+            completed = status.hasCustomPipeline,
+            onClick = onOpenFlows,
+        ),
+        BeginnerChecklistItem(
+            id = "tools",
+            title = stringResource(R.string.beginner_checklist_tools_title),
+            subtitle = stringResource(R.string.beginner_checklist_tools_sub),
+            completed = status.hasToolOrSearch,
+            onClick = onOpenTools,
+        ),
+        BeginnerChecklistItem(
+            id = "chat",
+            title = stringResource(R.string.beginner_checklist_chat_title),
+            subtitle = stringResource(R.string.beginner_checklist_chat_sub),
+            completed = status.hasStartedChat,
+            onClick = onOpenChat,
+        ),
+    ),
+    onReplayTour = onReplayTour,
+    onDismiss = onDismiss,
+)
 
 internal data class MoreSectionLabels(val automation: String, val content: String, val blocks: String, val app: String)
 
@@ -141,11 +217,14 @@ internal data class MoreBlocksInputs(
 
 internal data class MoreAppInputs(
     val titleSettings: String,
+    val titleBeginnerGuide: String = "",
+    val beginnerGuideSubtitle: String = "",
     val titleHelp: String,
     val helpSubtitle: String,
     val titleMetrics: String,
     val titleAbout: String,
     val onSettings: () -> Unit,
+    val onBeginnerGuide: () -> Unit = {},
     val onHelp: () -> Unit,
     val onMetrics: () -> Unit,
     val onAbout: () -> Unit,
@@ -163,6 +242,7 @@ internal fun MoreUiState.toViewState(
     content: MoreContentInputs,
     blocks: MoreBlocksInputs,
     app: MoreAppInputs,
+    beginnerChecklist: BeginnerChecklistUiModel? = null,
 ): MoreViewState = MoreViewState(
     // Four named sections of three, in the order "why you opened More, most
     // often first". Triggers moves from the seventh row to the first: a closed
@@ -264,6 +344,7 @@ internal fun MoreUiState.toViewState(
     ),
     networkStatus = subtitles.network.takeIf { it.isNotEmpty() },
     networkStatusOk = subtitles.networkOk,
+    beginnerChecklist = beginnerChecklist,
 )
 
 /** Stable test tag for the More screen root — used by instrumented tests. */
@@ -272,37 +353,56 @@ const val MORE_ROOT_TEST_TAG: String = "more_root"
 private fun appSection(title: String, subtitles: MoreSubtitles, app: MoreAppInputs): MoreSection = MoreSection(
     id = "app",
     title = title,
-    rows = listOf(
-        MoreRow(
-            id = "settings",
-            title = app.titleSettings,
-            subtitle = subtitles.settings,
-            icon = AppIcons.Cog,
-            onClick = app.onSettings,
-        ),
+    rows = buildList {
+        add(
+            MoreRow(
+                id = "settings",
+                title = app.titleSettings,
+                subtitle = subtitles.settings,
+                icon = AppIcons.Cog,
+                onClick = app.onSettings,
+            ),
+        )
+        if (app.titleBeginnerGuide.isNotEmpty()) {
+            add(
+                MoreRow(
+                    id = "beginner_guide",
+                    title = app.titleBeginnerGuide,
+                    subtitle = app.beginnerGuideSubtitle.ifEmpty { null },
+                    icon = AppIcons.Play,
+                    onClick = app.onBeginnerGuide,
+                ),
+            )
+        }
         // Documentation is not "about the app", but it is *of* it, and `App` is
         // the section an Android user already reaches for. About keeps the last
         // position because it is the terminus: version, licences, reset.
-        MoreRow(
-            id = "help",
-            title = app.titleHelp,
-            subtitle = app.helpSubtitle,
-            icon = AppIcons.Book,
-            onClick = app.onHelp,
-        ),
-        MoreRow(
-            id = "metrics",
-            title = app.titleMetrics,
-            subtitle = subtitles.metrics,
-            icon = AppIcons.Bolt,
-            onClick = app.onMetrics,
-        ),
-        MoreRow(
-            id = "about",
-            title = app.titleAbout,
-            subtitle = subtitles.about,
-            icon = AppIcons.Spark,
-            onClick = app.onAbout,
-        ),
-    ),
+        add(
+            MoreRow(
+                id = "help",
+                title = app.titleHelp,
+                subtitle = app.helpSubtitle,
+                icon = AppIcons.Book,
+                onClick = app.onHelp,
+            ),
+        )
+        add(
+            MoreRow(
+                id = "metrics",
+                title = app.titleMetrics,
+                subtitle = subtitles.metrics,
+                icon = AppIcons.Bolt,
+                onClick = app.onMetrics,
+            ),
+        )
+        add(
+            MoreRow(
+                id = "about",
+                title = app.titleAbout,
+                subtitle = subtitles.about,
+                icon = AppIcons.Spark,
+                onClick = app.onAbout,
+            ),
+        )
+    },
 )

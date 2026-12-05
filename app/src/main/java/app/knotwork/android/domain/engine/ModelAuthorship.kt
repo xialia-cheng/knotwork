@@ -27,7 +27,6 @@ object ModelAuthorship {
         NodeType.CLOUD,
         NodeType.SUMMARY,
         NodeType.DECOMPOSITION,
-        NodeType.EVALUATION,
         NodeType.OUTPUT,
         NodeType.SKILL,
     )
@@ -40,13 +39,14 @@ object ModelAuthorship {
      * @param input the text the run carried into the node.
      * @param inputByModel whether [input] was written by a model.
      * @return [inputByModel] when the node hands on [input] unchanged (no output, an
-     *   INTENT_ROUTER, or the same text back); `false` for a tool's result, whichever
-     *   node dispatched it; otherwise whether [type] generates text with a model.
+     *   INTENT_ROUTER / EVALUATION routing node, or the same text back); `false` for a
+     *   tool's result, whichever node dispatched it; otherwise whether [type] generates
+     *   text with a model.
      */
     fun after(type: NodeType, result: NodeExecutionResult?, input: String, inputByModel: Boolean): Boolean {
         val output = result?.outputText ?: return inputByModel
         return when {
-            type == NodeType.INTENT_ROUTER -> inputByModel
+            type == NodeType.INTENT_ROUTER || type == NodeType.EVALUATION -> inputByModel
             result.resolvedToolName != null -> false
             output == input -> inputByModel
             else -> type in MODEL_TEXT_TYPES

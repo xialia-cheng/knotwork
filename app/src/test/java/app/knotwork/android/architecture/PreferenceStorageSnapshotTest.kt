@@ -176,7 +176,9 @@ class PreferenceStorageSnapshotTest {
             "disabled_mcp_tools" to "stringSet",
             "external_automation_enabled" to "boolean",
             "external_automation_pipeline_id" to "string",
+            "has_completed_app_tour" to "boolean",
             "has_completed_onboarding" to "boolean",
+            "has_dismissed_beginner_checklist" to "boolean",
             "http_tool_max_response_bytes" to "long",
             // Legacy plain copy of the Hugging Face token, read once to migrate it to the secret store.
             "hugging_face_token" to "string",

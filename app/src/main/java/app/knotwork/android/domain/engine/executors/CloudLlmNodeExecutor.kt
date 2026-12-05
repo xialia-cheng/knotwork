@@ -76,13 +76,10 @@ class CloudLlmNodeExecutor @Inject constructor(
     ): Flow<NodeOutput> = channelFlow {
         val systemPromptPrefix = generationSettings.systemPromptPrefix.first()
         val nodeSystemPrompt = node.systemPrompt ?: DefaultPrompts.Cloud.SYSTEM_FALLBACK
-        val baseSystemPrompt = "$systemPromptPrefix\n$nodeSystemPrompt\n"
-
-        // `inputText` is the assembled context produced upstream by NodeContextBuilder
-        // according to the node's NodeContextConfig. Re-fetching chat history or
-        // long-term memory here would silently override those flags and break the
-        // per-node context-config contract.
-        val fullPrompt = "$baseSystemPrompt\n\n$inputText\nAGENT: "
+        val baseSystemPrompt = listOf(systemPromptPrefix, nodeSystemPrompt)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString("\n\n")
 
         val startTime = System.currentTimeMillis()
 
@@ -149,10 +146,18 @@ class CloudLlmNodeExecutor @Inject constructor(
         // Marks the visit as answered in the cloud: a hosted model takes no seed the
         // app controls, so a later check reports it as not repeatable.
         scope.inference.cloudCall(selectedProvider.id, model.id)
-        val responseStream = client.executeStreaming(prompt("default") { user(fullPrompt) }, model)
+        // `inputText` is the assembled context produced upstream by NodeContextBuilder
+        // according to the node's NodeContextConfig. Sending system instructions in the
+        // native `system` role keeps node instructions authoritative over replayed history.
+        val requestPrompt = prompt("default") {
+            if (baseSystemPrompt.isNotEmpty()) {
+                system(baseSystemPrompt)
+            }
+            user(inputText)
+        }
+        val responseStream = client.executeStreaming(requestPrompt, model)
 
         val accumulatedResponse = StringBuilder()
-        var emittedThinking = false
         var approximateTokenCount = 0
         // Whether the provider ever said *why* it stopped. A dropped connection ends the
         // stream with no finish reason, which is otherwise indistinguishable from a
@@ -194,14 +199,15 @@ class CloudLlmNodeExecutor @Inject constructor(
                 // double-counting characters and inflating the recorded token total.
                 approximateTokenCount += 1
 
-                if (scope.publishesChatReply && selectedProvider == CloudProvider.DEEPSEEK) {
-                    // The native client delivers reasoning as a separate frame; this buffer holds only content.
-                    send(NodeOutput.State(AgentOrchestratorState.Answering(accumulatedResponse.toString(), startTime)))
-                } else if (!emittedThinking) {
-                    send(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
-                    emittedThinking = true
+                if (scope.publishesChatReply) {
+                    val visible = ReasoningBlockSplitter.split(accumulatedResponse.toString()).answer
+                    if (visible.isNotEmpty()) {
+                        send(NodeOutput.State(AgentOrchestratorState.Answering(visible, startTime)))
+                    } else {
+                        send(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
+                    }
                 } else {
-                    send(NodeOutput.State(AgentOrchestratorState.Answering(accumulatedResponse.toString())))
+                    send(NodeOutput.State(AgentOrchestratorState.Thinking(accumulatedResponse.toString())))
                 }
             }
         } catch (e: CancellationException) {

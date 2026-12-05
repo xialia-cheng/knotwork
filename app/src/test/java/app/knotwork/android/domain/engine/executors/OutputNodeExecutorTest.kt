@@ -57,8 +57,8 @@ class OutputNodeExecutorTest {
 
         val results = executor.execute(node, "final text", "session-1", "prompt").toList().unwrap()
 
-        assertEquals(3, results.size) // Thinking, Completed, NodeExecutionResult
-        assertTrue(results[0] is AgentOrchestratorState.Thinking)
+        assertEquals(3, results.size) // Answering, Completed, NodeExecutionResult
+        assertTrue(results[0] is AgentOrchestratorState.Answering)
         assertTrue(results[1] is AgentOrchestratorState.Completed)
         assertEquals("Formatted Response", (results[1] as AgentOrchestratorState.Completed).finalResponse)
     }

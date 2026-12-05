@@ -514,6 +514,7 @@ Only Kotlin files appear inside the generated blocks.
     - `AppUpdateRelease.kt` - Metadata describing one installable release fetched from GitHub Releases.
     - `AppUpdateStatus.kt` - High-level status observed by UI surfaces for in-app updates.
     - `AppUpdateVersionComparator.kt` - Pure version, commit, and package compatibility comparisons for `AppUpdateRelease`.
+    - `BeginnerGuideStatus.kt` - Live completion snapshot of the in-app beginner setup checklist.
     - `BundledDocument.kt` - One document that ships inside the APK, as the reader needs it.
     - `ChatHistorySummary.kt` - Domain model of a session's cached compressed-history summary (`sessionId`, `summary`, incremental `coveredMessageCount` cursor, `updatedAt`).
     - `ChatImportException.kt` - Why a chat file could not be imported, as a typed `ChatImportReason` the screen words in the interface language; the reason never quotes the file.
@@ -830,6 +831,7 @@ Only Kotlin files appear inside the generated blocks.
     - `MemoryExtractionUseCase.kt` - Distils durable facts (`{type, text}` JSON) from a finished conversation via one local-model pass, batch-embeds them with the active `EmbeddingProvider` (single `embed(List)` call), skips same-pass near-duplicates, and for each fact near a stored chunk (cosine ≥ 0.92) asks `MemorySupersedeJudge`: the same fact is skipped, an update replaces the chunk in place (old text to its history; a pinned chunk gets a waiting update beside it), a different or undecided fact is saved tagged `MemorySource.ChatSession`. The manual "Save to memory" path uses the lighter `SaveMessageToMemoryUseCase` instead (no LLM distillation pass).
     - `MemoryImportUseCase.kt` - Imports a memory export file: `parse` surfaces the `MemoryImportOutcome`; `import(document, strategy, activeProviderId)` reconciles under `Merge` (insert non-duplicate ids) / `Replace` (transactional wipe+load; no-op on an empty document), preserving each chunk's id / provenance / pin state / tags. On a provider mismatch it flags chunks for re-embedding and schedules the background pass via `MemoryReembedScheduler`.
     - `NotifyStaleTriggersUseCase.kt` - Tells the user about every active trigger the phone has stopped checking.
+    - `ObserveBeginnerGuideUseCase.kt` - Observes the live completion status of the four beginner setup milestones (model/API key, custom pipeline, web search/MCP tools, and first chat) alongside whether the user dismissed the checklist card.
     - `ObserveTriggerHealthInputsUseCase.kt` - Reactive `triggerId → TriggerHealthInputs` stream (all triggers at once) backing the list health-badge; a thin read over `TriggerJournalRepository.observeHealthInputs`.
     - `ObserveTriggerJournalUseCase.kt` - Reactive per-trigger journal stream (newest first) for the trigger-detail journal UI.
     - `ParkedRunResumer.kt` - Shared submission tail of the background-HITL decision use cases: notification teardown, lazy approval-window expiry, first-writer-wins response write, checkpoint resume, and the `failPark` settlement shared with the maintenance worker. Hosts `PendingSubmissionOutcome`.
@@ -1029,6 +1031,8 @@ Only Kotlin files appear inside the generated blocks.
       - `FilesScreen.kt` - Slim mapper. Subscribes to `FilesViewModel`, projects `FilesUiState` to the catalog `FilesContent`; owns the pure `toViewState` projection (quota tone + usage text, dir/basename split, byte/relative-time labels) and the Android plumbing: the SAF `OpenDocument` (import) / `CreateDocument` (save-as) launchers and the `FileProvider`-backed share sheet over the copies the ViewModel staged.
       - `FilesUiState.kt` - Files UI state: raw `WorkspaceFile` list + `WorkspaceUsage`, load/refresh flags, selection set, open `FilePreviewState`, pending-delete list and `CollisionState`; plus the `FilesEvent` one-shots (LaunchImport / LaunchSaveAs / ShareStaged) and the `FilesMessage` snackbar kinds.
       - `FilesViewModel.kt` - Hilt ViewModel injecting the six workspace use cases. Owns listing/refresh, selection (long-press, toggle, select-all), preview open/close, single + bulk delete with confirm, import with collision detection (re-openable stream factory so the user's choice is honoured without re-picking), save-as export (suspending `completeSaveAs` / `exportTo` so the destination stream stays open for the whole write) and share staging through `StageWorkspaceFileForShareUseCase`.
+    - `guide/` - In-app beginner guide and spotlight tour coordination.
+      - `AppTourCoordinator.kt` - Process-scoped relay that lets any screen (such as the More tab or Beginner Checklist) request an immediate replay of the main-shell interactive spotlight tour.
     - `help/` - Help: the list of documents the app can open, and the reader that opens a bundled one offline.
       - `HelpReaderScreen.kt` - Reads one bundled document.
       - `HelpReaderViewModel.kt` - Drives the reader for one bundled document.

@@ -136,6 +136,9 @@ Paths below are relative to `src/main/java/app/knotwork/design/`.
     - `KnotworkTestProbeRow.kt` - A test row: glyph, label, status and one button, on a bordered surface.
     - `KnotworkWarningBanner.kt` - A persistent, warning-toned notice with one inline action.
     - `StripedPlaceholder.kt` - Knotwork striped placeholder — the canonical "missing asset" stand-in for any product surface that ships before its real illustration / hero image is available.
+  - `onboarding/` - Interactive beginner tour overlay and collapsible setup checklist components.
+    - `BeginnerChecklistCard.kt` - Collapsible beginner setup checklist card rendered on the More tab.
+    - `SpotlightTourOverlay.kt` - Full-screen interactive spotlight tour overlay that dims the host surface, punches a rounded cutout around `targetRect`, and anchors an instructional callout card with step indicators and Back / Next / Skip controls.
   - `pipelineeditor/` - pipeline-editor base components.
     - `CanvasEdge.kt` - Paints the editor's cubic connection and its optional direction arrow.
     - `EdgeLabel.kt` - floating edge-label chip (branch conditions True/False/Item/Done/Pass/Retry/Fail or intent class names).

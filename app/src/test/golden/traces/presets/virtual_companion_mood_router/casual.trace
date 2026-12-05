@@ -69,25 +69,22 @@ model local node=node-2 call=1 seed=2036147 t=0.55 k=17 p=0.85 image=none
       | --- Long-Term Memory ---
       | 1. The user prefers short answers with one example.
       | 2. The user is planning a trip to Lisbon in October.
-      |
-      | --- Previous Node Output ---
-      | Hey, I'm back from work.
       | AGENT: ⏎
     answer:
       | Relationship Memory answer, visit 1.
-state Streaming thinking=1 answering=4
+state Streaming thinking=5
     text:
       | Relationship Memory answer, visit 1.
 metrics.update tokens=5
 modelPerformance.record path=/models/golden-model.litertlm tokens=5 benchmark=false
-trace.model.local seq=5 run=golden node-2 LITE_RT visit=0 call=0 depth=0 seed=2036147 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=76418bf47576 output=74126d70f264
+trace.model.local seq=5 run=golden node-2 LITE_RT visit=0 call=0 depth=0 seed=2036147 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=5bae3f92f31f output=74126d70f264
 metrics.node LITE_RT tokens=5
 run.spend golden steps=2 tokens=5
 trace.console seq=6 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=5 (= trace.console run=golden seq=6)
-trace.node seq=7 run=golden node-2 LITE_RT depth=0 visit=0 tokens=5 in=30ff252431d4 out=74126d70f264
+trace.node seq=7 run=golden node-2 LITE_RT depth=0 visit=0 tokens=5 in=79e85c9710f4 out=74126d70f264
     input:
       | --- Original Task ---
       | Hey, I'm back from work.
@@ -99,9 +96,6 @@ trace.node seq=7 run=golden node-2 LITE_RT depth=0 visit=0 tokens=5 in=30ff25243
       | --- Long-Term Memory ---
       | 1. The user prefers short answers with one example.
       | 2. The user is planning a trip to Lisbon in October.
-      |
-      | --- Previous Node Output ---
-      | Hey, I'm back from work.
     output:
       | Relationship Memory answer, visit 1.
 state PipelineTrace steps=1 last=LITE_RT depth=0 tokens=5 (= trace.node seq=7)
@@ -208,7 +202,7 @@ model local node=node-4 call=1 seed=524897445 t=0.55 k=17 p=0.85 image=none
       | AGENT: ⏎
     answer:
       | Casual answer, visit 1.
-state Streaming thinking=1 answering=3
+state Streaming answering=4
     text:
       | Casual answer, visit 1.
 metrics.update tokens=4

@@ -1,6 +1,7 @@
 package app.knotwork.design.screens.more
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import app.knotwork.design.components.onboarding.BeginnerChecklistUiModel
 
 /**
  * One navigation row on the More tab. The row is fully data-driven so the
@@ -48,11 +49,13 @@ data class MoreSection(val id: String, val title: String, val rows: List<MoreRow
  * @property networkStatusOk drives the green-dot indicator on the footer
  * pill — `true` when the app has been offline-only for the indicator
  * window, `false` when a recent outbound call has been recorded.
+ * @property beginnerChecklist optional collapsible setup checklist card shown at the top.
  */
 data class MoreViewState(
     val sections: List<MoreSection> = emptyList(),
     val networkStatus: String? = null,
     val networkStatusOk: Boolean = true,
+    val beginnerChecklist: BeginnerChecklistUiModel? = null,
 )
 
 /** Bundle of localised display strings threaded into `MoreContent`. */

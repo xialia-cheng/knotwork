@@ -1,5 +1,6 @@
 package app.knotwork.android.domain.engine.structured
 
+import app.knotwork.android.domain.engine.AutoProvider
 import app.knotwork.android.domain.models.CloudProvider
 
 /**
@@ -8,10 +9,9 @@ import app.knotwork.android.domain.models.CloudProvider
  *
  * It is the cloud counterpart of the local
  * [EngineStructuredInferenceClient]: structured-output consumers
- * (INTENT_ROUTER / DECOMPOSITION / EVALUATION / IF_CONDITION / TOOL) pick the
- * cloud path when their node carries a [CloudProvider] (the same
- * `node.cloudProvider` selector the SKILL node uses to choose its engine), and
- * fall back to the local engine otherwise.
+ * (INTENT_ROUTER / DECOMPOSITION / EVALUATION / IF_CONDITION / TOOL / SUMMARY /
+ * CLARIFICATION / OUTPUT) pick the cloud path when their node carries a
+ * [CloudProvider] (or `"auto"`), and fall back to the local engine otherwise.
  *
  * The concrete implementation lives in the data layer (`KoogStructuredInference
  * ClientFactory`) and bridges to the Koog cloud client (retry-wrapped). Keeping
@@ -29,4 +29,27 @@ fun interface CloudStructuredInferenceClientFactory {
      *   credentials (the caller then surfaces an error or falls back).
      */
     suspend fun create(provider: CloudProvider, onToken: suspend (String) -> Unit): StructuredInferenceClient?
+
+    /**
+     * Resolves [providerId] — supporting both explicit ids (`"deepseek"`, `"openai"`, …)
+     * and the `"auto"` sentinel ([CloudProvider.AUTO_KEY], trying [AutoProvider.ORDER] in
+     * priority order) — and returns the resolved `(provider, client)` pair, or `null`
+     * when blank, unknown, or unavailable.
+     */
+    suspend fun createForConfig(
+        providerId: String?,
+        onToken: suspend (String) -> Unit = {},
+    ): Pair<CloudProvider, StructuredInferenceClient>? {
+        val trimmed = providerId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (trimmed.equals(CloudProvider.AUTO_KEY, ignoreCase = true)) {
+            for (candidate in AutoProvider.ORDER) {
+                val client = create(candidate, onToken)
+                if (client != null) return candidate to client
+            }
+            return null
+        }
+        val provider = CloudProvider.fromId(trimmed) ?: return null
+        val client = create(provider, onToken) ?: return null
+        return provider to client
+    }
 }

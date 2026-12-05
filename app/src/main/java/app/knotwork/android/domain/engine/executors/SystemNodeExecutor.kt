@@ -13,7 +13,6 @@ import app.knotwork.android.domain.engine.structured.RepairListener
 import app.knotwork.android.domain.engine.structured.StructuredInferenceClient
 import app.knotwork.android.domain.engine.structured.StructuredOutputGate
 import app.knotwork.android.domain.models.AgentOrchestratorState
-import app.knotwork.android.domain.models.CloudProvider
 import app.knotwork.android.domain.models.ConsoleEventType
 import app.knotwork.android.domain.models.ExecutionScope
 import app.knotwork.android.domain.models.NodeExecutionResult
@@ -192,9 +191,9 @@ class SystemNodeExecutor @Inject constructor(
     ): StructuredInferenceClient? {
         val providerId = node.cloudProvider?.takeIf { it.isNotBlank() }
         if (providerId != null) {
-            val provider = CloudProvider.fromId(providerId)
-            val cloud = provider?.let { cloudStructuredFactory.create(it, onToken) }
-            if (provider != null && cloud != null) {
+            val resolved = cloudStructuredFactory.createForConfig(providerId, onToken)
+            if (resolved != null) {
+                val (provider, cloud) = resolved
                 return CloudCallNotingClient(provider.id, inference, cloud)
             }
             emit(

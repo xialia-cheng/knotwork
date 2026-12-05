@@ -1219,11 +1219,26 @@ constructor(
             is AgentOrchestratorState.PipelineTrace -> console.onPipelineTrace(state.steps)
             is AgentOrchestratorState.NodeIO -> console.onNodeIo(state)
             is AgentOrchestratorState.PipelineStage -> {
-                // Remembered only to attribute the streamed tokens correctly: while a
-                // CLOUD node runs, nothing is decoding on this device, so naming the
-                // local backend would tell the user their prompt is being processed
-                // on-device when it is not.
+                // Remembered to attribute streamed tokens and to display live
+                // node progress in the chat status strip / loader bubble.
                 currentNodeType = state.stepInfo.nodeName
+                if (state.stepInfo.nodeName != INPUT_NODE_TYPE) {
+                    val stage = ChatHomeUiState.PipelineStageSnapshot(
+                        stepIndex = state.stepInfo.stepIndex,
+                        totalSteps = state.stepInfo.totalSteps,
+                        nodeType = state.stepInfo.nodeName,
+                        nodeLabel = state.stepInfo.nodeLabel,
+                    )
+                    _state.update { current ->
+                        val nextVisual = (current.visual as? ChatHomeUiState.Generating)
+                            ?.copy(currentStage = stage)
+                            ?: current.visual
+                        current.copy(
+                            visual = nextVisual,
+                            tokens = current.tokens.copy(streaming = 0),
+                        )
+                    }
+                }
             }
             is AgentOrchestratorState.Thinking ->
                 // Approximate-token estimate from the cumulative partial text
@@ -1383,6 +1398,7 @@ constructor(
 
         /** `NodeType.CLOUD.name` — matched as a string to keep the UI off the domain enum. */
         private const val CLOUD_NODE_TYPE: String = "CLOUD"
+        private const val INPUT_NODE_TYPE: String = "INPUT"
 
         /**
          * Shown in the status pill instead of a device backend while a cloud node

@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import app.knotwork.design.components.lists.KnotworkNavListRow
 import app.knotwork.design.components.lists.KnotworkSectionHeader
+import app.knotwork.design.components.onboarding.BeginnerChecklistCard
 import app.knotwork.design.components.text.Text
 import app.knotwork.design.theme.KnotworkTheme
 import app.knotwork.design.tokens.KnotworkTextStyles
@@ -59,6 +60,11 @@ fun MoreContent(state: MoreViewState, modifier: Modifier = Modifier, strings: Mo
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(vertical = KnotworkTheme.spacing.sp2),
         ) {
+            state.beginnerChecklist?.let { checklist ->
+                item(key = "beginner-checklist") {
+                    BeginnerChecklistCard(model = checklist)
+                }
+            }
             state.sections.forEach { section ->
                 item(key = "section-${section.id}") {
                     KnotworkSectionHeader(title = section.title)

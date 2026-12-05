@@ -189,8 +189,14 @@ sealed interface AgentOrchestratorState {
      * @property totalSteps The estimated total steps for the current branch, or null when unknown
      *   (e.g. before a routing decision is made or a queue is populated).
      * @property nodeName The type name of the node currently being executed.
+     * @property nodeLabel The human-readable label of the node currently being executed.
      */
-    data class PipelineStepInfo(val stepIndex: Int, val totalSteps: Int?, val nodeName: String)
+    data class PipelineStepInfo(
+        val stepIndex: Int,
+        val totalSteps: Int?,
+        val nodeName: String,
+        val nodeLabel: String = "",
+    )
 
     /**
      * Indicates the current pipeline stage (node) the agent is executing.

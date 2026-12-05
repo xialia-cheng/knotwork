@@ -44,28 +44,22 @@ model local node=decomposition call=1 seed=248628498 t=0.55 k=17 p=0.85 image=no
       |
       | USER: --- Original Task ---
       | Compare how solar and wind power grew over the last decade.
-      |
-      | --- Previous Node Output ---
-      | Compare how solar and wind power grew over the last decade.
       | AGENT: ⏎
     answer:
       | ["Decomposition: first part", "Decomposition: second part", "Decomposition: third part"]
 state Streaming thinking=9
     text:
       | ["Decomposition: first part", "Decomposition: second part", "Decomposition: third part"]
-trace.model.local seq=3 run=golden decomposition DECOMPOSITION visit=0 call=0 depth=0 seed=248628498 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=b3d3a675f601 output=6d048019d416
+trace.model.local seq=3 run=golden decomposition DECOMPOSITION visit=0 call=0 depth=0 seed=248628498 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=9fcd86164cb2 output=6d048019d416
 metrics.node DECOMPOSITION tokens=null
 run.spend golden steps=2 tokens=0
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ DECOMPOSITION in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden decomposition DECOMPOSITION depth=0 visit=0 tokens=null in=1ae120fc9635 out=5461844def7d
+trace.node seq=5 run=golden decomposition DECOMPOSITION depth=0 visit=0 tokens=null in=4574e3a0b6b9 out=5461844def7d
     input:
       | --- Original Task ---
-      | Compare how solar and wind power grew over the last decade.
-      |
-      | --- Previous Node Output ---
       | Compare how solar and wind power grew over the last decade.
     output:
       | ["Decomposition: first part","Decomposition: second part","Decomposition: third part"]
@@ -99,13 +93,12 @@ state ConsoleLog run=golden events=7 (= trace.console run=golden seq=9)
 network.outbound
 model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud call=1 temperature=default image=none
     prompt:
-      | [User] [golden prefix] Answer in plain words.
+      | [System] [golden prefix] Answer in plain words.
+      |
       | You are a research assistant working on ONE subtask at a time within a larger plan. Today is 15 September 2026. Investigate the current subtask thoroughly and return concrete findings in two or three short paragraphs. Previously completed subtask results, when present, appear above the current subtask — reuse them rather than restarting research.
       |
       | Work in the user's language (en-US).
-      |
-      |
-      | --- Original Task ---
+      | [User] --- Original Task ---
       | Compare how solar and wind power grew over the last decade.
       |
       | --- Previous Node Output ---
@@ -113,12 +106,11 @@ model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud ca
       |
       | CURRENT SUBTASK TO EXECUTE:
       | Decomposition: first part
-      | AGENT: ⏎
     answer:
       | Researcher answer, visit 1.
 network.outbound ×5
 metrics.update tokens=4
-state Streaming thinking=1 answering=3
+state Streaming thinking=4
     text:
       | Researcher answer, visit 1.
 trace.model.cloud seq=10 run=golden cloud CLOUD visit=0 call=0 depth=0 provider=openai model=golden-cloud-model
@@ -152,13 +144,12 @@ state ConsoleLog run=golden events=9 (= trace.console run=golden seq=13)
 network.outbound
 model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud call=1 temperature=default image=none
     prompt:
-      | [User] [golden prefix] Answer in plain words.
+      | [System] [golden prefix] Answer in plain words.
+      |
       | You are a research assistant working on ONE subtask at a time within a larger plan. Today is 15 September 2026. Investigate the current subtask thoroughly and return concrete findings in two or three short paragraphs. Previously completed subtask results, when present, appear above the current subtask — reuse them rather than restarting research.
       |
       | Work in the user's language (en-US).
-      |
-      |
-      | --- Original Task ---
+      | [User] --- Original Task ---
       | Compare how solar and wind power grew over the last decade.
       |
       | --- Previous Node Output ---
@@ -172,12 +163,11 @@ model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud ca
       |
       | CURRENT SUBTASK TO EXECUTE:
       | Decomposition: second part
-      | AGENT: ⏎
     answer:
       | Researcher answer, visit 2.
 network.outbound ×5
 metrics.update tokens=4
-state Streaming thinking=1 answering=3
+state Streaming thinking=4
     text:
       | Researcher answer, visit 2.
 trace.model.cloud seq=14 run=golden cloud CLOUD visit=1 call=0 depth=0 provider=openai model=golden-cloud-model
@@ -217,13 +207,12 @@ state ConsoleLog run=golden events=11 (= trace.console run=golden seq=17)
 network.outbound
 model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud call=1 temperature=default image=none
     prompt:
-      | [User] [golden prefix] Answer in plain words.
+      | [System] [golden prefix] Answer in plain words.
+      |
       | You are a research assistant working on ONE subtask at a time within a larger plan. Today is 15 September 2026. Investigate the current subtask thoroughly and return concrete findings in two or three short paragraphs. Previously completed subtask results, when present, appear above the current subtask — reuse them rather than restarting research.
       |
       | Work in the user's language (en-US).
-      |
-      |
-      | --- Original Task ---
+      | [User] --- Original Task ---
       | Compare how solar and wind power grew over the last decade.
       |
       | --- Previous Node Output ---
@@ -240,12 +229,11 @@ model cloud openai model=golden-cloud-model prompt=default tools=0 node=cloud ca
       |
       | CURRENT SUBTASK TO EXECUTE:
       | Decomposition: third part
-      | AGENT: ⏎
     answer:
       | Researcher answer, visit 3.
 network.outbound ×5
 metrics.update tokens=4
-state Streaming thinking=1 answering=3
+state Streaming thinking=4
     text:
       | Researcher answer, visit 3.
 trace.model.cloud seq=18 run=golden cloud CLOUD visit=2 call=0 depth=0 provider=openai model=golden-cloud-model

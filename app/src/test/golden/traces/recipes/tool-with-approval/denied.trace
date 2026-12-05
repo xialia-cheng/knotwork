@@ -46,30 +46,24 @@ model local node=draft call=1 seed=543738389 t=0.55 k=17 p=0.85 image=none
       |
       | --- Original Task ---
       | Note that the boiler service is due in March.
-      |
-      | --- Previous Node Output ---
-      | Note that the boiler service is due in March.
       | AGENT: ⏎
     answer:
       | Draft the note answer, visit 1.
-state Streaming thinking=1 answering=5
+state Streaming thinking=6
     text:
       | Draft the note answer, visit 1.
 metrics.update tokens=6
 modelPerformance.record path=/models/golden-model.litertlm tokens=6 benchmark=false
-trace.model.local seq=3 run=golden draft LITE_RT visit=0 call=0 depth=0 seed=543738389 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=017c063e1da9 output=ab8da20c93a4
+trace.model.local seq=3 run=golden draft LITE_RT visit=0 call=0 depth=0 seed=543738389 t=0.55 k=17 p=0.85 model=/models/golden-model.litertlm sha=90d3e1c1a5b4 backend=CPU window=4096 image=false prompt=70a08820e5ad output=ab8da20c93a4
 metrics.node LITE_RT tokens=6
 run.spend golden steps=2 tokens=6
 trace.console seq=4 run=golden depth=0 NodeExecution
     message:
       | ✓ LITE_RT in <ms>ms
 state ConsoleLog run=golden events=4 (= trace.console run=golden seq=4)
-trace.node seq=5 run=golden draft LITE_RT depth=0 visit=0 tokens=6 in=80ec81b58092 out=ab8da20c93a4
+trace.node seq=5 run=golden draft LITE_RT depth=0 visit=0 tokens=6 in=6e5f36cb331d out=ab8da20c93a4
     input:
       | --- Original Task ---
-      | Note that the boiler service is due in March.
-      |
-      | --- Previous Node Output ---
       | Note that the boiler service is due in March.
     output:
       | Draft the note answer, visit 1.
